@@ -809,24 +809,53 @@ G.newState = () => ({
   settings: { sound: false, speed: 1, reduceFx: false },
   tut: {},
 });
-let dirty = false;
+let dirty = false, wiped = false;
 G.dirty = () => { dirty = true; };
+// Saves: the live one plus one daily backup. A save that can't be read is kept as "-damaged" and the backup is loaded instead.
+// G.saveNote says what happened: '' (fine), 'backup' (backup loaded) or 'damaged' (nothing readable).
+const BAK = KEY + '-backup', BAK_DAY = KEY + '-backup-day', BAD = KEY + '-damaged';
+G.saveNote = '';
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const backup = raw => {
+  try {
+    const day = new Date().toDateString();
+    if (localStorage.getItem(BAK_DAY) === day) return;
+    localStorage.setItem(BAK, raw); localStorage.setItem(BAK_DAY, day);
+  } catch (e) { /* no room: the main save matters more */ }
+};
 G.save = () => {
-  if (!G.S) return;
+  if (!G.S || wiped) return;
   G.S.lastSeen = G.now();
-  try { localStorage.setItem(KEY, JSON.stringify(G.S)); dirty = false; } catch (e) { console.warn('save failed', e); }
+  try {
+    const raw = JSON.stringify(G.S);
+    localStorage.setItem(KEY, raw); dirty = false;
+    if (G.S.faction && G.saveNote !== 'damaged') backup(raw);
+  } catch (e) { console.warn('save failed', e); }
+};
+const parse = raw => {
+  try {
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1) return null;
+    const fresh = G.newState();
+    // shallow-merge missing top-level keys so old saves keep working
+    for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
+    for (const r in fresh.res) if (typeof s.res[r] !== 'number' || !isFinite(s.res[r])) s.res[r] = 0;
+    return s;
+  } catch (e) { return null; }
 };
 G.load = () => {
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
-  const fresh = G.newState();
-  if (!s || s.v !== 1) { G.S = fresh; return false; }
-  // shallow-merge missing top-level keys so old saves keep working
-  for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
-  for (const r in fresh.res) if (typeof s.res[r] !== 'number' || !isFinite(s.res[r])) s.res[r] = 0;
-  G.S = s; return true;
+  const raw = read(KEY);
+  let s = raw && parse(raw);
+  if (s) { if (s.faction) backup(raw); }
+  else if (raw) {
+    try { localStorage.setItem(BAD, raw); } catch (e) { /* no room */ }
+    const old = read(BAK); s = old && parse(old);
+    G.saveNote = s ? 'backup' : 'damaged';
+  }
+  G.S = s || G.newState();
+  return !!s;
 };
-G.wipe = () => { localStorage.removeItem(KEY); location.reload(); };
+G.wipe = () => { wiped = true; [KEY, BAK, BAK_DAY, BAD].forEach(k => localStorage.removeItem(k)); location.reload(); };
 setInterval(() => { if (dirty) G.save(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); });
 window.addEventListener('pagehide', () => G.save());
@@ -22927,6 +22956,7 @@ async function boot() {
   } else if (!isNew && away > 120 && capped.length) {
     G.ui.toast(`Welcome back! ${capped.join(' & ')} storage is full: spend it, or the rest waits in your buildings.`, 'info');
   }
+  if (G.saveNote) setTimeout(() => G.ui.toast(G.saveNote === 'backup' ? 'Your last save was damaged, so your latest backup was loaded.' : 'Your save could not be read. A copy was kept on this phone.', 'info'), 1500);
   // main loop
   let last = performance.now(), acc = 0;
   setInterval(() => {
