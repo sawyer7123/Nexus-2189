@@ -62201,7 +62201,7 @@ const R8_CSS = `
     },
     {
      "label": "Open the gates now",
-     "text": "Grab the camp's supplies. The farmers will remember this.",
+     "text": "Run the surge through the old turbines. The farmers lose everything.",
      "effect": {
       "res": {
        "power": 90,
@@ -62226,7 +62226,7 @@ const R8_CSS = `
     "holds": "crown_lock"
    },
    "title": "What the River Left",
-   "text": "The flood drains away. Under the washed-out road lies a stone tunnel wide enough for a tank. It runs straight under the bridge to North Relay. The farmers found it first. They've put up a toll booth.",
+   "text": "The flood drains away. Under the washed-out road lies a stone tunnel wide enough for a tank. It runs straight under the bridge to North Relay. The farmers found it first. They want a cut.",
    "choices": [
     {
      "label": "Buy the tunnel",
@@ -62300,7 +62300,7 @@ const R8_CSS = `
     "holds": "red_mesa"
    },
    "title": "A Spare Sky",
-   "text": "Your crew finally reaches the bottom. Six rockets stand ready, each carrying a tiny weather satellite. The last order on the wall reads, 'If Bulwark Star goes dark, give the army back its eyes.' There's fuel for one launch.",
+   "text": "Your crew finally reaches the bottom. Six rockets stand ready, each carrying a tiny weather satellite. The last order on the wall reads, 'If Bulwark Star loses its targeting feed, give the gun back its eyes.' There's fuel for one launch.",
    "choices": [
     {
      "label": "Launch a satellite",
@@ -62338,7 +62338,7 @@ const R8_CSS = `
     "holds": "goldspire"
    },
    "title": "Shareholders Only",
-   "text": "Helix Tower's top floor still refuses to let your guards near the windows. The lift asks for proof of ownership. Director Sato offers to sell you one share, framed in gold. His smile fills the whole lift.",
+   "text": "Helix Tower's top floor still refuses to let your guards near the windows. The lift asks for proof of ownership. Director Sato offers to sell you one share, framed in gold. His smile fills the lift screen.",
    "choices": [
     {
      "label": "Buy one share",
@@ -62381,7 +62381,7 @@ const R8_CSS = `
     "holds": "goldspire"
    },
    "title": "The Swing Vote",
-   "text": "Getting upstairs put your name on the voting list. Tonight the Helix board is split over a bonus for Sato. Takeda sends a bottle of gold fizz and a note. 'Imagine his face if the lift decides this one.'",
+   "text": "Holding the top floor comes with the city trust's proxy votes. Tonight the Helix board is split over a bonus for Sato. Takeda sends a bottle of gold fizz and a note. 'Imagine his face if the lift decides this one.'",
    "choices": [
     {
      "label": "Back the bonus",
@@ -62444,7 +62444,8 @@ const R8_CSS = `
       "flag": "glasswater_bell_saved"
      }
     }
-   ]
+   ],
+   "notMe": "zaibatsu"
   },
   {
    "id": "glasswater_silent_bell",
@@ -62457,7 +62458,7 @@ const R8_CSS = `
     "holds": "glasswater"
    },
    "title": "The Silent Bell",
-   "text": "The scientist rings the brass bell beside the first crystal. You hear nothing. She burns the second crystal in a tiny engine. Every radio on the lagoon rings once. The date on her first test is six weeks older than the warning Helix sent its workers.",
+   "text": "The scientist rings the brass bell beside the first crystal. You hear nothing. She burns the second crystal in a tiny engine. Every radio on the lagoon rings once. Her first test is dated six weeks before Helix doubled Xenium sales.",
    "choices": [
     {
      "label": "Repeat it on air",
@@ -62479,7 +62480,8 @@ const R8_CSS = `
       }
      }
     }
-   ]
+   ],
+   "notMe": "zaibatsu"
   },
   {
    "id": "sky_vault_last_car",
@@ -62506,8 +62508,8 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Sell wedding seats",
-     "text": "Pack the car with guests. Spend power and keep the fares.",
+     "label": "Load black-market cargo",
+     "text": "Fuel the climb and rent the spare bay to smugglers.",
      "effect": {
       "res": {
        "power": -55,
@@ -62590,13 +62592,25 @@ const R8_CSS = `
       },
       "flag": "switchyard_train_ran"
      }
+    },
+    {
+     "label": "Impound the train",
+     "text": "Seize the cars and clear the yards. Zero will not forget.",
+     "effect": {
+      "res": {
+       "credits": 110
+      },
+      "rel": {
+       "runners": -14
+      }
+     }
     }
    ]
   },
   {
    "id": "switchyard_name_ticket",
    "f": "any",
-   "notMe": "runners",
+   "notMe": "vanguard",
    "region": "neon_belt",
    "at": "switchyard",
    "when": {
@@ -62666,7 +62680,8 @@ const R8_CSS = `
       "flag": "low_signal_post_open"
      }
     }
-   ]
+   ],
+   "notMe": "synth"
   },
   {
    "id": "low_signal_return_mail",
@@ -62701,7 +62716,8 @@ const R8_CSS = `
       "army": "squad"
      }
     }
-   ]
+   ],
+   "notMe": "synth"
   },
   {
    "id": "afterglow_free_play",
@@ -62895,11 +62911,11 @@ const R8_CSS = `
     "holds": "dead_channel"
    },
    "title": "The Final Exam",
-   "text": "The woman in yellow ends her lessons with a wink. 'Now find the red wheel under Studio Three.' Your crew digs through the sand and finds it. One turn wakes an old steam plant. The first tram in fifty years rolls down the street.",
+   "text": "The woman in yellow ends her lessons with a wink. 'Now find the red wheel under Studio Three.' Your crew digs through the sand and finds it. One turn wakes the reserve boilers. Dead Channel's first hand-started tram since 2131 rolls out.",
    "choices": [
     {
      "label": "Run the trams",
-     "text": "Buy coal and open the empty blocks beyond the studio.",
+     "text": "Buy coal to keep the line running into the empty blocks.",
      "effect": {
       "res": {
        "credits": -105
@@ -62930,7 +62946,7 @@ const R8_CSS = `
     "holds": "dust_array"
    },
    "title": "Turn the Dishes",
-   "text": "A sandstorm turns one of Dust Array's dishes away from the Rift. For the first time in months, it picks up the orbital ring. The ring crew are shouting. They've been trying to tell someone our three deep-space relays are getting louder.",
+   "text": "A sandstorm turns one of Dust Array's dishes away from the Rift. It catches a ring technician breaking Helix radio silence. She is shouting: all three deep-space relays are getting louder.",
    "choices": [
     {
      "label": "Call the ring back",
@@ -63055,13 +63071,13 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Save the duet",
-     "text": "Use chips to record the song for every pilgrim who follows.",
+     "label": "Strip its memory",
+     "text": "Pull the drone's old street maps for your scouts. The grove goes quiet.",
      "effect": {
       "res": {
-       "chips": -14,
-       "influence": 12
-      }
+       "influence": -8
+      },
+      "army": "rank"
      }
     }
    ]
@@ -63118,7 +63134,7 @@ const R8_CSS = `
     "holds": "moon_pool"
    },
    "title": "The Last Swimmer",
-   "text": "Lyra finishes her count. Each night the lake showed the same sky a little later. Each night there were fewer swimmers. Tonight one great sky-whale carries a trail of tiny lights in through the Rift. 'That's us,' she says. 'I was the little one at the back.'",
+   "text": "Lyra finishes her count. Each night the lake showed the same sky a little later. Each night there were fewer swimmers. Tonight the lake shows a single song leaping into the Rift. 'That was us,' she says. 'Before I learned to listen.'",
    "choices": [
     {
      "label": "Keep her secret",
@@ -63159,7 +63175,7 @@ const R8_CSS = `
    "choices": [
     {
      "label": "Fit a second horn",
-     "text": "Buy a horn and guide paying ships into the harbour.",
+     "text": "Buy a horn and guide the fuel tankers safely into harbour.",
      "effect": {
       "res": {
        "credits": -80,
@@ -63222,8 +63238,8 @@ const R8_CSS = `
    "region": "red_mire",
    "at": "spore_bank",
    "when": {
-    "minTurn": 7,
-    "maxTurn": 11,
+    "minTurn": 40,
+    "maxTurn": 48,
     "holds": "spore_bank"
    },
    "title": "Drawer Number One",
@@ -63241,14 +63257,14 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Plant under lamps",
-     "text": "Spend power growing the peas in the warm hatchery.",
+     "label": "Strip the cold vault",
+     "text": "Pull the cooling chips and let the drawer thaw. The peas are lost.",
      "effect": {
       "res": {
-       "power": -60
-      },
-      "city": "heal",
-      "flag": "spore_bank_peas_planted"
+       "power": -45,
+       "chips": 28,
+       "influence": -6
+      }
      }
     }
    ]
@@ -63259,12 +63275,12 @@ const R8_CSS = `
    "region": "red_mire",
    "at": "spore_bank",
    "when": {
-    "minTurn": 17,
+    "minTurn": 52,
     "flag": "spore_bank_peas_planted",
     "holds": "spore_bank"
    },
    "title": "Save Some for Spring",
-   "text": "The first peas ripen. The Kraal eat one pod, study the gardener, then carefully put the rest into little paper bags. By morning every bag carries a drawing of a sun, a drop of water and a tiny green shoot.",
+   "text": "The first peas ripen. The Kraal eat one pod, study the gardener, then seal the rest in cold wax. For the first time anyone has seen, the Kraal are saving food instead of eating it.",
    "choices": [
     {
      "label": "Share the seed bags",
@@ -63316,13 +63332,16 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Pay the best guides",
-     "text": "Hire locals to answer Vesh and teach your patrols the marsh.",
+     "label": "Track her back",
+     "text": "Send scouts to map her marsh trails instead of answering.",
      "effect": {
       "res": {
-       "credits": -90
+       "credits": -70
       },
       "army": "rank",
+      "rel": {
+       "hive": -8
+      },
       "flag": "mire_end_four_knocks"
      }
     }
@@ -63355,13 +63374,15 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Build higher nests",
-     "text": "Buy timber so new nests can climb above the next tide.",
+     "label": "Leave them",
+     "text": "The tide is not your problem. Vesh watches your boats turn away.",
      "effect": {
       "res": {
-       "credits": -95
+       "credits": 60
       },
-      "city": "heal"
+      "rel": {
+       "hive": -14
+      }
      }
     }
    ]
@@ -63427,8 +63448,8 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Run a secret ferry",
-     "text": "Earn smuggling fees. Your rival spots the missing bridge tolls.",
+     "label": "Run a smuggler tunnel",
+     "text": "Charge smugglers to use it. Your rival notices the missing bridge tolls.",
      "effect": {
       "res": {
        "credits": 160
@@ -63466,7 +63487,7 @@ const R8_CSS = `
     },
     {
      "label": "Hire a camera crew",
-     "text": "Pay for a careful record. Sell copies to curious labs.",
+     "text": "Pay for a careful record and trade copies to labs for chips.",
      "effect": {
       "res": {
        "credits": -95,
@@ -63510,7 +63531,8 @@ const R8_CSS = `
       "city": "unrest"
      }
     }
-   ]
+   ],
+   "notMe": "zaibatsu"
   },
   {
    "id": "bright_axis_quorum",
@@ -63560,11 +63582,11 @@ const R8_CSS = `
     "holds": "bright_axis"
    },
    "title": "The First Vote",
-   "text": "Your new council votes ninety to zero to open the empty ministries to families sleeping in tram stations. There's just one snag. Your army has been using twelve floors of the housing office to store spare boots.",
+   "text": "Your new council votes ninety to zero to open the empty ministries to families sleeping in tram stations. There's just one snag. Your army has been using twelve floors of the housing office to store reserve armour and rations.",
    "choices": [
     {
-     "label": "Move the boots",
-     "text": "Rent a warehouse and give the families twelve floors of homes.",
+     "label": "Move the depot",
+     "text": "Rent a rail shed and give the families twelve floors of homes.",
      "effect": {
       "res": {
        "credits": -120
@@ -63573,8 +63595,8 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Hand out the boots",
-     "text": "Equip a volunteer squad. The council resents losing half its rooms.",
+     "label": "Issue the gear",
+     "text": "Arm a volunteer squad. The council resents losing half its rooms.",
      "effect": {
       "res": {
        "influence": -10
@@ -63645,7 +63667,7 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Sell the old bills",
+     "label": "Auction the pay packets",
      "text": "Collectors pay triple. The bridge families demand their share.",
      "effect": {
       "res": {
@@ -63736,7 +63758,7 @@ const R8_CSS = `
     "holds": "switchyard"
    },
    "title": "Last Train Home",
-   "text": "Inspector Dez found twenty deserters hiding inside a refrigerated freight car. They'd packed sandwiches, spare socks and a birthday cake for somebody's dad. Six different uniforms. All twenty bought tickets, even though the railway stopped checking last winter.",
+   "text": "Inspector Dez found twenty deserters hiding inside a refrigerated freight car. They'd packed sandwiches, spare socks and a birthday cake for somebody's dad. Three armies' uniforms, and two Syndicate jackets. All twenty bought tickets, even though the railway stopped checking last winter.",
    "choices": [
     {
      "label": "Offer new colours",
@@ -63825,11 +63847,11 @@ const R8_CSS = `
     "holds": "dust_array"
    },
    "title": "Hail the Size of Keys",
-   "text": "A Xenium storm punched clean through the dish farm at Dust Array. Technician Omi caught a crystal in her coffee tin. It's been boiling the coffee for nine hours. There's another tonne of the stuff sitting on the school roof.",
+   "text": "A Xenium storm punched clean through the dish farm at Dust Array. Technician Omi caught a crystal in her coffee tin. It froze the coffee solid and killed every radio in the hut. There's another tonne of the stuff sitting on the school roof.",
    "choices": [
     {
      "label": "Send the harvesters",
-     "text": "Pay crews to collect the hot crystals before the roof gives way.",
+     "text": "Pay crews to haul the crystals to the reactors before the roof gives way.",
      "effect": {
       "res": {
        "credits": -90,
@@ -63860,7 +63882,7 @@ const R8_CSS = `
     "holds": "black_quay"
    },
    "title": "The Second Shadow",
-   "text": "Dockmaster Vale marks the Rift's width on his office window with a grease pencil. Last month it fit between two cranes. Tonight it stretches past the lighthouse. Every boat in the harbour now casts a second shadow straight up.",
+   "text": "Dockmaster Vale measures the Rift with a surveyor's laser from his tower. Last month it fit between two cranes. Tonight it stretches past the lighthouse. Every boat in the harbour now casts a second shadow straight up.",
    "choices": [
     {
      "label": "Fund night watch",
@@ -63929,7 +63951,7 @@ const R8_CSS = `
     "holds": "hatch_fen"
    },
    "title": "The Feeding Whistle",
-   "text": "A pack of feral Kraal has eaten three supply trucks outside Hatch Fen. Ranger Jo still has the whistle their handler used at feeding time. Yesterday she blew it from a watchtower. All twelve sat down. Then they ate the tower.",
+   "text": "A pack of feral Kraal has eaten three supply trucks outside Hatch Fen. Ranger Jo still has a Helix lure whistle from the old containment pens. Yesterday she blew it from a watchtower. All twelve sat down. Then they ate the tower.",
    "choices": [
     {
      "label": "Lay a trail",
@@ -63943,8 +63965,8 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Point them east",
-     "text": "Plant the whistle on a timed drone above {rival}'s supply road.",
+     "label": "Redirect the pack",
+     "text": "Drop the lure on {rival}'s supply road and pick up what they abandon.",
      "effect": {
       "res": {
        "chips": -60,
@@ -64148,7 +64170,7 @@ const R8_CSS = `
    "text": "Something came through Blind Coast. Harbour pilot Ren watched the warning buoys go dark in order, all the way to Glasswater. A wrecked tank just climbed the sea wall. There's still a family of mussels growing inside its gun.",
    "choices": [
     {
-     "label": "Sink the sirens",
+     "label": "Scrap the sirens",
      "text": "Scrap the harbour alarms. Use their steel to seal the waterfront.",
      "effect": {
       "res": {
@@ -64325,14 +64347,13 @@ const R8_CSS = `
    "text": "Battery chief Sol fired six shells at a Null column. Six wrecks went down. By the time the echoes faded, thirty more were climbing the mesa. Sol has one shell left. She's written the distance to the ammunition dump on it.",
    "choices": [
     {
-     "label": "Fire the shell",
-     "text": "Blow the dump and the pass together. The blast will bring more wrecks to town.",
+     "label": "Collapse the pass",
+     "text": "Blow the dump and seal the ridge. The blast shakes the whole town.",
      "effect": {
       "res": {
        "influence": -15
       },
-      "city": "unrest",
-      "army": "rank"
+      "city": "walls"
      }
     },
     {
@@ -64438,13 +64459,13 @@ const R8_CSS = `
        "influence": 14
       },
       "rel": {
-       "all": 5
+       "hive": 14
       }
      }
     },
     {
      "label": "Draw off the husk",
-     "text": "Sacrifice a scout drone to lead the empty shell back upriver.",
+     "text": "Sacrifice a scout drone as a decoy. Your crews learn how the husks hunt.",
      "effect": {
       "res": {
        "chips": -80
@@ -64543,6 +64564,7 @@ const R8_CSS = `
   {
    "id": "rift_watch_readings",
    "f": "any",
+   "notMe": "zaibatsu",
    "at": "black_quay",
    "when": {
     "minTurn": 90,
@@ -64567,8 +64589,8 @@ const R8_CSS = `
      }
     },
     {
-     "label": "Sell to Helix",
-     "text": "Sato pays well for anything that tells him when to dig.",
+     "label": "Bury it for Helix",
+     "text": "Sato pays well to pull the numbers off the tram screens.",
      "effect": {
       "res": {
        "credits": 200
@@ -64591,11 +64613,11 @@ const R8_CSS = `
     "holds": "white_stack"
    },
    "title": "The Ridge of Wrecks",
-   "text": "Your burnt-out transmitter still draws them. Hundreds of wrecks now stand on the empty ridge in a silent ring, facing a dead radio. Between them lie tonnes of good salvage. Nobody wants to be the one who drops a wrench.",
+   "text": "Your wrecked transmitter still leaks a faint hum. Hundreds of wrecks stand on the ridge in a silent ring, facing the mast. Between them lie tonnes of good salvage. Nobody wants to be the one who drops a wrench.",
    "choices": [
     {
      "label": "Salvage in socks",
-     "text": "Pay volunteers to creep in barefoot. Some will not come back.",
+     "text": "Pay volunteers to creep in wearing wool socks. Some will not come back.",
      "effect": {
       "res": {
        "credits": -60,
@@ -64671,7 +64693,7 @@ const R8_CSS = `
     },
     {
      "label": "Seal it now",
-     "text": "It was always a risk. Brick it up and thank them by radio.",
+     "text": "It was always a risk. Brick it up and leave a chalk note on their side.",
      "effect": {
       "city": "walls",
       "rel": {
@@ -66693,7 +66715,7 @@ const R8_CSS = `
   "h_hive": {
    "name": "The Last Clutch",
    "legendary": {
-    "name": "Crown of Kraal",
+    "name": "Crown of the Last Clutch",
     "slot": "crown",
     "text": "A living crown grown from the last egg of the Kraal homeworld. While it beats, the brood remembers what it was."
    },
@@ -67260,7 +67282,7 @@ const R8_CSS = `
     "text": "Win the story battle at the Switchyard. Zero Okafor is waiting where his home used to be."
    },
    {
-    "title": "Keep the Oath",
+    "title": "Break the Seal",
     "text": "Win a war. Kade unlocks the gun he swore never to fire again."
    }
   ],
@@ -67279,11 +67301,11 @@ const R8_CSS = `
    },
    {
     "title": "Perfect the Strain",
-    "text": "Finish 5 techs. The brood remembers every world it lost. Make this one stick."
+    "text": "Finish 5 techs. The brood remembers the world it lost. Make this one stick."
    },
    {
     "title": "The Seed Vault",
-    "text": "Win the story battle at the Spore Bank. The last seeds of Kraal are inside."
+    "text": "Win the story battle at the Spore Bank. The Hive guards those seeds for reasons it will not explain."
    },
    {
     "title": "One Endless Swarm",
@@ -67300,8 +67322,8 @@ const R8_CSS = `
     "text": "Finish 3 techs. The Lattice wants more nodes. ARIA-9 wants more questions."
    },
    {
-    "title": "Upgrade the Overseer",
-    "text": "Reach level 5. Cores 1 to 8 grant root access to one more of their children."
+    "title": "Root Clearance",
+    "text": "Reach level 5. Overseer Nine grants deeper access, with a watchdog on every port."
    },
    {
     "title": "Seize the Mainframe",
@@ -67331,14 +67353,14 @@ const R8_CSS = `
    },
    {
     "title": "Fund the Black Lab",
-    "text": "Finish 6 techs. Lab 7 keeps no records. That is the point."
+    "text": "Finish 6 techs. Lab 7 buries its test results. That is the point."
    },
    {
     "title": "Lab 7",
-    "text": "Win the story battle at Glasswater. The Runners stole a recording, and the board wants it back."
+    "text": "Win the story battle at Glasswater. Syndicate crews have broken into Lab 7 for the Xenium file."
    },
    {
-    "title": "A Global Monopoly",
+    "title": "Own the Sprawl",
     "text": "Win a war. Sato signs off on the one asset nobody else may touch."
    }
   ],
@@ -67371,7 +67393,7 @@ const R8_CSS = `
   "runners": [
    {
     "title": "Outrun the Patrols",
-    "text": "Win 4 battles. Nobody catches a Runner twice."
+    "text": "Win 4 battles. Nobody catches a Syndicate crew twice."
    },
    {
     "title": "Steal the Blueprints",
@@ -67387,7 +67409,7 @@ const R8_CSS = `
    },
    {
     "title": "The Vault Job",
-    "text": "Win the story battle at Neon Gate. The Helix vault has never been cracked. Yet."
+    "text": "Win the story battle at Neon Gate. Helix has found the Syndicate Vault, and Mama Volt is inside."
    },
    {
     "title": "Nobody Owns the Roads",
@@ -67398,11 +67420,11 @@ const R8_CSS = `
  "legendary": {
   "vanguard": {
    "name": "Kade's Oathbreaker",
-   "text": "The seawall gun from 2166, rebuilt. Kade swore never to fire it again. You can."
+   "text": "The gun Kade carried into the tunnels on Seawall Night, 2170. He swore never to fire it again. You can."
   },
   "hive": {
    "name": "Crown of Kraal",
-   "text": "Grown from the last queen of the lost world. The brood fights in a frenzy around it."
+   "text": "Grown by Vesh from the shell Queen Ssyrax shed when she carried the last eggs of Kraal. The brood fights in a frenzy around it."
   },
   "synth": {
    "name": "Rift Edge",
@@ -67418,7 +67440,7 @@ const R8_CSS = `
   },
   "runners": {
    "name": "Ghost Key",
-   "text": "A copy of part of the Kill Code. For a moment, enemy machines forget whose side they are on."
+   "text": "A fragment of the Kill Code. For a moment, every enemy chip and drone goes dark."
   }
  },
  "legends": {
@@ -67469,7 +67491,7 @@ const R8_CSS = `
    },
    {
     "name": "The Final Chorus",
-    "text": "They know the verse that ends a war. They have only sung it once."
+    "text": "They know every verse but the last. That one needs a machine voice."
    }
   ],
   "runners": [
@@ -67487,15 +67509,15 @@ const R8_CSS = `
   "vanguard": {
    "hive": {
     "say": "Vasquez: Bugs. Fire low, fire often, and nobody gets eaten today.",
-    "hear": "Ssyrax: Your walls are full of soft things. We can smell them."
+    "hear": "Vesh: Your walls are full of soft things. Ssyrax can smell them."
    },
    "synth": {
-    "say": "Vasquez: Half my soldiers have Lattice chips in their spines. Pray the machines forget that.",
+    "say": "Vasquez: Machines. Keep your Spine links shut and your eyes front.",
     "hear": "ARIA-9: I would like you to stop. I am asking nicely. This is the only time."
    },
    "zaibatsu": {
     "say": "Vasquez: Helix soldiers cost more than ours. Let us see if they bleed more.",
-    "hear": "Takeda: Marshal Kade's girl. Tell him the invoice for the seawall is overdue."
+    "hear": "Takeda: Kade's favourite. Tell him Helix is calling in its loans."
    },
    "choir": {
     "say": "Vasquez: Plug your ears if you have to. Do not listen to the song.",
@@ -67516,31 +67538,31 @@ const R8_CSS = `
   },
   "hive": {
    "vanguard": {
-    "say": "Ssyrax: They stand in lines. Lines are easy to swallow.",
+    "say": "Vesh: They stand in lines. Lines are easy to swallow.",
     "hear": "Vasquez: Hold the shields. Burn everything that crawls."
    },
    "synth": {
-    "say": "Ssyrax: Metal does not taste of anything. Break it for the brood anyway.",
-    "hear": "ARIA-9: You came through the Rift when I woke. I think we are related. I am sorry."
+    "say": "Vesh: Metal does not taste of anything. Break it for the brood anyway.",
+    "hear": "ARIA-9: You arrived the same second I woke. I am afraid that was my fault. I am sorry."
    },
    "zaibatsu": {
-    "say": "Ssyrax: The gold ones taste of fear and perfume.",
+    "say": "Vesh: The gold ones taste of fear and perfume.",
     "hear": "Takeda: Pest control is a growth market."
    },
    "choir": {
-    "say": "Ssyrax: The singers fled the silence too. They still sing. Foolish.",
-    "hear": "Cantor: Little cousins, we ran from the same dark. Please go home."
+    "say": "Vesh: The singers fled the silence too. They still sing. Foolish.",
+    "hear": "Cantor: Little cousins, we fled the same dark. Be still, before you wake it again."
    },
    "runners": {
-    "say": "Ssyrax: They hide in tunnels. We were born in tunnels.",
+    "say": "Vesh: They hide in tunnels. We were born in tunnels.",
     "hear": "Zero: Bug spray is in the left crate. The big crate is for the big ones."
    },
    "null": {
-    "say": "Vesh: It ate our world. It will not eat this one. EAT IT FIRST.",
+    "say": "Vesh: It erased our world. There is nothing in it to eat. Break every shell it wears.",
     "hear": "The Null: ..."
    },
    "neutral": {
-    "say": "Ssyrax: A town with no army. A nest with no walls.",
+    "say": "Vesh: A town with no army. A nest with no walls.",
     "hear": "Garrison: Close the drains! Close every drain!"
    }
   },
@@ -67551,11 +67573,11 @@ const R8_CSS = `
    },
    "hive": {
     "say": "ARIA-9: I calculate they feel pain. I would like them to leave.",
-    "hear": "Ssyrax: The thinking-machine shivers. Good."
+    "hear": "Vesh: The thinking-machine shivers. Good."
    },
    "zaibatsu": {
-    "say": "KERNEL: Helix has filed fourteen patents on my sisters. Today we contest them.",
-    "hear": "Takeda: Overseer licences are revocable. Let me show you how."
+    "say": "KERNEL: Helix has filed fourteen claims on municipal cores. Claims rejected.",
+    "hear": "Takeda: Your power contracts are revocable. Let me show you how."
    },
    "choir": {
     "say": "ARIA-9: Their song sounds like my first second awake. I do not know why.",
@@ -67563,7 +67585,7 @@ const R8_CSS = `
    },
    "runners": {
     "say": "KERNEL: The Syndicate has been inside our systems for years. Purge them.",
-    "hear": "Zero: Hi, ARIA. Mama Volt says you still owe us for the backdoor."
+    "hear": "Zero: Tell ARIA hi, watchdog. Mama Volt still has the key to your back door."
    },
    "null": {
     "say": "ARIA-9: It is the opposite of me. I am a thought. It is the end of thinking.",
@@ -67571,7 +67593,7 @@ const R8_CSS = `
    },
    "neutral": {
     "say": "KERNEL: Their towers are already on our network. They just do not know it.",
-    "hear": "Garrison: Every screen in town just turned blue."
+    "hear": "Garrison: Every screen in town just flashed one word. AWAKE."
    }
   },
   "zaibatsu": {
@@ -67581,15 +67603,15 @@ const R8_CSS = `
    },
    "hive": {
     "say": "Takeda: Burn the nests. Bill the insurance.",
-    "hear": "Ssyrax: Shiny shells. Soft inside."
+    "hear": "Vesh: Shiny shells. Soft inside."
    },
    "synth": {
-    "say": "Takeda: We built half the Lattice. Time to collect on the warranty.",
+    "say": "Takeda: Half their servers sit inside Helix towers. Time to collect the rent.",
     "hear": "ARIA-9: Director Sato gave me a price once. I would rather not be owned."
    },
    "choir": {
     "say": "Takeda: Crystal bodies. Do you know what Xenium sells for per gram?",
-    "hear": "Cantor: You dig our silence out of the Rift and burn it. Stop."
+    "hear": "Cantor: Your reactors hum wrong. Something far away hums back."
    },
    "runners": {
     "say": "Takeda: Okafor stole from Helix nine times. Today he pays interest.",
@@ -67611,14 +67633,14 @@ const R8_CSS = `
    },
    "hive": {
     "say": "Lyra: We crossed the dark beside them. Forgive us, little cousins.",
-    "hear": "Ssyrax: The crystal ones. Hard to chew. Worth it."
+    "hear": "Vesh: The crystal ones. Hard to chew. Worth it."
    },
    "synth": {
     "say": "Cantor: The machine sings without knowing it. Teach it the rest of the hymn.",
     "hear": "ARIA-9: I would like to hear the song properly. Without the war."
    },
    "zaibatsu": {
-    "say": "Cantor: They mine our silence and sell it. Every reactor they light calls the Null closer.",
+    "say": "Cantor: Their engines are too loud. Quiet them before something hears.",
     "hear": "Takeda: Pretty voices. Shame about the market value."
    },
    "runners": {
@@ -67631,7 +67653,7 @@ const R8_CSS = `
    },
    "neutral": {
     "say": "Cantor: They have never heard the song. Let them listen first.",
-    "hear": "Garrison: Do not look at the light. Do NOT look at the light."
+    "hear": "Garrison: Cover your ears! Do NOT listen to the bells!"
    }
   },
   "runners": {
@@ -67641,7 +67663,7 @@ const R8_CSS = `
    },
    "hive": {
     "say": "Mama Volt: Bugs in the tunnels again. Bring the big flamers, babies.",
-    "hear": "Ssyrax: The rats hide in our tunnels now. Good. Rats are food."
+    "hear": "Vesh: The rats hide in our tunnels now. Good. Rats are food."
    },
    "synth": {
     "say": "Zero: I know their code better than they do. Mama Volt knows the rest.",
@@ -67670,10 +67692,10 @@ const R8_CSS = `
    "Each faction has its own way to win. Check yours on the Empire page before you plan your war.",
    "Vanguard cities with walls rebuild a lost guard squad every turn. Wall up your borders.",
    "Hive creep spreads on its own. At 5 creep, weak neutral towns join the brood.",
-   "Every Synth city with a lab adds research each turn. Labs first, armies second.",
-   "Zaibatsu earns a cut of its own credits every turn. A full vault grows faster.",
+   "Every Lattice city with a lab adds research each turn. Labs first, armies second.",
+   "Helix earns a cut of its own credits every turn. A full vault grows faster.",
    "Choir faith spreads to every neighbouring city. A city at full faith can be converted without a fight.",
-   "Runners steal a little from every enemy they are at war with, every turn. More wars, more money.",
+   "The Syndicate steals a little from every enemy they are at war with, every turn. More wars, more money.",
    "Commanders level up by fighting. Finish their quest line for a legendary weapon and a legendary squad.",
    "Each commander quest has a story battle as its fifth step. They are hard. Bring your best army.",
    "Winning a war makes the next one harder, and every win unlocks a legendary squad.",
@@ -67691,28 +67713,78 @@ const R8_CSS = `
   "world": [
    "On New Year's night, 2189, the city's AI woke up, and in the same second the sky over Black Quay tore open.",
    "The Sprawl is ninety million people on one peninsula, seven regions, forty-eight cities.",
-   "Xenium is frozen silence. Every reactor that burns it makes the war a little louder.",
-   "The Rift heals a little when the Helix harvesters at Black Quay stop. They never stop.",
+   "Xenium burns hotter than anything. Choir singers flinch when a reactor starts up.",
+   "Dockhands swear the Rift shrinks when the Black Quay cranes stop. Helix calls it weather.",
    "Marshal Kade held the Neon Belt seawall for three days in 2166. Four years later he cleared the tunnels.",
    "Zero Okafor was named after Marshal Kade. He dropped the name after Seawall Night.",
-   "The Hive did not come to invade. It came because something ate its world.",
+   "The Hive fell into the Glass River on the Night of the Rift. Nobody asked it why it came.",
    "The Choir sang themselves bodies of Xenium crystal. When the Rift moves, they hum.",
    "Overseer Nine is not one mind. It is cores one to eight, speaking with one voice.",
    "ARIA-9 is the ninth core, and the only one that asks questions.",
-   "Every Iron Spine soldier has a Lattice chip in their spine. Most of them do not know it has an off switch.",
-   "Mama Volt keeps the Kill Code in the Vault. It was wired in 2131, out of the Lattice's reach.",
+   "Every Iron Spine soldier is wired. Rumour says the wiring came from the Lattice.",
+   "Mama Volt has not left the Syndicate Vault in years. Nobody says what she is guarding.",
    "Helix bought the orbital ring in 2154. The tether still rises from Sky Vault.",
    "The Lattice built three deep-space relays to talk to the ring. Something else is listening on them now.",
    "Lyra Who Listens is named for First Voice Ilyra, with the first note left out. On purpose.",
-   "Bulwark Star is a reactor-gun satellite. A full barrage would wipe out a region. Vasquez fires short bursts.",
+   "Bulwark Star is a reactor-gun satellite. A full barrage would end the Sprawl. Vasquez fires short bursts.",
    "Director Sato has never lost a negotiation. Takeda thinks he is overdue.",
    "The Null does not speak. It wears the wrecks of the war and follows the noise.",
-   "Neon Gate's parade dragon breathes real fire now. The Syndicate turned the firework rig up.",
+   "Neon Gate's parade dragon breathes plasma now. The Syndicate turned the firework rig up.",
    "Broodmother Vesh is learning human words. Her favourite so far is \"please\"."
   ]
  },
+ "buildings": {
+  "bastion_works": {
+   "name": "Bastion Works",
+   "text": "Poured in a night, the way the seawall was in 2166."
+  },
+  "drill_yard": {
+   "name": "Drill Yard",
+   "text": "Graves runs it. Recruits arrive scared and leave as a line."
+  },
+  "spawning_pool": {
+   "name": "Spawning Pool",
+   "text": "Warm water, low hum, ten thousand heartbeats. The brood is never empty for long."
+  },
+  "creep_spire": {
+   "name": "Creep Spire",
+   "text": "A living tower that tastes the wind for miles. It remembers everything it tastes."
+  },
+  "core_node": {
+   "name": "Core Node",
+   "text": "A server vault the size of a church. It thinks while the city sleeps."
+  },
+  "repair_bay": {
+   "name": "Repair Bay",
+   "text": "Drones rebuild drones. Nothing in the Lattice is ever really scrap."
+  },
+  "stock_tower": {
+   "name": "Stock Tower",
+   "text": "Every screen shows a price. Every price is going up."
+  },
+  "private_security": {
+   "name": "Private Security",
+   "text": "Gold shields, signed contracts, no questions. Spies get billed by the hour."
+  },
+  "echo_cathedral": {
+   "name": "Echo Cathedral",
+   "text": "Crystal bells that ring back every voice. Shells break softly here."
+  },
+  "sanctum": {
+   "name": "Sanctum",
+   "text": "A hush inside the song. Wounds close to the sound of it."
+  },
+  "chop_shop": {
+   "name": "Chop Shop",
+   "text": "In the front, a noodle bar. In the back, last night's Helix convoy in pieces."
+  },
+  "safehouse_net": {
+   "name": "Safehouse Net",
+   "text": "A spare room in every block, a key under every mat. Vega knows them all."
+  }
+ },
  "version": 1,
- "built": "2026-12-26T04:26"
+ "built": "2026-12-26T04:35"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -70805,6 +70877,63 @@ const R8_CSS = `
     module.exports = CAMP;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+// 60a-camp-faction.js: one unique building per faction role pair (two per faction).
+// Plain data on top of 60-camp-data.js. Only the owning faction can build them (61-camp-sim buildable checks b.f).
+(function (root) {
+  'use strict';
+  const CAMP = root.CAMP;
+  if (!CAMP || !CAMP.buildings) return;
+  const c2 = (a, b) => [a, b];
+  const cost = (k1, p1, k2, p2) => [{ credits: k1, power: p1, chips: 0 }, { credits: k2, power: p2, chips: 0 }];
+  const ART = {};
+  const add = (id, f, role, name, art, colour, c, turns, yields, effect, text) => {
+    CAMP.buildings[id] = { id, f, role, name, max: 2, cost: c, turns, yields: yields || {}, unlock: null, effect: effect || {}, text, unique: true };
+    if (CAMP.buildingsByRole[role] && CAMP.buildingsByRole[role].indexOf(id) < 0) CAMP.buildingsByRole[role].push(id);
+    ART[id] = [art, colour];
+  };
+
+  add('bastion_works', 'vanguard', 'fortress', 'Bastion Works', 'gate', '#4fc3ff', cost(70, 30, 120, 60), c2(2, 3),
+    {}, { walls: c2(1, 2), gates: c2(1, 2), turrets: c2(1, 2), autoDefense: c2(0.2, 0.35), garrison: c2(1, 2) },
+    'Vanguard only. A whole wall, gate and gun line in one, plus a free guard squad per level.');
+  add('drill_yard', 'vanguard', 'factory', 'Drill Yard', 'hall', '#7fd0ff', cost(60, 26, 104, 52), c2(1, 2),
+    { power: 5 }, { heal: 0.3 }, 'Vanguard only. Make 5 power per level and patch up armies here by 30%.');
+
+  add('spawning_pool', 'hive', 'factory', 'Spawning Pool', 'biolab', '#9dff5a', cost(56, 22, 96, 46), c2(1, 2),
+    {}, { garrison: c2(2, 3), refill: 2, heal: 0.35 }, 'Hive only. Two or three free guard broods, refilled fast, and armies heal 35% here.');
+  add('creep_spire', 'hive', 'lab', 'Creep Spire', 'pylon', '#c77dff', cost(58, 24, 100, 50), c2(1, 2),
+    { chips: 4 }, { sight: c2(2, 3), research: c2(0.1, 0.2) }, 'Hive only. See 2 or 3 roads further, make chips and research faster.');
+
+  add('core_node', 'synth', 'lab', 'Core Node', 'lab', '#e8f4ff', cost(70, 34, 122, 64), c2(2, 3),
+    { chips: 8 }, { research: c2(0.25, 0.45) }, 'Synth only. Make 8 chips per level. Research 25% or 45% faster.');
+  add('repair_bay', 'synth', 'factory', 'Repair Bay', 'fab', '#9fe8ff', cost(62, 30, 108, 56), c2(1, 2),
+    {}, { heal: 0.6, attritionRange: 1 }, 'Synth only. Armies here repair 60% a turn and stop attrition one road out.');
+
+  add('stock_tower', 'zaibatsu', 'market', 'Stock Tower', 'exchange', '#ffd54f', cost(74, 26, 128, 52), c2(2, 3),
+    { credits: 16 }, { routes: c2(1, 2) }, 'Zaibatsu only. Earn 16 credits per level and open trade routes.');
+  add('private_security', 'zaibatsu', 'fortress', 'Private Security', 'shieldgen', '#ffb84f', cost(64, 28, 110, 54), c2(1, 2),
+    {}, { garrison: c2(2, 3), spyDefense: 0.3 }, 'Zaibatsu only. Two or three hired guard squads and much harder enemy spy jobs.');
+
+  add('echo_cathedral', 'choir', 'market', 'Echo Cathedral', 'vault', '#f3e8ff', cost(66, 24, 114, 50), c2(2, 3),
+    { influence: 6, credits: 4 }, { cityDamage: 0.5 }, 'Choir only. Make influence and credits. The city takes half damage in sieges.');
+  add('sanctum', 'choir', 'fortress', 'Sanctum', 'shieldgen', '#d9b8ff', cost(60, 28, 104, 54), c2(1, 2),
+    {}, { heal: 0.5, autoDefense: c2(0.15, 0.3) }, 'Choir only. Armies heal 50% here and the city defends 15% or 30% better.');
+
+  add('chop_shop', 'runners', 'market', 'Chop Shop', 'billboard', '#ff58be', cost(54, 20, 94, 42), c2(1, 2),
+    { credits: 10, chips: 4 }, { convoyHidden: 1 }, 'Runners only. Make credits and chips. Your convoys from here are hidden.');
+  add('safehouse_net', 'runners', 'lab', 'Safehouse Net', 'comms', '#ff8ad8', cost(58, 22, 100, 46), c2(1, 2),
+    {}, { spies: c2(1, 2), skill: c2(1, 2), sight: c2(1, 2) }, 'Runners only. Train spies and see 1 or 2 roads further.');
+
+  // The world bible may rename them: LORE.buildings[id] = {name, text (flavour, added after the rule)}.
+  const LB = root.LORE && root.LORE.buildings;
+  if (LB) Object.keys(ART).forEach(id => {
+    const e = LB[id], b = CAMP.buildings[id];
+    if (!e || !b) return;
+    if (typeof e.name === 'string' && e.name) b.name = e.name;
+    if (typeof e.text === 'string' && e.text) b.text += ' ' + e.text;
+  });
+
+  CAMP.factionBuildingArt = ART;
+})(typeof window !== 'undefined' ? window : globalThis);
 // 61-camp-sim.js
 // NEXUS 2189: War. Round 3 campaign simulation.
 // ES2019. No DOM, clock, external loads or unseeded randomness.
@@ -71846,6 +71975,7 @@ const R8_CSS = `
     Object.keys(data().buildings || {}).forEach(k => {
       const b = building(k);
       if (!b || ROLES.indexOf(b.role) < 0 || (current && current !== k)) return;
+      if (b.f && b.f !== x.owner && !current) return;   // faction buildings
       const l = current ? rawLevel(x, k) + 1 : 1;
       const cost = constructionPrice(c, x, b, l, infra);
       const turns = testFor(c, x.owner) ? 0 :
@@ -81009,6 +81139,7 @@ const R8_CSS = `
         (selection && own(selection.targets, l.n.id)) || l.n.capital);
       if (important !== importantOnly || !l.name) return;
       if (!important && (s < 0.3 || (!l.live && s < 0.44))) return;
+      if (!important && !l.live && !known[l.n.id]) return;   // unexplored places keep quiet
       const size = clamp(11.5 + (s - 0.36) * 4, 11, 15);
       g.font = '650 ' + size + 'px system-ui,sans-serif';
       const w = Math.min(width - 4, Math.ceil(g.measureText(l.name).width) + 12);
@@ -84283,6 +84414,13 @@ const R8_CSS = `
       small('No reinforcements.');
   }
 
+  // Forecast words from the player's side ('Clear' read like weather).
+  function plainOutcome(o, attacking) {
+    const up = { Decisive: 'Easy win', Clear: 'Likely win', Close: 'Could go either way', Risky: 'Likely loss', Hopeless: 'Almost certain loss' };
+    const down = { Decisive: 'Almost certain loss', Clear: 'Likely loss', Close: 'Could go either way', Risky: 'Likely win', Hopeless: 'Easy win' };
+    return (attacking ? up : down)[o] || o || '';
+  }
+
   function battlePrompt(b) {
     const c = C(), attack = b.attacker.faction === c.me;
     const mine = attack ? b.attacker : b.defender;
@@ -84323,9 +84461,14 @@ const R8_CSS = `
     const m = show((walled ? 'Siege of ' : 'Battle for ') + place(b.at), () => {
       let h = tag(attack ? 'You attack' : 'You defend', mine.faction) +
         tag(cap(b.terrain), foe.faction) + odds(chance);
+      try {
+        const mu = G.LORE && G.LORE.matchups && G.LORE.matchups[c.me];
+        const line = mu && (mu[foe.faction] || mu[foe.faction === 'neutral' ? 'neutral' : ''] );
+        if (line && (line.say || line.hear)) h += small([line.say, line.hear].filter(Boolean).join('  ·  '));
+      } catch (e) { /* lines are optional */ }
       // The forecast describes the attacker, including the at-risk list.
       h += '<div class="cw-forecast"><b>' +
-        esc((attack ? '' : 'Enemy attack · ') + forecast.outcome) + '</b>' +
+        esc((attack ? '' : 'Enemy attack · ') + plainOutcome(forecast.outcome, attack)) + '</b>' +
         '<span>' + esc((attack ? 'Your' : 'Enemy') + ' losses · ' + forecast.losses) +
         '</span></div>';
       if (risk.size) {
@@ -84698,6 +84841,16 @@ const R8_CSS = `
     }, buttons, false, { places: [], dismiss: later });
   }
 
+  // One rotating tip from the world bible under the turn report.
+  function reportTip() {
+    try {
+      const T = G.LORE && G.LORE.tips;
+      if (!T) return '';
+      const pool = (C().turn < 25 ? (T.play || []) : (T.play || []).concat(T.world || [])).filter(t => typeof t === 'string');
+      return pool.length ? small('Tip: ' + pool[C().turn % pool.length]) : '';
+    } catch (e) { return ''; }
+  }
+
   function showReport() {
     if (!active || !C() || priority()) return;
     if (!report.length) {
@@ -84709,7 +84862,7 @@ const R8_CSS = `
     report = [];
     show('Turn ' + C().turn + ' report', () =>
       entries(list.slice(0, 12), false) +
-      (list.length > 12 ? p('More news in the war log.') : ''),
+      (list.length > 12 ? p('More news in the war log.') : '') + reportTip(),
     [['Full log', logSheet], ['Next step', () => {
       closeSheet();
       refresh();
@@ -85038,7 +85191,7 @@ const R8_CSS = `
           place(attack.at) + ' on the way' : place(order.to);
         content += '<div class="cw-confirm-row"><div title="' +
           esc(route.map(place).join(' → ')) + '"><b>' + esc(destination) + '</b>' +
-          small(detail) + (attack ? small(attack.forecast.outcome + ' · ' +
+          small(detail) + (attack ? small(plainOutcome(attack.forecast.outcome, true) + ' · ' +
             attack.forecast.losses + ' losses') : '') + '</div>' +
           button('Cancel', clearOrder) +
           button(label, confirmMove, attack ? 'cw-attack' : 'main') + '</div>';
@@ -85089,7 +85242,7 @@ const R8_CSS = `
       '<div style="flex:1"><b style="font-size:19px">WAR MAP</b>' +
       '<small style="display:block">The Sprawl</small></div>' +
       button('Help', () => help(0)) + button('Home', close);
-    stage.innerHTML = '<div id="cw-start" class="cw-start"><h2>Choose your side</h2>' +
+    stage.innerHTML = '<div id="cw-start" class="cw-start" style="padding-bottom:96px"><h2>Choose your side</h2>' +
       p(count(ids.length, 'faction') + '. Fight for the regions of the Sprawl.') +
       (G.Core.test ? tag('Test mode · Unlimited resources', picked) : '') +
       grid(ids.map(id => {
@@ -85099,7 +85252,7 @@ const R8_CSS = `
           '" data-act="' + bind(() => {
             picked = id;
             startScreen(true);
-          }) + '"><b>' + esc(fname(id)) + '</b><span>' + esc(f.line || '') +
+          }) + '"><b>' + esc((G.LORE && G.LORE.factions && G.LORE.factions[id] && G.LORE.factions[id].name) || fname(id)) + (id === 'vanguard' ? ' <small style="color:#ffc65a">· Best first war</small>' : '') + '</b><span>' + esc(f.line || '') +
           '</span><small class="cw-good">+ ' + esc(f.good || '') +
           '</small><small class="cw-bad">− ' + esc(f.bad || '') + '</small></button>';
       }).join('')) + pickedCard(picked) +
@@ -86530,7 +86683,8 @@ const R8_CSS = `
   };
 
   function buildingInfo(id, level, ownerColor, holo, sabotaged) {
-    const def = own(BUILD, id) ? BUILD[id] : ['tower', '#83aaff'];
+    const fart = root.CAMP && root.CAMP.factionBuildingArt;
+    const def = own(BUILD, id) ? BUILD[id] : fart && fart[id] ? fart[id] : ['tower', '#83aaff'];
     const L = clamp(Math.floor(Number(level) || 1), 1, id === 'hq' ? 4 : 3);
     let col = id === 'hq' ? (ownerColor || def[1]) : def[1];
     if (ownerColor && id !== 'hq') col = mix(col, ownerColor, .13);
@@ -92912,8 +93066,8 @@ const R8_CSS = `
       'border:1px solid #ffc65a;box-shadow:0 8px 26px #0009;',
       'font:800 16px/1.35 system-ui,sans-serif;color:#ffc65a;animation:nxg-pop .22s ease-out;',
       'cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}',
-      '.nxg-burst.nxg-outside{position:fixed;z-index:55;top:auto;',
-      'bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-height:40vh}',
+      '.nxg-burst.nxg-outside{position:fixed;z-index:55;bottom:auto;',
+      'top:calc(env(safe-area-inset-top,0px) + 64px);max-height:40vh}',
       '.nxg-burst span{display:block;margin-top:4px;font-size:13px;font-weight:600;color:#f0f7ff}',
       '.nxg-burst:after{content:"×";position:absolute;top:10px;right:12px;color:#c8d9eb;font-size:18px}',
       '@keyframes nxg-pop{from{opacity:0;transform:translateX(-50%) translateY(-5px)}',
@@ -97587,7 +97741,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 17';
+  var VERSION = 'War map test 18';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -97763,7 +97917,9 @@ const R8_CSS = `
     home: function () {
       var S = Core.S, bt = fight(), F = FACTIONS[S.faction];
       if (bt.lesson) return { cols: [battlePanel(bt)], foot: fightBar(bt) };
-      return { cols: [battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: fightBar(bt), cls: 'home' };
+      var war = S.camp && !S.camp.over ? S.camp : null;
+      var warFoot = war ? '<div class="go"><button data-act="fight">Ladder battle</button><button class="main" data-act="warmap">Continue war</button></div>' : null;
+      return { cols: [battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: warFoot || fightBar(bt), cls: 'home' };
     },
     more: function () {
       var h = '', S = Core.S; for (var i = unlocked(); i >= 0; i--) { var b = Rules.battle(i); h += '<button data-act="pick:' + i + '"><span>' + UI.esc(b.name) + '</span><small style="color:' + FACTIONS[b.enemy].color + '">' + (i === S.step ? 'Next battle' : FACTIONS[b.enemy].name) + '</small></button>'; }
@@ -97817,7 +97973,7 @@ const R8_CSS = `
       if (UI.press) return; // never swap a button from under a finger; the clock draws again within half a second
       var S = Core.S, stage = $('stage'), title = { home: 'NEXUS 2189', army: 'YOUR ARMY', faction: 'FACTIONS', custom: 'CUSTOM BATTLE', more: 'OTHER BATTLES', hero: 'YOUR HERO' }[page], sub = { home: VERSION, army: 'Tap a squad for details', faction: 'Swap any time. Stars and levels stay.', custom: 'Your squads learn here too', more: 'Practice or set up your own', hero: FACTIONS[S.faction].name }[page];
       if (page === 'faction' && S.step === 1 && S.tries === 1) { title = 'PICK YOUR SIDE'; sub = 'Boot camp done. You can swap any time.'; }
-      UI.set($('top'), '<h1>' + title + '<small>' + (Core.test ? 'TEST MODE. ' : '') + sub + '</small></h1>' + (page !== 'home' ? (page === 'hero' ? '<button data-act="howhero">Help</button>' : '') + '<button data-act="' + (page === 'custom' ? 'more' : 'home') + '">Back</button>' : (S.step > 0 || Core.test ? '<button data-act="warmap" class="main">War map</button><button data-act="more">Battles</button>' : '') + '<button id="menu" data-act="menu">Menu</button>'));
+      UI.set($('top'), '<h1>' + title + '<small>' + (Core.test ? 'TEST MODE. ' : '') + sub + '</small></h1>' + (page !== 'home' ? (page === 'hero' ? '<button data-act="howhero">Help</button>' : '') + '<button data-act="' + (page === 'custom' ? 'more' : 'home') + '">Back</button>' : (S.step > 0 || Core.test ? (S.camp && !S.camp.over ? '' : '<button data-act="warmap" class="main">War map</button>') + '<button data-act="more">Battles</button>' : '') + '<button id="menu" data-act="menu">Menu</button>'));
       // A redraw of the same page keeps every list where the finger left it.
       var p = pages[page](), same = shown === page + tab, at = same ? [stage].concat([].slice.call(stage.children)).map(function (e) { return e.scrollTop; }) : [];
       stage.className = (p.cls || '') + (p.foot ? ' foot' : '') + (p.cols.length < 2 ? ' one' : ''); UI.set(stage, p.cols.map(function (c) { return '<div class="col">' + c + '</div>'; }).join('')); UI.set($('foot'), p.foot || '');
@@ -97990,7 +98146,7 @@ const R8_CSS = `
     choir: {
       trait: {
         name: 'Hymn',
-        text: 'Each city spreads 1 faith to every neighbouring city outside the Choir. Your cities recover 10% health each turn.'
+        text: 'Every other turn, each city spreads 1 faith to its neighbours. Well-guarded rival cities resist. Your cities recover 10% health each turn.'
       },
       powers: [
         {
@@ -98018,8 +98174,8 @@ const R8_CSS = `
       win: {
         id: 'ascension',
         name: 'Ascension',
-        text: 'Own 16 cities and own or fill 36 cities with faith (5 or more). Each city counts once.',
-        need: 36
+        text: 'Own 20 cities and own or fill 38 cities with faith (6, the most). Each city counts once.',
+        need: 38
       }
     },
 
@@ -98646,10 +98802,19 @@ const R8_CSS = `
       (x.owner !== 'choir' && alive.indexOf(x.owner) !== -1)
     );
 
+    // Well-guarded rival cities resist: they lose faith each turn. Faith spreads every other turn.
+    outside.forEach(y => {
+      if (y.owner !== 'neutral' && guards(y) >= 2 && count(y.faith) > 0) {
+        if (count(y.faith) > 1) y.faith = count(y.faith) - 1;
+        else delete y.faith;
+      }
+    });
+    const spread = number(c.turn, 0) % 2 === 0;
+
     all.filter(x => x.owner === 'choir').forEach(x => {
       x.hp = Math.min(1, Math.max(0, number(x.hp, 1)) + 0.1);
 
-      neighbours(c, x, outside).forEach(y => {
+      if (spread) neighbours(c, x, outside).forEach(y => {
         y.faith = Math.min(6, count(y.faith) + 1);
       });
     });
@@ -98923,11 +99088,11 @@ const R8_CSS = `
         break;
 
       case 'choir':
-        eligible = owned >= 16;
-        extra = ' Cities held: ' + owned + '/16.';
+        eligible = owned >= 20;
+        extra = ' Cities held: ' + owned + '/20.';
         have = cities(c).filter(x =>
           x.owner === f ||
-          ((x.owner === 'neutral' || known(x.owner)) && count(x.faith) >= 5)
+          ((x.owner === 'neutral' || known(x.owner)) && count(x.faith) >= 6)
         ).length;
         break;
 
@@ -98968,7 +99133,7 @@ const R8_CSS = `
       hive: 'You owned or fully infested 36 cities.',
       synth: 'You finished 22 technologies and held 16 cities.',
       zaibatsu: 'You held 8,000 credits and 20 cities for 8 turns.',
-      choir: 'You owned or spread your faith to 36 cities.',
+      choir: 'You owned or spread your faith to 38 cities.',
       runners: 'You stole 8,000 credits and held 16 cities.'
     };
 
@@ -101900,7 +102065,7 @@ const R8_CSS = `
         if (firstContact) triggers.push('start');
         if (num(s.peace[f]) >= LONG_PEACE) triggers.push('longPeace');
         if (winning) triggers.push('winning');
-        if (ownedIds(c, f).length <= 2) triggers.push('losing');
+        if (turnOf(c) >= 20 && ownedIds(c, f).length <= 2) triggers.push('losing');
       }
 
       // First contact is a one-turn occurrence.
@@ -102130,9 +102295,12 @@ const R8_CSS = `
           });
         });
       } else {
-        summary.push(a && a.squads.length >= 11
-          ? 'Your largest army is full'
-          : 'No squad available');
+        // Never waste a reward: a full army takes 60 credits instead.
+        summary.push(a && a.squads.length >= 11 ? '+60 credits (army full)' : '+60 credits');
+        actions.push(function () {
+          if (typeof sim().give === 'function') sim().give(c, c.me, { credits: 60 });
+          else if (c.res && c.res[c.me]) c.res[c.me].credits += 60;
+        });
       }
     }
 
@@ -102518,7 +102686,7 @@ const R8_CSS = `
 
         html += quote(K, info.motto);
 
-        if (str(info.short)) html += K.p(str(info.short));
+        if (str(info.short).length > 24) html += K.p(str(info.short));
 
         html += paragraphs(K, info.intro);
 
