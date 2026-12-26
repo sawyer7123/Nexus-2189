@@ -94827,7 +94827,7 @@ const R8_CSS = `
     const L = legacy(), key = String(c.uid || c.seed);
     if (!c.over || L.done.indexOf(key) >= 0) return 0;
     const held = G.Camp.cities(c, c.me).length;
-    const pts = 1 + Math.floor(held / 4) + (c.over.win ? 3 + L.tier : 0);
+    const pts = 1 + Math.floor(held / 4) + (c.over.win ? 3 + 2 * L.tier : 0);
     L.done.push(key);
     L.wars++;
     if (c.over.win) L.wins++;
@@ -94875,7 +94875,7 @@ const R8_CSS = `
       'Rival commanders start at level ' + Math.min(30, 3 + 4 * t) + (3 + 4 * t >= 12 ? ' with their ultimate' : 3 + 4 * t >= 6 ? ' with 2 abilities' : '') + '.',
       'The Null arrives around turn ' + nul + '.',
       'Rivals earn +' + (t * 6) + '% and your base makes +' + (t * 5) + '%.',
-      'A win pays ' + (4 + t) + '+ legacy points, and your commanders keep every level.'
+      'A win pays ' + (4 + 2 * t) + '+ legacy points, and your commanders keep every level.'
     ];
     return card(head('Next war · tier ' + t) + lines.map(x => small(x)).join(''));
   }
@@ -107931,7 +107931,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 25';
+  var VERSION = 'War map test 26';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -109035,7 +109035,7 @@ const R8_CSS = `
       case 'synth': {
         const labs = cities(c, f).filter(x =>
           x.role === 'lab' || array(x.slots).some(b =>
-            b && /lab/.test(typeof b === 'string' ? b : (b.id || ''))
+            b && (((root.CAMP && root.CAMP.buildings) || {})[typeof b === 'string' ? b : b.id] || {}).role === 'lab'
           )
         ).length;
 
@@ -109997,10 +109997,11 @@ const R8_CSS = `
     if (typeof snaps.uid === 'string' && snaps.uid) {
       d._snap[snaps.uid] = cleanSnapshot(snaps);
     } else {
-      Object.keys(snaps).forEach(function (uid) {
-        if (uid && object(snaps[uid])) {
-          d._snap[uid] = cleanSnapshot(snaps[uid]);
-        }
+      // Only the latest wars matter (a new war replaces the old one), so keep the last 8.
+      Object.keys(snaps).filter(function (uid) {
+        return uid && object(snaps[uid]);
+      }).slice(-8).forEach(function (uid) {
+        d._snap[uid] = cleanSnapshot(snaps[uid]);
       });
     }
 
@@ -110319,7 +110320,7 @@ const R8_CSS = `
     }
   }
 
-  function storyWon(f) {
+  function storyWon(f, gearId) {
     return access([], function (x) {
       if (!valid(f) || !x.c || x.c.me !== f) return [];
       const p = x.d[f];
@@ -110327,6 +110328,8 @@ const R8_CSS = `
 
       p.questLog.story = 1;
       x.dirty = true;
+      // The story battle's gear prize, given once with the quest step.
+      if (gearId && x.items && x.items[gearId]) addXP(x, f, receive(x, f, gearId));
       advance(x, f);
       return x.messages;
     });
@@ -110563,7 +110566,7 @@ const R8_CSS = `
                   const current = campaign();
                   if (result && result.win && current &&
                       current.me === f && current.uid === uid) {
-                    api.storyWon(f).forEach(toast);
+                    api.storyWon(f, result.reward && result.reward.gear).forEach(toast);
                   }
                   show(f);
                 });
@@ -112568,7 +112571,7 @@ const R8_CSS = `
         summary.push('+2 ' + mode + ' in ' + name);
 
         actions.push(function () {
-          x[mode] = num(x[mode]) + 2;
+          x[mode] = Math.min(mode === 'creep' ? 5 : 6, Math.max(0, num(x[mode])) + 2);
         });
       } else if (mode === 'unrest') {
         affectedCity = id;
@@ -112577,7 +112580,7 @@ const R8_CSS = `
           (list(x.garrison).length ? ' and loses a guard' : ''));
 
         actions.push(function () {
-          x.hp = Math.max(0.2, num(x.hp, 1) - 0.3);
+          x.hp = Math.min(num(x.hp, 1), Math.max(0.2, num(x.hp, 1) - 0.3));
 
           if (Array.isArray(x.garrison) && x.garrison.length) {
             x.garrison.pop();
@@ -113789,7 +113792,6 @@ const R8_CSS = `
           const st = r && r.story;
           const win = st ? !!st.won : !!(r && r.win);
           try {
-            if (win && G.Commanders && G.Commanders.grantGear && st && st.reward && st.reward.gear) G.Commanders.grantGear(f, st.reward.gear);
           } catch (e) { /* optional */ }
           if (done) done({ win, reward: st && st.reward });
         };
@@ -113888,7 +113890,10 @@ const R8_CSS = `
   function afterTurn(c) {
     try {
       if (!c || c.over || !adviser(c.me)) return null;
-      const s = state(c), now = happened(c, s);
+      const s = state(c);
+      if (s.lastTurn === c.turn) return null;
+      const now = happened(c, s);
+      s.lastTurn = c.turn;
       for (const k of ORDER) {
         if (!now[k]) continue;
         const last = s.said[k];
