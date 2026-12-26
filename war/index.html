@@ -83478,6 +83478,18 @@ const R8_CSS = `
     return { why: why || null, cost, squad: q };
   }
 
+  // Pay credits to finish a city's building now: a late-game use for a big treasury.
+  function rushOption(c, x) {
+    const q = x && x.queue;
+    if (!q) return { why: 'Nothing is being built here.', cost: { credits: 0 } };
+    const l = Math.max(1, rawLevel(x, q.b) + 1);
+    const cost = { credits: Math.round(90 * num(q.left, 1) * l) };
+    let why = '';
+    if (underSiege(c, x) || busyCity(c, x.id)) why = 'The city is under siege.';
+    else why = lack(c, x.owner, cost);
+    return { why: why, cost: cost, left: num(q.left, 1) };
+  }
+
   function musterCost(c, f) {
     const n = armies(c, f).length;
     return {
@@ -83561,7 +83573,7 @@ const R8_CSS = `
       if (locked(c, a.id)) return fail('Finish the battle first.');
       if (besieging(c, a) && k !== 'move' && k !== 'assault') return fail('Finish the siege first.');
     }
-    if (['build', 'role', 'trainSpy', 'raise'].indexOf(k) >= 0 &&
+    if (['build', 'role', 'trainSpy', 'raise', 'rush'].indexOf(k) >= 0 &&
         (!x || x.owner !== f)) return fail('Choose your city.');
 
     switch (k) {
@@ -83586,6 +83598,14 @@ const R8_CSS = `
         if (!x.role) x.role = building(option.b).role;
         x.queue = { b: option.b, slot: action.slot, left: option.turns };
         if (testFor(c, f)) completeBuild(c, x);
+        return ok();
+      }
+      case 'rush': {
+        const r = rushOption(c, x);
+        if (r.why) return fail(r.why);
+        pay(c, f, r.cost);
+        completeBuild(c, x);
+        if (f === c.me) log(c, 'Paid crews to finish the work in ' + x.name + ' at once.', 'build', x.id);
         return ok();
       }
       case 'role': return setRole(c, x, action.role);
@@ -84489,6 +84509,15 @@ const R8_CSS = `
       }
     }
 
+    // A big treasury: finish buildings now instead of waiting.
+    if (rich >= 1500) {
+      for (const x of cities(c, c.me)) {
+        if (!x.queue) continue;
+        const r = rushOption(c, x);
+        if (!r.why && rich - r.cost.credits >= 800) return { text: 'Rush the work in ' + x.name + ' for ' + r.cost.credits + ' credits.', act: { k: 'rush', city: x.id }, at: x.id };
+      }
+    }
+
     // Credits piling up with nothing to buy: a small empire can still afford an extra army.
     {
       const cost = obj(musterCost(c, c.me));
@@ -85073,7 +85102,7 @@ const R8_CSS = `
     income: income, upkeep: upkeep, score: score, leader: leader,
     strength: strength, forecast: forecast, odds: odds,
     makeBattle: makeBattle, auto: auto,
-    recruitable: recruitable, drillOption: drillOption, buildable: buildable, techOpen: techOpen, cap: cap,
+    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, buildable: buildable, techOpen: techOpen, cap: cap,
     act: act, endTurn: endTurn, after: after, applyBattle: applyBattle,
     send: send, next: next, checklist: checklist,
     victory: victory, victoryProgress: victoryProgress
@@ -96259,8 +96288,11 @@ function forecastWords(text) {
         h += head('Buildings') + small(n.major ?
           'Major city · Buildings up to level 3.' : 'Minor city · Buildings up to level 2.');
         if (city.queue) {
+          const rush = G.Camp.rushOption ? G.Camp.rushOption(c, city) : null;
           h += card('<b>' + esc(building(city.queue.b).name || cap(city.queue.b)) +
-            '</b>' + small(turns(city.queue.left) + ' left'));
+            '</b>' + small(turns(city.queue.left) + ' left') +
+            (rush ? button('Finish now · ' + rush.cost.credits + ' credits', () =>
+              perform({ k: 'rush', city: id }, again, 'Finished in ' + city.name + '.'), '', rush.why) : ''));
         }
         city.slots.forEach((raw, i) => {
           if (i === 0) {
@@ -110540,7 +110572,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 35';
+  var VERSION = 'War map test 36';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
