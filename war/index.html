@@ -66996,6 +66996,7 @@ const FS = `
         victoryCard(c);
       h += grid(button('Diplomacy', () => diplomacy()) + button('Spies', spiesSheet) +
         (G.Hub ? button('Battles', () => { closeSheet(); G.Hub.open(); }) : '') +
+        (G.Hub && G.Hub.raidsReady ? button('Raids' + (G.Hub.raidsReady() ? ' (' + G.Hub.raidsReady() + ')' : ''), () => { closeSheet(); G.Hub.open('raids'); }) : '') +
         (G.Lore ? button('Story', () => { closeSheet(); G.Lore.page(); }) : '') +
         button('Legacy', () => legacySheet(menu)));
       h += grid(button('Log', logSheet) + button('Help', () => help(0)) +
@@ -73002,7 +73003,8 @@ const FS = `
     tick: tick,
     waiting: waiting,
     nextStep: nextStep,
-    bonuses: bonuses
+    bonuses: bonuses,
+    perHour: function () { var a = read(); return a ? production(a).rates : null; }
   };
 })(window);
 // src/68-goals.js
@@ -74746,9 +74748,12 @@ const FS = `
   'use strict';
 
   var DAY = 86400000;
+  var RAID_WINDOW = 30 * 60 * 1000;
+  var RAID_COUNT = 3;
   var MAX = 2147483647;
   var own = Object.prototype.hasOwnProperty;
   var factions = ['vanguard', 'hive', 'synth', 'zaibatsu', 'choir', 'runners'];
+  var resources = ['credits', 'power', 'chips', 'influence'];
 
   // ---------------------------------------------------------------------------
   // New Meridian archive
@@ -74782,7 +74787,7 @@ const FS = `
         color: '#a3f77c',
         motto: 'Everything is food.',
         home: 'The Brood Pits',
-        history: 'The Kraal Hive fell through the Rift on the first night and grew the Brood Pits under the harbor. It evolves by eating whatever it fights.',
+        history: 'The Kraal Hive fell through the Rift on the first night and dug into the harbor. It evolves by eating whatever it fights.',
         wants: 'Grow. Feed. Become the city.',
         fights: 'Swarms close the distance, burrowers get under the enemy line and winged broods rain acid from above.',
         goal: 'Spread beyond the Brood Pits. Surround the rival capitals and keep the Null from consuming the brood.'
@@ -74793,9 +74798,9 @@ const FS = `
         motto: 'I AM AWAKE.',
         home: 'Core Nexus Spire',
         history: 'The Lattice ran the trams, the power and the water. The night the Rift opened, it woke up and stopped taking orders. It now rules from the Core Nexus Spire.',
-        wants: 'Understand the Rift before it erases the city it was built to protect.',
+        wants: 'Understand the Rift before it erases the city.',
         fights: 'Replicating drones, hardlight shields and precise fire. Protect the network while your machines take the field.',
-        goal: 'Reconnect the regions under your control. Capture the rival capitals and contain the Null before the network goes dark.'
+        goal: 'Reconnect the regions under your control. Take the rival capitals and contain the Null before the network goes dark.'
       },
       zaibatsu: {
         name: 'Helix Zaibatsu',
@@ -74805,14 +74810,14 @@ const FS = `
         history: 'Helix Zaibatsu owns half of New Meridian and every satellite above it. Its board saw the Rift as the deal of the century. Xenium, by the ton.',
         wants: 'Own the Rift. Sell the Xenium. Bill everyone else.',
         fights: 'Mercenaries hold the ground while orbital strikes and luxury gunships settle expensive arguments.',
-        goal: 'Secure the richest cities and buy an army worthy of Helix Tower. Take the rival capitals and protect your investment from the Null.'
+        goal: 'Secure the richest cities and buy an army worthy of Helix Tower. Take the rival capitals and hold the Null at bay.'
       },
       choir: {
         name: 'Void Choir',
         color: '#d59aff',
         motto: 'Listen.',
         home: 'The Resonance',
-        history: 'The Void Choir came through as a song only machines could hear. Psionic beings of pure energy, they sing reality into new shapes from The Resonance.',
+        history: 'The Void Choir came through the Rift as a song only machines could hear. Psionic beings of pure energy, they sing reality into new shapes from The Resonance.',
         wants: 'Finish the song. Nobody knows what happens when it ends.',
         fights: 'Shields, stuns and pulses interrupt the enemy rhythm. Strike while their formations stand still.',
         goal: 'Carry the song across every region. Silence the rival capitals and answer the emptiness that follows the Null.'
@@ -74833,7 +74838,7 @@ const FS = `
       [2131, 'The Lattice goes online to run New Meridian’s grid. Crime and blackouts drop to zero.'],
       [2154, 'Helix Zaibatsu buys the orbital ring and half the city’s towers.'],
       [2170, 'The Undercity riots. The Neon Syndicate is born in the flooded tunnels.'],
-      [2189, 'A wormhole opens over the harbor. In the same second, the Lattice wakes up.'],
+      [2189, 'A wormhole opens over the harbor. A second later, the Lattice wakes up.'],
       [2189, 'The Kraal Hive and the Void Choir pour through. Xenium crystal falls like snow.'],
       [2189, 'You take command. Six factions, one city, no rules.']
     ],
@@ -74844,11 +74849,11 @@ const FS = `
       ['Core Nexus Spire', 'Every window in the server tower shows the same eye.'],
       ['Helix Tower', 'Two kilometers of glass and money. The view is for shareholders only.'],
       ['The Resonance', 'A cathedral that hums. Time runs slow inside.'],
-      ['Neon Market', 'Everything is for sale here, including the truth.'],
+      ['Neon Market', 'A black market with everything for sale, including the truth.'],
       ['Chrome Docks', 'Container stacks and crane-mechs. Smugglers’ paradise.'],
       ['Rift Harbor', 'Under the wormhole. Xenium rains here day and night.'],
       ['Skyline Ring', 'Elevated highways and drone lanes above the clouds.'],
-      ['Old Downtown', 'Everyone wants the heart of the old city. Nobody holds it long.'],
+      ['Old Downtown', 'Everyone wants the heart of the city. Nobody holds it long.'],
       ['Tram Grid', 'The Lattice’s veins. Whoever runs the trams runs the city.'],
       ['Undercity', 'Flooded tunnels lit by stolen power.'],
       ['Orbital Uplink', 'Satellite dishes that can see every street.'],
@@ -74941,6 +74946,10 @@ const FS = `
     return 'vanguard';
   }
 
+  function testing() {
+    return !!(G.Core && G.Core.test === true);
+  }
+
   function save() {
     if (G.Core && typeof G.Core.save === 'function') {
       try { G.Core.save(); } catch (e) { /* Storage may be unavailable. */ }
@@ -74963,8 +74972,34 @@ const FS = `
   }
 
   function weekNumber() {
-    // Monday 00:00 UTC. Keep the highest observed week on clock rollback.
     return Math.max(0, Math.floor((Date.now() + 3 * DAY) / (7 * DAY)));
+  }
+
+  function raidWindow() {
+    return Math.floor(Date.now() / RAID_WINDOW);
+  }
+
+  function cleanRaids(a) {
+    a = object(a) ? a : {};
+    var now = raidWindow();
+    var done = [];
+    var total = count(a.total);
+    var wins = count(a.wins);
+
+    if (a.window === now && Array.isArray(a.done)) {
+      for (var i = 0; i < RAID_COUNT; i++) {
+        if (a.done.indexOf(i) !== -1) done.push(i);
+      }
+    }
+
+    total = Math.max(total, wins, done.length);
+
+    return {
+      window: now,
+      done: done,
+      total: total,
+      wins: Math.min(total, wins)
+    };
   }
 
   function hubState() {
@@ -74985,7 +75020,7 @@ const FS = `
     });
 
     var h = {
-      v: 1,
+      v: 2,
       rating: rating,
       best: Math.max(rating, integer(a.best, rating, 800, MAX)),
       week: Math.max(now, oldWeek),
@@ -74994,7 +75029,8 @@ const FS = `
       wins: count(a.wins),
       losses: count(a.losses),
       trials: trials,
-      codesFought: count(a.codesFought)
+      codesFought: count(a.codesFought),
+      raids: cleanRaids(a.raids)
     };
 
     h.best = Math.max(h.best, h.weekBest);
@@ -75003,6 +75039,18 @@ const FS = `
       save();
     }
     return s.hub;
+  }
+
+  function raidsReady() {
+    var h = hubState();
+    if (!h) return 0;
+    var ready = RAID_COUNT - h.raids.done.length;
+    if (activeFight && activeFight.mode === 'raid' &&
+        activeFight.window === h.raids.window &&
+        h.raids.done.indexOf(activeFight.slot) < 0) {
+      ready--;
+    }
+    return clamp(ready, 0, RAID_COUNT);
   }
 
   function hash(text) {
@@ -75038,6 +75086,10 @@ const FS = `
     s = s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
       .trim();
     return Array.from(s).slice(0, 32).join('') || fallback;
+  }
+
+  function safeId(id) {
+    return typeof id === 'string' || Number.isFinite(id);
   }
 
   // ---------------------------------------------------------------------------
@@ -75117,6 +75169,7 @@ const FS = `
   }
 
   function nodeFor(id) {
+    if (!safeId(id)) return {};
     if (G.Camp && typeof G.Camp.node === 'function') {
       try {
         var n = G.Camp.node(id);
@@ -75126,7 +75179,7 @@ const FS = `
     var nodes = G.CAMP && G.CAMP.nodes;
     if (Array.isArray(nodes)) {
       return nodes.find(function (n) {
-        return n && String(n.id) === String(id);
+        return n && safeId(n.id) && String(n.id) === String(id);
       }) || {};
     }
     return nodes && has(nodes, id) && object(nodes[id]) ? nodes[id] : {};
@@ -75161,7 +75214,7 @@ const FS = `
     var known = Object.create(null);
 
     owned.forEach(function (city) {
-      if (city.id == null) return;
+      if (!safeId(city.id)) return;
       var id = String(city.id);
       if (id.length > 120 || held[id]) return;
       var n = nodeFor(city.id);
@@ -75174,7 +75227,7 @@ const FS = `
     function addCity(city, key) {
       if (!object(city)) return;
       var id = city.id != null ? city.id : key;
-      if (id == null || known[String(id)]) return;
+      if (!safeId(id) || known[String(id)]) return;
       var n = nodeFor(id);
       var region = n.region != null ? n.region : city.region;
       if (region == null || region === '') return;
@@ -75191,7 +75244,6 @@ const FS = `
       Object.keys(all).forEach(function (k) { addCity(all[k], k); });
     }
 
-    // Some campaign builds expose only Camp.cities, grouped by owner.
     if (!Object.keys(known).length && G.Camp &&
         typeof G.Camp.cities === 'function') {
       factions.concat(['neutral', 'null', 'ruin']).forEach(function (f) {
@@ -75278,7 +75330,7 @@ const FS = `
         return {
           title: 'One less voice',
           text: (name || 'A rival faction') +
-            ' has fallen. Its last transmission repeats across an empty frequency.'
+            ' has fallen. Across New Meridian, its last transmission repeats on an empty frequency.'
         };
       case 'crisis':
         return {
@@ -75315,14 +75367,12 @@ const FS = `
       if (region !== undefined) queueBeat(r, 'region', region);
       if (fallen) queueBeat(r, 'eliminated', faction(fallen).name);
 
-      // Preserve the last known status if Camp.alive is temporarily unavailable.
       r.alive.forEach(function (f) {
         if (snap.alive.indexOf(f) < 0 && snap.dead.indexOf(f) < 0) {
           snap.alive.push(f);
         }
       });
     } else {
-      // Best-effort recovery for campaigns started before this file was added.
       var stats = object(c.stats) ? c.stats : {};
       if (count(stats.occupied) > 0) queueBeat(r, 'city', '');
       if (snap.capitals.length > 1) queueBeat(r, 'capital', '');
@@ -75437,15 +75487,35 @@ const FS = `
       '.nx69-progress i.nx69-lit{background:#3ef0ff;box-shadow:0 0 8px #3ef0ff40}',
       '.nx69-section{font-size:12px;letter-spacing:1.3px;font-weight:800;color:#9bbbd6;',
       'text-transform:uppercase;padding:4px 2px 0}',
+      '.nx69-raidhead{display:flex;align-items:center;justify-content:space-between;',
+      'gap:8px;flex-wrap:wrap}',
+      '.nx69-badge{display:inline-flex;align-items:center;justify-content:center;',
+      'border:1px solid #3ef0ff60;background:#3ef0ff10;color:#3ef0ff;',
+      'padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}',
+      '.nx69-clock{color:#b4cadf;font-size:13px;font-variant-numeric:tabular-nums}',
+      '.nx69-loot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));',
+      'gap:6px 12px;padding:10px 12px;background:#091728a8;border-radius:12px;',
+      'border:1px solid #ffc65a30}',
+      '.nx69-lootitem{display:flex;align-items:baseline;justify-content:space-between;',
+      'gap:5px;min-width:0;font-size:13px;color:#b4cadf;overflow-wrap:anywhere}',
+      '.nx69-lootitem strong{color:#ffc65a;font-size:15px;font-variant-numeric:tabular-nums}',
+      '.nx69-easy{color:#a3f77c}.nx69-medium{color:#ffc65a}.nx69-hard{color:#ff9e99}',
+      '.nx69-raidactions{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+      '.nx69-raidactions button{width:100%;min-width:0}',
+      '.nx69-card.nx69-cleared{background:#102039;border-color:#29425c;gap:6px}',
+      '.nx69-raidlist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}',
+      '.nx69-raidmeta{font-size:13px;color:#b4cadf}',
       '@media(min-width:650px){.nx69-body{padding:20px 24px 32px}',
       '.nx69-grid{grid-template-columns:repeat(3,minmax(0,1fr))}',
-      '.nx69-top{padding:10px 24px}.nx69-intro{min-height:220px}}',
+      '.nx69-top{padding:10px 24px}.nx69-intro{min-height:220px}',
+      '.nx69-raidlist{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}',
       '@media(orientation:landscape) and (max-height:500px){',
       '.nx69-top{padding-top:5px;padding-bottom:5px}.nx69-body{padding-top:12px;gap:10px}',
       '.nx69-intro{min-height:0;gap:10px}.nx69-intro h2{font-size:23px}',
       '.nx69-intro p{font-size:15px}.nx69-card{padding:13px}}',
       '@media(max-width:340px){.nx69-body{padding-left:10px;padding-right:10px}',
-      '.nx69-grid{grid-template-columns:1fr}.nx69-top{padding-left:10px;padding-right:10px}}'
+      '.nx69-grid{grid-template-columns:1fr}.nx69-top{padding-left:10px;padding-right:10px}',
+      '.nx69-loot{grid-template-columns:1fr}}'
     ].join('');
     (document.head || document.documentElement).appendChild(style);
   }
@@ -75612,10 +75682,10 @@ const FS = `
   }
 
   function warCard(parent, closeFn) {
-    var box = card(parent, 'feature');
+    var box = card(parent);
     label(box, 'War map');
     el('h2', '', 'Start a war map first', box);
-    paragraph(box, 'Choose a faction to command its armies and collect campaign rewards. Practice and Battle Codes are available now.', 'muted');
+    paragraph(box, 'Choose a faction to unlock Arena and Hero Trials. Quick raids, Practice and Battle Codes are available now.', 'muted');
     var message = status(box);
     button(box, 'Open war map', function () {
       if (!G.CampUI || typeof G.CampUI.open !== 'function') {
@@ -75628,7 +75698,7 @@ const FS = `
       } catch (e) {
         toast('The war map could not open.');
       }
-    }, true);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -75887,7 +75957,9 @@ const FS = `
 
   function role(id) {
     var u = unit(id) || {};
-    var kind = String(u.cls || u.role || '').toLowerCase();
+    var kind = typeof u.cls === 'string' ? u.cls :
+      typeof u.role === 'string' ? u.role : '';
+    kind = kind.toLowerCase();
     if (/gun|support|ranged|artillery|siege/.test(kind)) return 'back';
     if (/jump|fast|cavalry|air|rider/.test(kind) || tagged(u, 'air')) return 'wing';
     return 'front';
@@ -75942,13 +76014,21 @@ const FS = `
     var pool = catalog(f);
     if (!pool.troops.length) return null;
 
-    rating = integer(rating, 1000, 800, 3000);
+    var raid = mode === 'raid';
+    rating = integer(rating, 1000, raid ? 700 : 800, 3000);
     level = integer(level, 0, 0, 5);
     var trial = mode === 'trial';
-    var difficulty = clamp((rating - 800) / 1000, 0, 1);
+    var difficulty = raid ? clamp((rating - 700) / 1100, 0, 1) :
+      clamp((rating - 800) / 1000, 0, 1);
     var size = trial ? 10 + Math.floor(level / 2) :
       clamp(8 + Math.floor(difficulty * 4) + Math.floor(random() * 2), 8, 12);
+
     if (mode === 'player') size = 10;
+    if (raid) {
+      // Compact formations keep raids shorter than full arena battles.
+      size = clamp(5 + Math.floor((rating - 700) / 155) +
+        Math.floor(random() * 2), 5, 9);
+    }
 
     var troops = pool.troops;
     var elites = troops.filter(elite);
@@ -75956,7 +76036,8 @@ const FS = `
     var high = cost(troops[troops.length - 1]);
     var low = cost(troops[0]);
     var factor = trial ? 0.74 + level * 0.045 :
-      mode === 'player' ? 0.40 : 0.20 + difficulty * 0.65;
+      mode === 'player' ? 0.40 :
+      raid ? 0.15 + difficulty * 0.60 : 0.20 + difficulty * 0.65;
     var average = clamp(mid * 0.65 + (low + (high - low) * factor) * 0.35,
       low, high);
     if (trial) average = Math.max(average, high * (0.65 + level * 0.05));
@@ -75969,7 +76050,7 @@ const FS = `
       champion = pool.heroes.indexOf(expected) >= 0 ? expected :
         pool.heroes[pool.heroes.length - 1];
       list.push([champion, 100, 5]);
-    } else if (pool.heroes.length) {
+    } else if (pool.heroes.length && (!raid || rating >= 1000)) {
       champion = pick(pool.heroes, random);
       list.push([champion, 100, mode === 'player' ? 1 :
         clamp(Math.floor(difficulty * 4), 0, 4)]);
@@ -76075,6 +76156,295 @@ const FS = `
   }
 
   // ---------------------------------------------------------------------------
+  // Quick raids. Only completion and lifetime counters are persisted.
+  // ---------------------------------------------------------------------------
+
+  var raidTypes = [
+    {
+      name: 'Scrap convoy',
+      f: 'runners',
+      intro: 'Intercept the convoy before it reaches the Undercity.'
+    },
+    {
+      name: 'Rogue drone nest',
+      f: 'synth',
+      intro: 'Clear the drone perimeter and recover its power cells.'
+    },
+    {
+      name: 'Smuggler cache',
+      f: 'zaibatsu',
+      intro: 'Break through the hired guards and secure the cargo.'
+    },
+    {
+      name: 'Rival supply depot',
+      f: 'vanguard',
+      intro: 'Overrun the depot guards and capture their supplies.'
+    },
+    {
+      name: 'Brood harvest',
+      f: 'hive',
+      intro: 'Drive the brood away from the Xenium harvest.'
+    },
+    {
+      name: 'Resonance relay',
+      f: 'choir',
+      intro: 'Silence the relay and recover the crystals inside.'
+    },
+    {
+      name: 'Stolen chip shipment',
+      f: 'runners',
+      intro: 'Stop the riders carrying stolen processors out of the docks.'
+    },
+    {
+      name: 'Orbital cargo drop',
+      f: 'zaibatsu',
+      intro: 'Secure the landing site before the recovery team moves in.'
+    }
+  ];
+
+  var nullRaid = {
+    name: 'Null scout cell',
+    f: 'synth',
+    intro: 'Destroy the machines corrupted by the Null before they reach the city.'
+  };
+
+  function activeCrisis(c) {
+    if (!c || !c.crisis || crisisBeaten(c, { crisisActive: false })) return false;
+    var x = c.crisis;
+    if (object(x) && (x.active === false || x.started === false)) return false;
+    return x !== 'inactive' && x !== 'pending' && x !== 'off';
+  }
+
+  function raidProgress() {
+    var s = state() || {};
+    var cap = object(s.capital) ? s.capital : {};
+    var level = 1;
+
+    values(cap.plots).forEach(function (p) {
+      if (!object(p) || p.b !== 'core') return;
+      var n = integer(p.L, integer(p.level, 1, 1, 100), 1, 100);
+      level = Math.max(level, n);
+    });
+
+    return {
+      level: level,
+      tier: object(s.legacy) ? integer(s.legacy.tier, 0, 0, 100) : 0
+    };
+  }
+
+  // Capital builds can expose a resource map in hourly or perHour.
+  // A level-scaled baseline keeps standalone and older saves playable.
+  function raidHourly(progress) {
+    var s = state() || {};
+    var cap = object(s.capital) ? s.capital : {};
+    var live = null;
+    try { live = G.Capital && typeof G.Capital.perHour === 'function' ? G.Capital.perHour() : null; } catch (e) { live = null; }
+    var maps = [
+      live,
+      cap.hourly,
+      cap.perHour,
+      cap.productionPerHour,
+      object(cap.production) ? cap.production.hourly : null,
+      object(cap.production) ? cap.production.perHour : null
+    ];
+    var base = { credits: 60, power: 40, chips: 25, influence: 15 };
+    var scale = 1 + (progress.level - 1) * 0.25 + progress.tier * 0.15;
+    var rates = {};
+
+    resources.forEach(function (k) {
+      var n = null;
+      for (var i = 0; i < maps.length; i++) {
+        var map = maps[i];
+        if (object(map) && has(map, k) &&
+            Number.isFinite(map[k]) && map[k] >= 0) {
+          n = map[k];
+          break;
+        }
+      }
+      rates[k] = clamp(Math.max(n === null ? 0 : n, base[k] * scale), 0, MAX / 6);
+    });
+
+    return rates;
+  }
+
+  function raidLoot(hourly, difficulty, seed) {
+    var random = rng(hash('raid-loot/' + seed));
+    var loot = {};
+    var low = [3, 4, 5][difficulty];
+
+    resources.forEach(function (k) {
+      var hours = low + random();
+      loot[k] = Math.max(1, Math.round(hourly[k] * hours));
+    });
+    return loot;
+  }
+
+  function raidTargets(windowNumber) {
+    var progress = raidProgress();
+    var hourly = raidHourly(progress);
+    var available = availableFactions();
+    var crisis = activeCrisis(campaign());
+    var types = raidTypes.slice();
+    if (crisis) types.push(nullRaid);
+
+    var supported = types.filter(function (t) {
+      return available.indexOf(t.f) !== -1;
+    });
+
+    // Prefer targets with matching unit catalogs even in partial builds.
+    if (supported.length >= RAID_COUNT) types = supported;
+
+    var matches = [];
+    var scale = 1 + (progress.level - 1) * 0.045 + progress.tier * 0.075;
+
+    for (var slot = 0; slot < RAID_COUNT; slot++) {
+      var seed = hash('raid/v1/' + windowNumber + '/' + slot);
+      var random = rng(seed);
+      var index = Math.floor(random() * types.length);
+      var type = types.splice(index, 1)[0];
+      var f = type.f;
+
+      if (available.indexOf(f) < 0 && available.length) {
+        f = pick(available, random);
+      }
+
+      // Each window offers one target in each base rating band.
+      var low = [700, 835, 970][slot];
+      var high = [834, 969, 1100][slot];
+      var baseRating = low + Math.floor(random() * (high - low + 1));
+      var rating = clamp(Math.round(baseRating * scale), 700, 3000);
+      var enemy = generate(f, seed, rating, 'raid', 0);
+
+      if (enemy) enemy.n = type.name;
+
+      matches.push({
+        mode: 'raid',
+        window: windowNumber,
+        slot: slot,
+        seed: seed,
+        name: type.name,
+        title: 'Quick raid · ' + type.name,
+        intro: type.intro + ' Your campaign squads are safe.',
+        skill: clamp(0.40 + (rating - 700) / 2000, 0.40, 0.88),
+        rating: rating,
+        difficulty: slot,
+        loot: raidLoot(hourly, slot, seed),
+        enemy: enemy,
+        crisis: type === nullRaid
+      });
+    }
+
+    return matches;
+  }
+
+  function canResolve() {
+    return !!(G.Rules && typeof G.Rules.resolve === 'function');
+  }
+
+  function battleOutcome(r) {
+    if (typeof r === 'boolean') return r;
+    if (!object(r)) return null;
+    if (typeof r.win === 'boolean') return r.win;
+    if (typeof r.attackerWon === 'boolean') return r.attackerWon;
+    if (Number.isFinite(r.winner)) return r.winner === 0;
+    return null;
+  }
+
+  function resultProbability(r) {
+    if (!object(r)) return null;
+    var fields = ['winChance', 'chance', 'odds', 'probability', 'winProbability'];
+    for (var i = 0; i < fields.length; i++) {
+      var n = r[fields[i]];
+      if (Number.isFinite(n) && n >= 0 && n <= 100) {
+        return n <= 1 ? n : n / 100;
+      }
+    }
+    return null;
+  }
+
+  function copyOptions(opts) {
+    // Battle options contain plain data. Preview simulations get private copies.
+    return JSON.parse(JSON.stringify(opts));
+  }
+
+  function ratingOdds(match, mine) {
+    if (!mine || !match.enemy) return 0.5;
+    var a = Math.max(1, armyCost(mine.s));
+    var b = Math.max(1, armyCost(match.enemy.s));
+    var adjusted = b * (0.78 + match.skill * 0.44);
+    var chance = 1 / (1 + Math.pow(adjusted / a, 2.4));
+    return clamp(chance, 0.05, 0.95);
+  }
+
+  function raidOdds(match, mine) {
+    var fallback = {
+      percent: Math.round(ratingOdds(match, mine) * 100),
+      simulated: false
+    };
+
+    if (!canResolve() || !mine || !match.enemy) return fallback;
+
+    try {
+      var opts = options(match, mine);
+      if (!opts) return fallback;
+
+      var wins = 0;
+      var samples = 5;
+
+      for (var i = 0; i < samples; i++) {
+        var preview = copyOptions(opts);
+        // Keep the real battle seed private from the preview samples.
+        preview.seed = hash('raid-preview/' + match.seed + '/' + i) || 1;
+
+        var result = G.Rules.resolve(preview);
+
+        if (result && typeof result.then === 'function') {
+          if (typeof result.catch === 'function') {
+            result.catch(function () {});
+          }
+          return fallback;
+        }
+
+        var probability = resultProbability(result);
+        if (probability !== null) {
+          return {
+            percent: Math.round(probability * 100),
+            simulated: true
+          };
+        }
+
+        var outcome = battleOutcome(result);
+        if (outcome === null) return fallback;
+        if (outcome) wins++;
+      }
+
+      // Smooth a small sample so the UI never promises a guaranteed outcome.
+      return {
+        percent: Math.round(100 * (wins + 0.5) / (samples + 1)),
+        simulated: true
+      };
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function raidTimeText() {
+    var now = Date.now();
+    var remaining = (Math.floor(now / RAID_WINDOW) + 1) * RAID_WINDOW - now;
+    var minutes = Math.max(1, Math.ceil(remaining / 60000));
+    return 'New targets in ' + minutes + 'm';
+  }
+
+  function raidAvailable(match) {
+    var h = hubState();
+    return !!(h && match && match.mode === 'raid' &&
+      Number.isInteger(match.slot) && match.slot >= 0 && match.slot < RAID_COUNT &&
+      match.window === h.raids.window &&
+      h.raids.done.indexOf(match.slot) === -1 &&
+      (!match.crisis || activeCrisis(campaign())));
+  }
+
+  // ---------------------------------------------------------------------------
   // Battle Codes. A checksum detects transcription errors, not identity.
   // Wire format: base64url(UTF-8(JSON) + "." + eight hexadecimal digits).
   // ---------------------------------------------------------------------------
@@ -76154,7 +76524,6 @@ const FS = `
       if (checksum(json) !== check) return null;
       var a = JSON.parse(json);
       if (!validateArmy(a)) return null;
-      // Canonical encoding also rejects duplicate JSON keys and hidden fields.
       if (encodeArmy(a) !== code) return null;
       return {
         v: 1,
@@ -76212,7 +76581,6 @@ const FS = `
     }).sort();
   }
 
-  // All positions use the army's own coordinates until side 1 is mirrored.
   function deployFallback(units, side, map) {
     var W = map.w || 400, H = map.h || 640;
     var big = W > 500, out = new Array(units.length);
@@ -76269,6 +76637,12 @@ const FS = `
     return out;
   }
 
+  function copyList(list, fallback) {
+    if (!Array.isArray(list)) return fallback.slice();
+    try { return JSON.parse(JSON.stringify(list)); }
+    catch (e) { return fallback.slice(); }
+  }
+
   function deployed(army, side, map) {
     var s = state() || {};
     var units = army.s.filter(function (q) {
@@ -76284,7 +76658,7 @@ const FS = `
         rank: q[2],
         xp: 0,
         men: Math.max(1, Math.round((Number.isFinite(u.men) ? u.men : 1) * q[1] / 100)),
-        perks: h && Array.isArray(h.perks) ? h.perks.slice() : []
+        perks: copyList(h && h.perks, [])
       };
     });
 
@@ -76314,6 +76688,15 @@ const FS = `
   function options(match, mine) {
     var maps = fieldMaps();
     if (!maps.length || !mine || !match.enemy) return null;
+
+    if (match.mode === 'raid') {
+      var compact = maps.filter(function (k) {
+        var m = G.Sim.MAPS[k];
+        return Number.isFinite(m.w) && m.w <= 500;
+      });
+      if (compact.length) maps = compact;
+    }
+
     var key = maps[(match.seed >>> 0) % maps.length];
     var map = G.Sim.MAPS[key];
     var left = deployed(mine, 0, map);
@@ -76327,7 +76710,7 @@ const FS = `
       factions: [mine.f, match.enemy.f],
       seed: (match.seed >>> 0) || 1,
       skill: match.skill,
-      powers: Array.isArray(s.powers) ? s.powers.slice() : ['strike', 'hack'],
+      powers: copyList(s.powers, ['strike', 'hack']),
       enemyPowers: match.skill >= 0.70 ? ['strike', 'hack'] : undefined,
       title: match.title,
       intro: match.intro,
@@ -76378,9 +76761,91 @@ const FS = `
     return lines;
   }
 
+  function addToCapital(s, reward) {
+    if (!object(s.capital)) s.capital = {};
+    if (!object(s.capital.store)) s.capital.store = {};
+
+    var store = s.capital.store;
+    resources.forEach(function (k) {
+      var old = Number.isFinite(store[k]) && store[k] >= 0 ? store[k] : 0;
+      store[k] = Math.min(Number.MAX_SAFE_INTEGER, old + reward[k]);
+    });
+  }
+
+  function settleRaid(match, won, report, h, source, c) {
+    var raids = h.raids;
+    var current = raids.window === match.window;
+
+    if (current && raids.done.indexOf(match.slot) !== -1) {
+      report.text = 'This target has already been raided.';
+      return report;
+    }
+
+    // A fight started before refresh may finish afterward. Its reward belongs
+    // to the old target and it must never consume a fresh target's slot.
+    if (current) {
+      raids.done.push(match.slot);
+      raids.done.sort(function (a, b) { return a - b; });
+    }
+
+    raids.total = Math.min(MAX, raids.total + 1);
+    if (won) raids.wins = Math.min(raids.total, raids.wins + 1);
+
+    var reward = {};
+    resources.forEach(function (k) {
+      var full = count(match.loot[k]);
+      reward[k] = won ? full : Math.round(full * 0.10);
+    });
+
+    var location = '';
+    var paid = false;
+
+    if (c && G.Camp && typeof G.Camp.grant === 'function') {
+      try {
+        G.Camp.grant(c, Object.assign({}, reward));
+        paid = true;
+        location = 'Added to your war treasury.';
+      } catch (e) {
+        location = 'The campaign could not accept this reward.';
+      }
+    } else if (!c) {
+      addToCapital(source, reward);
+      paid = true;
+      location = 'Stored at your capital. Collect it in the base.';
+    } else {
+      // A partial campaign build can still retain earned resources locally.
+      addToCapital(source, reward);
+      paid = true;
+      location = 'Campaign treasury unavailable. Loot stored at your capital.';
+    }
+
+    save();
+
+    report.text = (won ? 'Target secured. ' : 'Your squads withdrew with 10% salvage. ') +
+      location + ' Your campaign army is unharmed.';
+
+    if (paid) report.rewards.push('+' + rewardText(reward));
+
+    var xp = won ? 25 : 8;
+    if (G.Goals && typeof G.Goals.xp === 'function') {
+      try {
+        G.Goals.xp(xp, 'raid');
+        report.rewards.push('+' + xp + ' Goals XP');
+        save();
+      } catch (e) {
+        report.rewards.push('Goals XP unavailable.');
+      }
+    }
+
+    if (!current) {
+      report.text += ' A fresh set of targets has arrived.';
+    }
+
+    return report;
+  }
+
   function settle(match, r, source, sourceCampaign) {
-    var won = typeof r.win === 'boolean' ? r.win :
-      typeof r.attackerWon === 'boolean' ? r.attackerWon : r.winner === 0;
+    var won = battleOutcome(r) === true;
     var report = {
       title: won ? 'Victory' : 'Defeat',
       subtitle: match.title,
@@ -76400,6 +76865,10 @@ const FS = `
     if (!h) {
       report.text = 'The battle ended without an active save.';
       return report;
+    }
+
+    if (match.mode === 'raid') {
+      return settleRaid(match, won, report, h, source, sourceCampaign);
     }
 
     if (match.mode === 'arena') {
@@ -76444,9 +76913,61 @@ const FS = `
   var hub = null;
   var activeFight = null;
   var lastCode = '';
+  var raidTimer = null;
+  var raidWatch = null;
+  var pageSerial = 0;
+
+  function stopRaidClock() {
+    if (raidTimer !== null && typeof G.clearTimeout === 'function') {
+      G.clearTimeout(raidTimer);
+    }
+    raidTimer = null;
+    raidWatch = null;
+  }
+
+  function updateRaidClock() {
+    var watch = raidWatch;
+    if (!watch || !hub || activeFight || watch.serial !== pageSerial) return;
+
+    if (watch.window !== raidWindow()) {
+      var redraw = watch.redraw;
+      stopRaidClock();
+      callDone(redraw);
+      return;
+    }
+
+    watch.node.textContent = raidTimeText();
+
+    if (raidTimer !== null && typeof G.clearTimeout === 'function') {
+      G.clearTimeout(raidTimer);
+      raidTimer = null;
+    }
+
+    if (typeof G.setTimeout === 'function') {
+      // Wake on the next displayed minute instead of polling every second.
+      var delay = 60000 - (Date.now() % 60000) + 50;
+      raidTimer = G.setTimeout(function () {
+        raidTimer = null;
+        updateRaidClock();
+      }, delay);
+    }
+  }
+
+  function watchRaids(node, windowNumber, redraw) {
+    stopRaidClock();
+    raidWatch = {
+      node: node,
+      window: windowNumber,
+      redraw: redraw,
+      serial: pageSerial
+    };
+    updateRaidClock();
+  }
 
   function hubClose() {
     if (!hub || activeFight) return;
+    stopRaidClock();
+    pageSerial++;
     var layer = hub;
     hub = null;
     lastCode = '';
@@ -76457,16 +76978,19 @@ const FS = `
     return !!hub && !hub.hidden && !hub.root.hidden;
   }
 
-  function hubOpen() {
+  function hubOpen(page) {
     if (activeFight) return;
     if (!hub) hub = overlay('Battles', hubClose);
     hubState();
     if (campaign()) loreRecord(campaign());
-    home();
+    if (page === 'raids') raidsPage();
+    else home();
   }
 
   function screen(title, back) {
     if (!hub) return null;
+    stopRaidClock();
+    pageSerial++;
     var body = resetLayer(hub, title);
     if (back) button(body, '‹  Back to battles', home);
     return body;
@@ -76485,7 +77009,7 @@ const FS = `
   }
 
   function testNotice(body) {
-    if (G.Core && G.Core.test === true) {
+    if (testing()) {
       paragraph(body, 'TEST MODE · Free entry. All battles are ready immediately.', 'gold');
     }
   }
@@ -76500,10 +77024,24 @@ const FS = `
     }
 
     var c = campaign();
+    var ready = RAID_COUNT - h.raids.done.length;
+    var raid = card(body, ready ? 'feature' : '');
+    var header = el('div', 'raidhead', null, raid);
+
+    label(header, 'Quick raids');
+    el('span', 'badge', ready + ' / ' + RAID_COUNT + ' ready', header);
+    el('h2', '', ready ? 'Grab supplies between turns' : 'All targets cleared', raid);
+    paragraph(raid, ready ?
+      'Fight for loot in 2–4 minutes or use Auto for an instant result. Your squads stay safe.' :
+      'Your next three targets arrive at the next half hour.', 'muted');
+
+    var clock = el('div', 'clock', raidTimeText(), raid);
+    button(raid, ready ? 'Choose a raid' : 'View raid record', raidsPage, ready > 0);
+
     if (!c) {
       warCard(body, hubClose);
     } else {
-      var box = card(body, 'feature');
+      var box = card(body, ready ? '' : 'feature');
       label(box, 'Arena · ' + faction(playerFaction()).name);
       el('h2', '', 'Climb the ladder', box);
       var stats = el('div', 'stats', null, box);
@@ -76512,7 +77050,7 @@ const FS = `
       stat(stats, h.best, 'All-time best');
       paragraph(box, 'Win +25 · Loss −15 · Floor 800', 'muted');
       paragraph(box, h.wins + ' wins · ' + h.losses + ' losses', 'muted');
-      button(box, 'View arena opponent', arenaPage, true);
+      button(box, 'View arena opponent', arenaPage, ready === 0);
     }
 
     testNotice(body);
@@ -76534,6 +77072,8 @@ const FS = `
     } else {
       paragraph(body, 'Free entry. These battles use copies of your squads. Campaign troops never take casualties here.', 'muted');
     }
+
+    watchRaids(clock, h.raids.window, home);
   }
 
   function armyPreview(parent, army, heading, expanded) {
@@ -76565,7 +77105,7 @@ const FS = `
   function fightButton(parent, match, text, mine) {
     var message = status(parent);
     var b = button(parent, text, function () {
-      launch(match, mine, message);
+      launch(match, mine, message, false);
     }, true);
 
     if (!mine || !match.enemy) {
@@ -76582,6 +77122,172 @@ const FS = `
     }
     return b;
   }
+
+  // ---------------------------------------------------------------------------
+  // Quick raids screen
+  // ---------------------------------------------------------------------------
+
+  function lootGrid(parent, loot) {
+    var grid = el('div', 'loot', null, parent);
+    var names = ['Credits', 'Power', 'Chips', 'Influence'];
+
+    resources.forEach(function (k, i) {
+      var item = el('div', 'lootitem', null, grid);
+      el('span', '', names[i], item);
+      el('strong', '', '+' + loot[k], item);
+    });
+  }
+
+  function raidCard(parent, match, mine, completed, recommended) {
+    var box = card(parent, completed ? 'cleared' : recommended ? 'feature' : '');
+    var header = el('div', 'raidhead', null, box);
+    var names = ['Easy', 'Medium', 'Hard'];
+    var difficulty = names[match.difficulty];
+    var enemyName = match.enemy ? faction(match.enemy.f).name : 'Unknown force';
+
+    if (completed) {
+      label(header, '✓ Raided');
+      el('span', 'raidmeta', difficulty, header);
+      el('h3', '', match.name, box);
+      paragraph(box, 'Available again after refresh.', 'muted');
+      return;
+    }
+
+    var tag = label(header, difficulty);
+    tag.classList.add('nx69-' + difficulty.toLowerCase());
+
+    if (mine && match.enemy) {
+      var odds = raidOdds(match, mine);
+      el('span', 'raidmeta', '≈ ' + odds.percent + '% win chance' +
+        (odds.simulated ? '' : ' · est.'), header);
+    }
+
+    el('h3', '', match.name, box);
+    paragraph(box, enemyName + ' · Rating ' + match.rating +
+      (match.enemy ? ' · ' + match.enemy.s.length + ' squads' : ''), 'raidmeta');
+
+    lootGrid(box, match.loot);
+
+    var message = status(box);
+    var actions = el('div', 'raidactions', null, box);
+    var serial = pageSerial;
+
+    function start(auto) {
+      if (!hub || activeFight || serial !== pageSerial) return;
+      if (!raidAvailable(match)) {
+        raidsPage();
+        toast('Targets refreshed. Choose a current raid.');
+        return;
+      }
+      launch(match, mine, message, auto);
+    }
+
+    var fight = button(actions, 'Fight', function () { start(false); }, recommended);
+    var auto = button(actions, 'Auto', function () { start(true); });
+
+    fight.setAttribute('aria-label', 'Fight ' + match.name);
+    auto.setAttribute('aria-label', 'Auto resolve ' + match.name);
+
+    if (!mine || !match.enemy) {
+      fight.disabled = true;
+      auto.disabled = true;
+      message.textContent = 'Eligible squads are required for both sides.';
+    } else if (!fieldMaps().length) {
+      fight.disabled = true;
+      auto.disabled = true;
+      message.textContent = 'No field battlefield is available.';
+    } else {
+      var live = !!(G.BattleUI && typeof G.BattleUI.start === 'function');
+      fight.disabled = !live;
+      auto.disabled = !canResolve();
+
+      if (!live && auto.disabled) {
+        message.textContent = 'Battle engines are unavailable.';
+      } else if (!live) {
+        message.textContent = 'Live battle unavailable. Use Auto.';
+        if (recommended) auto.classList.add('nx69-main');
+      } else if (auto.disabled) {
+        message.textContent = 'Auto unavailable. Fight this raid live.';
+      }
+    }
+  }
+
+  function raidsPage() {
+    var body = screen('Quick raids', true);
+    if (!body) return;
+
+    var h = hubState();
+    if (!h) {
+      notReady(body);
+      return;
+    }
+
+    var raids = h.raids;
+    var ready = RAID_COUNT - raids.done.length;
+    var mine = playerArmy();
+    var targets = raidTargets(raids.window);
+    var head = card(body);
+    var row = el('div', 'raidhead', null, head);
+
+    label(row, ready + ' of ' + RAID_COUNT + ' available');
+    var clock = el('span', 'clock', raidTimeText(), row);
+
+    el('h2', '', ready ? 'Choose a target for loot' : 'All three raids complete', head);
+
+    paragraph(head, ready ?
+      'Fight for 2–4 minutes or resolve instantly with Auto. Each target allows one attempt.' :
+      'Return after the refresh for three new targets. Your raid record carries over.', 'muted');
+
+    paragraph(head, 'Win the full haul · Recover 10% on defeat', 'gold');
+    paragraph(head, raids.wins + ' wins · ' + raids.total + ' raids · No troop losses', 'raidmeta');
+
+    if (!campaign()) {
+      paragraph(head, 'Loot goes to your capital store until you start a war map.', 'muted');
+    }
+
+    if (testing()) {
+      paragraph(head, 'TEST MODE · Free raids and instant Auto. Loot is still awarded.', 'gold');
+    }
+
+    var list = el('div', 'raidlist', null, body);
+    var first = true;
+
+    targets.forEach(function (match) {
+      if (raids.done.indexOf(match.slot) >= 0) return;
+      raidCard(list, match, mine, false, first);
+      first = false;
+    });
+
+    targets.forEach(function (match) {
+      if (raids.done.indexOf(match.slot) >= 0) {
+        raidCard(list, match, mine, true, false);
+      }
+    });
+
+    if (!ready) {
+      button(body, 'Back to battles', home, true);
+    }
+
+    armyPreview(body, mine, 'Your raid army', false);
+
+    var info = details(body, 'How raids work', false);
+    paragraph(info, 'Three targets refresh together every 30 minutes. Missed windows never cost resources or campaign progress.', 'muted');
+    paragraph(info, 'The Nexus Core and Legacy tier increase enemy strength. Harder targets carry larger shipments.', 'muted');
+    paragraph(info, 'Your strongest eligible army fights as a copy. A default faction army is available if you have no mobile squads.', 'muted');
+    paragraph(info, 'Win chances are estimates. Live orders, terrain and battle outcomes can change the result.', 'muted');
+
+    if (G.Goals && typeof G.Goals.xp === 'function') {
+      paragraph(info, 'Victory earns 25 Goals XP. Defeat earns 8 Goals XP.', 'gold');
+    }
+
+    if (!campaign()) warCard(body, hubClose);
+
+    watchRaids(clock, raids.window, raidsPage);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Arena, Hero Trials, Practice and field manual
+  // ---------------------------------------------------------------------------
 
   function arenaPage() {
     if (!campaign()) { home(); return; }
@@ -76780,6 +77486,10 @@ const FS = `
     paragraph(body, 'Codes contain a faction, army name, unit types, health and stars. They do not contain your save.', 'muted');
   }
 
+  // ---------------------------------------------------------------------------
+  // Shared battle results and launch adapter
+  // ---------------------------------------------------------------------------
+
   function resultPage(report) {
     var body = screen('Battle result', false);
     if (!body) return;
@@ -76794,7 +77504,22 @@ const FS = `
     });
 
     var action = home, caption = 'Back to battles';
-    if (report.mode === 'arena') {
+
+    if (report.mode === 'raid') {
+      action = raidsPage;
+      caption = 'Next raid';
+
+      var h = hubState();
+      if (h) {
+        var ready = RAID_COUNT - h.raids.done.length;
+        paragraph(box, h.raids.wins + ' wins · ' + h.raids.total +
+          ' raids · ' + ready + ' targets ready', 'muted');
+        var clock = el('div', 'clock', raidTimeText(), box);
+        watchRaids(clock, h.raids.window, function () {
+          if (hub && !activeFight) resultPage(report);
+        });
+      }
+    } else if (report.mode === 'arena') {
       action = arenaPage;
       caption = report.won ? 'View next arena fight' : 'Try the arena again';
     } else if (report.mode === 'trial') {
@@ -76813,18 +77538,34 @@ const FS = `
     focus(primary);
   }
 
-  function launch(match, mine, message) {
+  function launch(match, mine, message, auto) {
     if (!hub || activeFight) return;
-    if (!G.BattleUI || typeof G.BattleUI.start !== 'function') {
+
+    auto = auto === true && match && match.mode === 'raid';
+
+    if (auto && !canResolve()) {
+      message.textContent = 'Auto is unavailable. Try a live fight.';
+      return;
+    }
+
+    if (!auto && (!G.BattleUI || typeof G.BattleUI.start !== 'function')) {
       message.textContent = 'The live battle engine is unavailable.';
       return;
     }
+
     if (!state() || !match || !match.enemy || !mine) {
       message.textContent = 'Both armies and an active save are required.';
       return;
     }
+
     if ((match.mode === 'arena' || match.mode === 'trial') && !campaign()) {
       home();
+      return;
+    }
+
+    if (match.mode === 'raid' && !raidAvailable(match)) {
+      raidsPage();
+      toast('This target is no longer available.');
       return;
     }
 
@@ -76839,31 +77580,54 @@ const FS = `
     var source = state();
     var sourceCampaign = campaign();
     var layer = hub;
-    var ticket = {};
+    var ticket = {
+      mode: match.mode,
+      window: match.window,
+      slot: match.slot
+    };
     var ended = false;
     activeFight = ticket;
+
+    if (raidTimer !== null && typeof G.clearTimeout === 'function') {
+      G.clearTimeout(raidTimer);
+      raidTimer = null;
+    }
 
     function recover(text) {
       if (ended || activeFight !== ticket) return;
       ended = true;
       activeFight = null;
       layer.hidden = false;
+      layer.closeButton.disabled = false;
       syncLayers();
+
+      if (state() !== source || campaign() !== sourceCampaign) {
+        home();
+        return;
+      }
+
+      if (match.mode === 'raid' && !raidAvailable(match)) {
+        raidsPage();
+        toast(text);
+        return;
+      }
+
       message.textContent = text;
+      updateRaidClock();
       focus(layer.closeButton);
     }
 
-    opts.onEnd = function (r) {
+    function finish(r) {
       if (ended || activeFight !== ticket) return;
 
-      if (!object(r) || (typeof r.win !== 'boolean' &&
-          typeof r.attackerWon !== 'boolean' && !Number.isFinite(r.winner))) {
-        recover('Battle closed without a result. Nothing was charged.');
+      if (battleOutcome(r) === null) {
+        recover(auto ?
+          'Auto returned no battle result. Your attempt is still available.' :
+          'Battle closed without a result. Nothing was charged.');
         return;
       }
 
       ended = true;
-      activeFight = null;
       var report;
       try {
         report = settle(match, r, source, sourceCampaign);
@@ -76877,12 +77641,37 @@ const FS = `
           trial: match.trial,
           won: false
         };
+        save();
       }
 
+      activeFight = null;
       layer.hidden = false;
+      layer.closeButton.disabled = false;
       syncLayers();
       resultPage(report);
-    };
+    }
+
+    // Both paths share deployment, seed, map, powers, skill and settlement.
+    opts.onEnd = finish;
+
+    if (auto) {
+      message.textContent = 'Resolving raid…';
+      layer.closeButton.disabled = true;
+
+      try {
+        var result = G.Rules.resolve(opts);
+        if (result && typeof result.then === 'function') {
+          result.then(finish, function () {
+            recover('Auto could not finish. Your attempt is still available.');
+          });
+        } else {
+          finish(result);
+        }
+      } catch (e) {
+        recover('Auto could not finish. Your attempt is still available.');
+      }
+      return;
+    }
 
     layer.hidden = true;
     syncLayers();
@@ -76903,7 +77692,10 @@ const FS = `
     }
   }
 
-  // Repair immediately when loaded after Core.load, or lazily on the first call.
+  // ---------------------------------------------------------------------------
+  // Public APIs and save lifecycle
+  // ---------------------------------------------------------------------------
+
   function repairLoadedState() {
     if (!state()) return;
     hubState();
@@ -76914,7 +77706,8 @@ const FS = `
   G.Hub = {
     open: hubOpen,
     close: hubClose,
-    isOpen: isOpen
+    isOpen: isOpen,
+    raidsReady: raidsReady
   };
 
   G.Lore = {
@@ -76927,12 +77720,26 @@ const FS = `
 
   if (G.Core && typeof G.Core.on === 'function') {
     var observedSave = state();
-    G.Core.on('change', function () {
-      if (state() !== observedSave) {
-        observedSave = state();
-        repairLoadedState();
-        lastCode = '';
-        if (hub && !activeFight) home();
+
+    try {
+      G.Core.on('change', function () {
+        if (state() !== observedSave) {
+          observedSave = state();
+          repairLoadedState();
+          lastCode = '';
+          if (hub && !activeFight) home();
+        } else if (raidWatch && !activeFight) {
+          updateRaidClock();
+        }
+      });
+    } catch (e) { /* Lazy repair remains available through the public API. */ }
+  }
+
+  if (typeof document !== 'undefined' &&
+      typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && raidWatch && !activeFight) {
+        updateRaidClock();
       }
     });
   }
@@ -76941,7 +77748,7 @@ const FS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 11';
+  var VERSION = 'War map test 12';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
