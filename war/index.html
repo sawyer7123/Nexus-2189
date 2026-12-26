@@ -5220,6 +5220,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   fort('city_gate', 'City gate', 'Gate', 200, 50, 'Break it down to get in. Big squads and shells do it fastest.', null);
   fort('city_weak', 'Cracked wall', 'Wall', 250, 55, 'An old repair. It can be broken like a gate.', null);
   fort('city_turret', 'Gun turret', 'Turret', 190, 60, 'Shoots anyone who comes near the wall.', [290, 8, 1.5, 9999, .4, 0], [44, 44]);
+  fort('field_hq', 'Field HQ', 'HQ', 300, 50, 'The army\'s command post. Destroy it to win. While its turrets stand it takes only a third of the damage.', null, [64, 64]); // R8
 
   // R6 balance (Dec 26, after leadership, mass and accuracy came in): faction health and damage, measured with tests/factions.js 12 at budgets 18 and 38.
   const POWER = { hive: 1.063, vanguard: .98, synth: .99, zaibatsu: 1.035, choir: 1.045, runners: 1.02 };
@@ -5373,6 +5374,18 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     support: vet('Quick hands', 'Their ability comes back 15% sooner.', { cd1: .15 }, 'Second bag', 'Their ability can be used twice before it needs to recharge.', { twin1: 1 }),
     big: vet('Scarred hide', '12% more health.', { hp: .12 }, 'Unstoppable', 'Hits 12% harder. Never feels fear or terror.', { dmg: .12, unshaken: 1 })
   };
+
+  // R8: the old game's named commanders lead each faction's hero squad (names from 12-nexus-data.js D.heroes, portraits from 22-art-fusion.js).
+  const COMMANDERS = {
+    vanguard: { name: 'Cmdr. Ryn Vasquez', short: 'Vasquez', title: 'Iron Marshal', lore: 'Terran Vanguard', hid: 'h_vanguard', line: 'Hold the line. The Vanguard does not break.' },
+    hive: { name: 'Queen Ssyrax', short: 'Ssyrax', title: 'Mother of Teeth', lore: 'Kraal Hive', hid: 'h_hive', line: 'Feed, my children. Leave nothing standing.' },
+    synth: { name: 'ARIA-9', short: 'ARIA-9', title: 'The Waking Mind', lore: 'The Lattice', hid: 'h_synth', line: 'Outcome computed. You have already lost.' },
+    zaibatsu: { name: 'Director Mei Takeda', short: 'Takeda', title: 'Chairwoman of War', lore: 'Helix Zaibatsu', hid: 'h_zaibatsu', line: 'This hostile takeover is now in progress.' },
+    choir: { name: 'The Cantor', short: 'Cantor', title: 'Voice of the Void', lore: 'Void Choir', hid: 'h_choir', line: 'Listen. The void is singing your name.' },
+    runners: { name: 'Kade "Zero" Okafor', short: 'Zero', title: 'Ghost in the Grid', lore: 'Neon Syndicate', hid: 'h_runners', line: 'Lights out, chooms. We own this grid now.' }
+  };
+  root.COMMANDERS = COMMANDERS;
+  root.commanderOf = f => COMMANDERS[f] || null;
   root.HERO_TREE = TREE; root.HERO_BRANCH = BRANCH; root.VETERAN = VETERAN;
 })(typeof window !== 'undefined' ? window : globalThis);
 // 20-core.js: saves, backup, test mode, time away, events, number formats. Reuse as is.
@@ -15927,6 +15940,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       solid: map.blocks.filter(o => !o.wall),
       blocks: map.blocks.concat(map.forts.map((o, i) => ({ x: o.x, y: o.y, w: o.w, h: o.h, tall: 40, fort: i, k: o.k })).filter(o => o.k !== "turret"))
     });
+    map = r8HqMap(map, opts); // R8
     const input = Array.isArray(opts.squads) ? opts.squads : EMPTY;
     const factions = opts.factions || EMPTY;
     const f0 = factionFor(input, 0, factions[0]);
@@ -15994,6 +16008,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     warSiegeGates(b, opts); // WAR:siege gates, gateOpen
     warTowersInit(b, opts); // WAR:towers
     if (b._warOn && b.towers.length && opts.powers === undefined) warAddDemolish(b); // WAR:towers
+    r8HqInit(b, opts); // R8 (before R7: its hack menu sits beyond the 3-power cap)
     r7Setup(b, opts); // R7
     updateRelays(b, 0);
     for (let i = 0; i < b._liveCount; i++) hiding(b, b._live[i], 0);
@@ -16538,6 +16553,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (!alive(d) || !(amount > 0) || !finite(amount)) return 0;
     const hostile = !!a && a.side !== d.side;
     if (hostile && a._warKUntil >= b.t) amount *= 1.5; // WAR:ambush strike
+    if (d._r8Hq) amount *= r8HqK(b, d); // R8
     if (!pure) {
       amount *= 1 - (d._tags.ward || 0);
       if (ap !== null && ap !== undefined)
@@ -18287,10 +18303,12 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
         b._strikes.push({ x, y, at: b.t + 1.6, side: team });
         break;
       case "demolish": // WAR:towers
+        if (b.hq && r8Demolish(b, team, x, y)) break; // R8
         if (!b._warOn || !warDemolish(b, team, x, y, false)) return false;
         break;
       case "hack": {
         if (b._warOn && b.siege >= 0 && warHackTurret(b, team, x, y)) break; // WAR:siege
+        if (b.hq && r8HackTurret(b, team, x, y)) break; // R8
         const s = nearest(b, { x, y, side: team }, 1 - team, 50, true, false);
         if (!s) return false;
         stun(s, 5);
@@ -19010,6 +19028,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   function checkWin(b) {
+    if (b.hq && r8HqWin(b)) return; // R8
     let a = false, d = false;
     for (let i = 0; i < b.squads.length; i++) {
       const s = b.squads[i];
@@ -19024,6 +19043,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (b.t + EPS >= b.limit) {
       b.over = true;
       b.winner = b.siege >= 0 ? b.siege : b._big ? ahead(b) : 1;
+      if (b.hq) b.winner = r8Ahead(b, b.winner); // R8
       b.reason = b.siege >= 0 ? "wall" : "time";
     } else if (!a || !d) {
       b.over = true;
@@ -21340,6 +21360,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       if (s._warFlank && !(b._warFlankPlan[s._warGroup] === undefined && !s.free && !s.foes.length && b.t < s._warFlankUntil) && warFlank(b, s, team, facing)) continue; // WAR:reinforce flank
       else if (s._warFlank && b._warFlankPlan[s._warGroup] === undefined && !s.free && !s.foes.length && b.t < s._warFlankUntil) continue; // WAR:reinforce flank (first plan pending)
       if (b._warHold && b._warHold[team] && warHold(b, s, team, close)) continue; // WAR:reinforce
+      if (b.hq && r8HqSquad(b, s, team, close)) continue; // R8
 
       if (beginner) {
         if (s.foes.length) {
@@ -22361,6 +22382,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     updateZones(b);
     powers(b, dt);
     if (b._r7) r7Tick(b, dt); // R7
+    if (b.hq) r8HqTick(b, dt); // R8
     if (b._warOn) { warTowersStep(b, dt); warSiegeStep(b, dt); } // WAR:siege
     const list = b.squads, n = list.length;
 
@@ -25586,6 +25608,301 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (t && best >= (kind === "jam" ? 2 : 1.4)) usePower(b, team, kind, t.x, t.y);
   }
   // ==== END R7 ====
+  // ==== R8: field HQ (the old game's HQ + 2 turrets per side, as an objective mode) ====
+  // opts.hq: each side gets a Field HQ near its back edge and 2 gun turrets in front of it. Destroying the enemy HQ wins
+  // (reason 'hq'); while one of its own turrets still stands for it, an HQ takes R8.shield of all damage.
+  const R8 = { shield: 0.35, back: 95, ahead: 125, spread: 150, hack: 70, guard: 90, think: 2, demoT: 0.45, demoH: 0.16, demoR: 110 };
+  function r8HqMap(map, opts) {
+    if (!opts.hq || map.forts || map.id === "lesson") return map;
+    const hq = [], blocks = map.blocks.slice();
+    for (let side = 0; side < 2; side++) {
+      const front = side ? 1 : -1, xs = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+      let cx = map.w / 2, cy = side ? R8.back : map.h - R8.back;
+      search: for (let k = 0; k < 3; k++) for (let i = 0; i < xs.length; i++) {
+        const x = map.w / 2 + xs[i] * 110, y = (side ? R8.back : map.h - R8.back) - front * k * 50;
+        if (!blocked(map, x, y, 52) && !blocked(map, x - R8.spread, y + front * R8.ahead, 30) && !blocked(map, x + R8.spread, y + front * R8.ahead, 30)) {
+          cx = x; cy = y; break search;
+        }
+      }
+      const e = { side, x: cx - 32, y: cy - 32, w: 64, h: 64, cx, cy, key: "hq" + side, turrets: [] };
+      for (let j = 0; j < 2; j++) {
+        const p = legal(map, cx + (j ? 1 : -1) * R8.spread, cy + front * R8.ahead, 26, false);
+        e.turrets.push({ x: p.x, y: p.y, key: "hq" + side + "t" + j });
+      }
+      blocks.push({ x: e.x, y: e.y, w: 64, h: 64, tall: 26, fort: e.key, hq: side });
+      hq.push(e);
+    }
+    return Object.assign({}, map, { blocks, hq });
+  }
+  function r8HqInit(b, opts) {
+    b.hq = null;
+    if (!b.map.hq) return;
+    b.hq = b.map.hq.map(e => {
+      const h = addSquad(b, { type: "field_hq", side: e.side, x: e.cx, y: e.cy, foot: [64, 64], fort: e.key }, true);
+      h._r8Hq = e.side + 1;
+      const t = e.turrets.map(p => {
+        const q = addSquad(b, { type: "city_turret", side: e.side, x: p.x, y: p.y, foot: [44, 44], fort: p.key }, true);
+        q._r8Hq = e.side + 1;
+        q._r8Hack = 0; q._r8HackFx = -9;
+        return q.id;
+      });
+      return { side: e.side, id: h.id, turrets: t, x: e.cx, y: e.cy, down: false, _hitFx: -9, _dead: [false, false] };
+    });
+    b._r8Think = [0, 0];
+    b._r8Fuse = [];
+    b._r8Acc = 0;
+    b._holdK *= 0.5; // towers still count, but the HQ is the goal
+    if (!b._powers[0].demolish) warAddDemolish(b);
+  }
+  // Turrets still up for this HQ (standing and on its side).
+  function r8TurretsUp(b, h) {
+    let n = 0;
+    for (let i = 0; i < h.turrets.length; i++) {
+      const q = b.squads[h.turrets[i] - 1];
+      if (alive(q) && q.side === h.side) n++;
+    }
+    return n;
+  }
+  function r8HqK(b, d) {
+    if (d.type !== "field_hq") return 1;
+    const h = b.hq[d._r8Hq - 1];
+    return h && r8TurretsUp(b, h) ? R8.shield : 1;
+  }
+  function r8HqWin(b) {
+    for (let side = 0; side < 2; side++) {
+      const h = b.hq[side], s = b.squads[h.id - 1];
+      if (alive(s) || h.down) continue;
+      h.down = true;
+      fx(b, { k: "hqdown", side, x: h.x, y: h.y, id: h.id });
+      b.over = true;
+      b.winner = 1 - side;
+      b.reason = "hq";
+      return true;
+    }
+    return false;
+  }
+  // Time up in HQ mode: the side whose HQ is clearly less hurt wins, else the usual rules.
+  function r8Ahead(b, usual) {
+    const k = side => { const s = b.squads[b.hq[side].id - 1]; return s.hp / s.maxHp; };
+    const d = k(0) - k(1);
+    return abs(d) > 0.15 ? (d > 0 ? 0 : 1) : usual;
+  }
+  function r8HqTick(b, dt) {
+    // Hit sparks and turret deaths for the view.
+    for (let side = 0; side < 2; side++) {
+      const h = b.hq[side], s = b.squads[h.id - 1];
+      if (s && s.hp < s.maxHp && s._r8Hp !== s.hp) {
+        if (b.t - h._hitFx >= 0.5) {
+          h._hitFx = b.t;
+          fx(b, { k: "hqhit", side, x: h.x, y: h.y, hp: s.hp / s.maxHp });
+        }
+        s._r8Hp = s.hp;
+      }
+      for (let j = 0; j < h.turrets.length; j++) {
+        const q = b.squads[h.turrets[j] - 1];
+        if (!h._dead[j] && !alive(q)) {
+          h._dead[j] = true;
+          fx(b, { k: "hqturret", side: q.side, id: q.id, x: q.x, y: q.y });
+          b._think[0] = b._think[1] = 0;
+        }
+      }
+    }
+    // Demolish charges laid next to an HQ or its turrets.
+    for (let i = b._r8Fuse.length - 1; i >= 0; i--) {
+      const f = b._r8Fuse[i];
+      if (b.t < f.at) continue;
+      b._r8Fuse.splice(i, 1);
+      const d = b.squads[f.id - 1];
+      if (!alive(d) || d.side === f.side) continue;
+      const k = d.type === "field_hq" ? R8.demoH : R8.demoT;
+      damage(b, null, d, d.maxHp * k * r8HqK(b, d), "front", 1, 0, false, null, false, true);
+      fx(b, { k: "boom", x: d.x, y: d.y, r: 70 });
+    }
+    // Hacking turrets (round 1 rules, both ways): stand within 70 with no defender within 90.
+    b._r8Acc += dt;
+    if (b._r8Acc + EPS < 0.25) return;
+    const step = b._r8Acc;
+    b._r8Acc = 0;
+    for (let side = 0; side < 2; side++) {
+      const h = b.hq[side];
+      for (let j = 0; j < h.turrets.length; j++) {
+        const f = b.squads[h.turrets[j] - 1];
+        if (!alive(f)) continue;
+        const att = 1 - f.side;
+        let n = 0, held = false;
+        const foes = b._teams[att], own = b._teams[f.side];
+        for (let i = 0; i < foes.length; i++) {
+          const s = foes[i];
+          if (!s._fly && s.size !== "giant" && ready(s) && dist2(s, f) <= R8.hack * R8.hack && ++n >= 2) break;
+        }
+        for (let i = 0; i < own.length; i++) {
+          if (active(own[i]) && dist2(own[i], f) <= R8.guard * R8.guard) { held = true; break; }
+        }
+        if (held) continue;
+        if (!n) { f._r8Hack = max(0, f._r8Hack - step / 20); continue; }
+        if (b.t - f._r8HackFx >= 2 - EPS) {
+          f._r8HackFx = b.t;
+          fx(b, { k: "hack", x: f.x, y: f.y, side: att, done: false, id: f.id });
+        }
+        f._r8Hack += step / (n >= 2 ? 6 : 8);
+        if (f._r8Hack >= 1 - EPS) r8Flip(b, f, att);
+      }
+    }
+  }
+  function r8Flip(b, f, team) {
+    f.side = team;
+    f._gunTarget = 0;
+    f.foes.length = 0;
+    f.hp = max(f.hp, f.maxHp * 0.6);
+    f._r8Hack = 0;
+    b.turretsHacked = (b.turretsHacked || 0) + 1;
+    fx(b, { k: "hack", x: f.x, y: f.y, side: team, done: true, id: f.id });
+    b._think[0] = b._think[1] = 0;
+  }
+  // The Hack power on an enemy HQ turret within 70 takes it over at once.
+  function r8HackTurret(b, team, x, y) {
+    let best = null, bd = 70 * 70;
+    for (let side = 0; side < 2; side++) for (const id of b.hq[side].turrets) {
+      const f = b.squads[id - 1];
+      if (!alive(f) || f.side === team) continue;
+      const d = sq(f.x - x) + sq(f.y - y);
+      if (d <= bd) { bd = d; best = f; }
+    }
+    if (!best) return false;
+    r8Flip(b, best, team);
+    return true;
+  }
+  // Demolish near an enemy HQ or turret: a 2 s charge (turret -45%, HQ -16% before its shield).
+  function r8Demolish(b, team, x, y) {
+    let best = null, bd = R8.demoR * R8.demoR;
+    for (let side = 0; side < 2; side++) {
+      const h = b.hq[side];
+      const ids = h.turrets.concat([h.id]);
+      for (const id of ids) {
+        const f = b.squads[id - 1];
+        if (!alive(f) || f.side === team) continue;
+        const d = sq(f.x - x) + sq(f.y - y);
+        if (d <= bd) { bd = d; best = f; }
+      }
+    }
+    if (!best) return false;
+    b._r8Fuse.push({ id: best.id, side: team, at: b.t + 2 });
+    fx(b, { k: "hqcharge", id: best.id, x: best.x, y: best.y, side: team, t: 2 });
+    return true;
+  }
+
+  // AI: a reserve guards the HQ, artillery and one big squad go for the enemy turrets (then the HQ),
+  // and when the enemy army is spent everybody free goes for the HQ.
+  function r8Mine(b, s, team) {
+    return team === 1 ? !s._ordered || s.auto : s.auto || b._allAuto[0];
+  }
+  function r8Think(b, team) {
+    const list = b._teams[team], h = b.hq[team], e = b.hq[1 - team];
+    let total = 0, foeTotal = 0;
+    for (const s of list) if (active(s)) total += aiWeight(s);
+    for (const s of b._teams[1 - team]) if (active(s)) foeTotal += aiWeight(s);
+    b._r8Push = b._r8Push || [false, false];
+    b._r8Push[team] = foeTotal < total * 0.35 || b.t > b.limit - 70;
+    // Who still has a job?
+    let guards = 0, siege = 0, big = 0;
+    for (const s of list) {
+      if (!active(s) || !r8Mine(b, s, team)) { s._r8Role = ""; continue; }
+      if (s._r8Role === "guard") guards++;
+      else if (s._r8Role === "siege") { siege++; if (!s._tags.indirect) big++; }
+    }
+    const want = list.length >= 7 ? 2 : list.length >= 4 ? 1 : 0;
+    // Guards: steady melee squads (not heroes, not giants), nearest to home.
+    while (guards < want) {
+      let best = null, bd = Infinity;
+      for (const s of list) {
+        if (s._r8Role || !ready(s) || !r8Mine(b, s, team) || s.cls === "hero" || s.size === "giant" ||
+            s._T.shot && s.cls === "gun" || s._tags.indirect || s.foes.length || s.ambush) continue;
+        const d = dist2(s, h) - (s.cls === "shield" ? 90000 : 0);
+        if (d < bd) { bd = d; best = s; }
+      }
+      if (!best) break;
+      best._r8Role = "guard"; guards++;
+    }
+    // Siege: every artillery squad; one big (not hero) melee squad with a siege tag once the lines are engaged.
+    for (const s of list) {
+      if (s._r8Role || !ready(s) || !r8Mine(b, s, team) || s.ambush) continue;
+      if (s._tags.indirect) { s._r8Role = "siege"; siege++; }
+      else if (!big && s.cls === "big" && (s._tags.siege || 0) >= 1.5 && b._contact[team] && !s.foes.length) { s._r8Role = "siege"; big++; }
+    }
+    // Raid: after 45 s one fast squad slips round to hack the enemy turrets, then hits the HQ.
+    let raid = 0;
+    for (const s of list) if (s._r8Role === "raid") { if (s.men < s.max * 0.4) s._r8Role = ""; else raid++; }
+    if (!raid && b.t > 45) {
+      let best = null, bd = Infinity;
+      for (const s of list) {
+        if (s._r8Role || !ready(s) || !r8Mine(b, s, team) || s.cls === "hero" || !aiFast(s) || s.foes.length || s.men < s.max * 0.6) continue;
+        const d = dist2(s, b.hq[1 - team]);
+        if (d < bd) { bd = d; best = s; }
+      }
+      if (best) best._r8Role = "raid";
+    }
+  }
+  function r8Target(b, team) {
+    const e = b.hq[1 - team];
+    let best = null;
+    for (const id of e.turrets) {
+      const f = b.squads[id - 1];
+      if (alive(f) && f.side !== team && (!best || f.hp < best.hp)) best = f;
+    }
+    // Hacked-away turrets of ours also get shot.
+    if (!best) for (const id of b.hq[team].turrets) {
+      const f = b.squads[id - 1];
+      if (alive(f) && f.side !== team) { best = f; break; }
+    }
+    const hq = b.squads[e.id - 1];
+    return best || (alive(hq) ? hq : null);
+  }
+  function r8HqSquad(b, s, team, close) {
+    if (!b.hq) return false;
+    const h = b.hq[team];
+    if (b.t >= b._r8Think[team]) {
+      b._r8Think[team] = b.t + R8.think;
+      r8Think(b, team);
+    }
+    if (b._r8Push && b._r8Push[team] && !s.foes.length && r8Mine(b, s, team) && close > 260) {
+      const d = r8Target(b, team);
+      if (d) return attack(b, s, d, !s._T.shot || s.cls !== "gun", false);
+    }
+    if (s._r8Role === "guard") {
+      if (s.foes.length) return false;
+      const home = b.squads[h.id - 1];
+      // Anyone near the HQ or its turrets gets hit.
+      let foe = null, fd = 420 * 420;
+      for (const q of b._teams[1 - team]) {
+        if (!active(q) || q.hidden) continue;
+        const d = dist2(q, home);
+        if (d < fd) { fd = d; foe = q; }
+      }
+      if (foe) return attack(b, s, foe, true, false);
+      const front = team ? 1 : -1, sx = s.id % 2 ? 1 : -1;
+      return go(b, s, "hqguard", h.x + sx * 70, h.y + front * 175, team ? PI / 2 : -PI / 2, 1.5, false);
+    }
+    if (s._r8Role === "raid") {
+      if (s.foes.length) return false;
+      const d = r8Target(b, team);
+      if (!d) { s._r8Role = ""; return false; }
+      if (d.type === "field_hq") return attack(b, s, d, true, false);
+      // A defender at the turret: fight it; else stand beside the turret and hack it.
+      const q = nearest(b, d, 1 - team, R8.guard + 20, false, false);
+      if (q) return attack(b, s, q, true, false);
+      const front = team ? -1 : 1;
+      return go(b, s, "hqhack", d.x + (s.id % 2 ? 18 : -18), d.y - front * 46, team ? PI / 2 : -PI / 2, 1, false);
+    }
+    if (s._r8Role === "siege") {
+      if (s.foes.length || (close < 160 && !s._tags.indirect)) return false;
+      const d = r8Target(b, team);
+      if (!d) { s._r8Role = ""; return false; }
+      if (s._tags.indirect && dist2(s, d) > sq(reach(s)) && nearest(b, s, 1 - team, reach(s), false, false)) return false;
+      return attack(b, s, d, !s._tags.indirect, false);
+    }
+    return false;
+  }
+  // ==== END R8 ====
 
   root.Sim = {
     W, H, DT, TYPES, MAPS, POWERS, FACTIONS,
@@ -26462,7 +26779,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     // Whoever storms a city needs a much bigger army than whoever holds it.
     edge: function (map) { var m = Sim.MAPS[map]; return m.edge || 1; },
     // A battle the player sets up: no unlocks, but squads still earn stars.
-    custom: function (S, o) { var g = { easy: [0.8, 0.4, 0], even: [1, 0.65, 0], hard: [1.2, 0.9, 1] }[o.level] || [1, 0.65, 0], mine = R.myPerks(S).length; return { n: -1, id: 'custom', name: Sim.MAPS[o.map].name, map: o.map, enemy: o.enemy, funds: Math.round(R.cost(S) * g[0] * R.edge(o.map)), tier: S.test ? 12 : Math.max(1, S.step), skill: g[1], rank: Math.min(5, Math.round(R.avgRank(S)) + g[2]), note: Sim.MAPS[o.map].note, custom: true, level: o.level, salt: o.salt || 0, foeLevel: { easy: mine >> 1, hard: Math.min(TOP, mine + 2) }[o.level] || (o.level === 'easy' ? 0 : mine) }; },
+    custom: function (S, o) { var g = { easy: [0.8, 0.4, 0], even: [1, 0.65, 0], hard: [1.2, 0.9, 1] }[o.level] || [1, 0.65, 0], mine = R.myPerks(S).length; return { n: -1, id: 'custom', name: Sim.MAPS[o.map].name, map: o.map, enemy: o.enemy, funds: Math.round(R.cost(S) * g[0] * R.edge(o.map)), tier: S.test ? 12 : Math.max(1, S.step), skill: g[1], rank: Math.min(5, Math.round(R.avgRank(S)) + g[2]), note: Sim.MAPS[o.map].note, custom: true, level: o.level, salt: o.salt || 0, hq: !!o.hq && !Sim.MAPS[o.map].forts, foeLevel: { easy: mine >> 1, hard: Math.min(TOP, mine + 2) }[o.level] || (o.level === 'easy' ? 0 : mine) }; },
     avgRank: function (S) { var p = S.picks[S.faction], a = S.armies[S.faction]; return p.reduce(function (s, i) { return s + a[i].rank; }, 0) / p.length; },
     foes: function (bt) { return bt.foes || raise(bt.enemy, bt.funds, bt.tier, (bt.n + 2) * 101 + (bt.salt || 0) * 13, bt.funds > 44 ? 14 : 0); },
     // The enemy army with its stars and its hero's upgrades. The same battle always meets the same hero.
@@ -26479,7 +26796,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       if (!bt.lesson) { var flip = rnd() < 0.5; them.forEach(function (q) { if (flip) q.x = W - q.x; q.x = Math.max(60, Math.min(W - 60, q.x + (rnd() - 0.5) * 90)); q.y += (rnd() - 0.5) * 60; }); }
       return deploy(R.mine(S, bt), 0, map).concat(them);
     },
-    setup: function (S, bt, seed) { return { map: Sim.MAPS[bt.map], seed: seed, squads: R.squads(S, bt, seed), reserves: R.reserves(S, bt), skill: bt.skill, powers: bt.lesson ? D.startPowers : S.powers, enemyPowers: bt.skill >= 0.7 ? ['strike', 'hack'] : undefined, factions: [bt.lesson ? 'vanguard' : S.faction, bt.enemy] }; },
+    setup: function (S, bt, seed) { return { map: Sim.MAPS[bt.map], seed: seed, squads: R.squads(S, bt, seed), reserves: R.reserves(S, bt), skill: bt.skill, powers: bt.lesson ? D.startPowers : S.powers, enemyPowers: bt.skill >= 0.7 ? ['strike', 'hack'] : undefined, factions: [bt.lesson ? 'vanguard' : S.faction, bt.enemy], hq: !!bt.hq }; }, // R8 hq
     // R7: squads you own but did not bring wait as reserves (up to 3, no heroes), called in mid-battle with the Reserves power.
     reserves: function (S, bt) { if (bt.lesson || bt.mine) return []; var a = S.armies[S.faction] || [], p = S.picks[S.faction] || [], out = []; for (var i = 0; i < a.length && out.length < 3; i++) if (p.indexOf(i) < 0 && a[i] && U(a[i].type) && U(a[i].type).cls !== 'hero') out.push({ side: 0, type: a[i].type, rank: a[i].rank || 0 }); return out; },
     // Plays a battle with the computer commanding both sides. runner() does it in small pieces, so a phone never freezes: call it with a time budget in ms until it returns the result.
@@ -28528,7 +28845,7 @@ const FS = `
       atlas.dispose(); F.onLight = null;
     }
     function count() { return A.n+G.n+D.n; }
-    const F = { update,explosion,muzzle,tracer,sparks,hit,dust,smoke,debris,
+    const F = { update,explosion,fireball,muzzle,tracer,sparks,hit,dust,smoke,debris,
       ring,flare,blood,body,magic,ambient,clear,dispose,count,onLight:null };
     return F;
   }
@@ -32067,6 +32384,133 @@ const FS = `
     }
     cityMesh = flush(true); // WAR:view
     if (map.forts) buildWalls();
+    if (map.hq) buildHq(map); // R8
+    // ==== R8: Field HQ meshes (written by Astra) ====
+    function buildHq(map) {
+      hqPieces = Object.create(null);
+      flush(false);
+
+      for (let i = 0; i < map.hq.length; i++) {
+        const e = map.hq[i];
+        const cx = e.x + e.w * 0.5, cy = e.y + e.h * 0.5;
+        const own = hqAccent[e.side], face = e.side ? 1 : -1;
+        const piece = forts[e.key] = hqPieces[e.key] = {
+          x: cx, y: cy, roof: 44, timer: rand() * 0.35,
+          dead: false, age: 0, phase: 0
+        };
+
+        // Armoured foundation and recessed command block.
+        box(cx - 40, cy - 40, 80, 80, -2, 4, 0x354554);
+        box(cx - 37, cy - 37, 74, 74, 4, 8, 0x718496);
+        box(cx - 34, cy - 34, 68, 68, 8, 11, 0x465b70);
+        box(cx - 32, cy - 32, 64, 64, 11, 29, 0x52697e);
+        box(cx - 33, cy - 33, 66, 66, 27, 30, 0x273b4d);
+        box(cx - 34, cy - 34, 68, 68, 30, 33, 0x91a6b6);
+
+        // Corner buttresses with illuminated armour seams.
+        for (let a = -1; a <= 1; a += 2) {
+          for (let d = -1; d <= 1; d += 2) {
+            const bx = cx + a * 28 - 7, by = cy + d * 28 - 7;
+            box(bx, by, 14, 14, 7, 31, 0x394e62);
+            box(bx - 0.5, by - 0.5, 15, 15, 22, 24, own);
+            box(bx - 1, by - 1, 16, 16, 31, 35, 0x8298ab);
+          }
+
+          // Flank lights and roof ventilation banks.
+          box(cx + a * 32 - 0.75, cy - 15, 1.5, 30, 18, 20, own);
+          box(cx + a * 26 - 3, cy - 12, 6, 24, 33, 35, 0x34495c);
+          box(cx + a * 26 - 2, cy - 9, 4, 18, 35, 36, 0x61798d);
+        }
+
+        // Raised command deck and luminous observation band.
+        const ty = cy - face * 5;
+        box(cx - 22, ty - 19, 44, 38, 33, 36, 0x354b60);
+        box(cx - 20, ty - 17, 40, 34, 36, 43, 0x657e92);
+        box(cx - 20.5, ty - 17.5, 41, 35, 39, 42, own);
+        box(cx - 22, ty - 19, 44, 38, 43, 46, 0xa2b7c6);
+        box(cx - 16, ty - 13, 32, 26, 46, 48, 0x536b80);
+
+        // Communications mast.
+        box(cx + 7, ty - 5, 8, 8, 48, 50, 0x34495c);
+        box(cx + 10, ty - 2, 2, 2, 50, 56, 0x9aafbf);
+        box(cx + 6, ty - 2, 10, 2, 52, 53.5, 0x748ea3);
+        box(cx + 9.5, ty - 2.5, 3, 3, 55, 57, own);
+
+        // Enemy-facing holo panel with a bright command insignia.
+        const fy = cy + face * 33;
+        box(cx - 15, fy - 2, 30, 4, 10, 29, 0x233749);
+        box(cx - 12, fy + face * 2 - 0.6, 24, 1.2, 12, 27, own);
+        box(cx - 10, fy + face * 3 - 0.5, 20, 1, 13, 26, 0x20394b);
+        box(cx - 2, fy + face * 4 - 0.5, 4, 1, 15, 24, own);
+        box(cx - 7, fy + face * 4 - 0.5, 14, 1, 18, 21, own);
+        box(cx - 10, cy + face * 24 - 3, 20, 6, 33, 34, own);
+
+        piece.mesh = flush(false);
+        if (piece.mesh) { const k = 1.45; piece.mesh.scale.set(k, k, k); piece.mesh.position.set(cx * (1 - k), 0, cy * (1 - k)); } // R8: reads as the key building
+
+        // Collapsed bunker.
+        for (let j = 0; j < 42; j++) {
+          const w = 6 + rand() * 17, d = 5 + rand() * 15;
+          const x = cx - 44 + rand() * (88 - w);
+          const y = cy - 44 + rand() * (88 - d);
+          const col = j % 4 === 0 ? 0x2a2a30 : j % 3 ? 0x526171 : 0x827565;
+          box(x, y, w, d, -1, 2 + rand() * 16, col);
+        }
+        piece.rubble = flush(false);
+        piece.rubble.visible = false;
+
+        for (let k = 0; k < e.turrets.length; k++) {
+          const t = e.turrets[k], x = t.x, y = t.y;
+          const p = forts[t.key] = hqPieces[t.key] = {
+            x: x, y: y, roof: 42, timer: rand() * 0.35,
+            dead: false, age: 0, phase: 0,
+            bands: [], bandSide: e.side
+          };
+
+          box(x - 22, y - 22, 44, 44, -2, 26, 0x50657a);
+          box(x - 24, y - 24, 48, 48, 26, 30, 0x86a0b5);
+          p.mesh = flush(false);
+
+          // Independent bands follow hacked ownership.
+          for (let side = 0; side < 2; side++) {
+            box(x - 22.6, y - 22.6, 45.2, 45.2, 16, 18, hqAccent[side]);
+            p.bands[side] = flush(false);
+            p.bands[side].visible = side === e.side;
+          }
+          p.band = p.bands[e.side];
+
+          // Rotating twin-gun assembly, local forward along +x.
+          box(-13, -11, 26, 22, 0, 15, 0x74899c);
+          box(-9, -8, 16, 16, 15, 19, 0xa3b8c8);
+          box(12, -7, 26, 4.5, 6, 10.5, 0x3a4d60);
+          box(12, 2.5, 26, 4.5, 6, 10.5, 0x3a4d60);
+          p.head = flush(false);
+          p.head.position.set(x, 30, y);
+          p.head.rotation.y = -face * Math.PI * 0.5;
+
+          // Muzzle lights rotate with the head and change ownership.
+          p.tips = [];
+          for (let side = 0; side < 2; side++) {
+            box(36, -7.6, 4, 5.7, 5.4, 11.1, hqAccent[side]);
+            box(36, 1.9, 4, 5.7, 5.4, 11.1, hqAccent[side]);
+            p.tips[side] = flush(false);
+            p.head.add(p.tips[side]);
+            p.tips[side].visible = side === e.side;
+          }
+
+          for (let j = 0; j < 26; j++) {
+            const w = 5 + rand() * 13, d = 4 + rand() * 9;
+            box(x - 22 + rand() * (44 - w), y - 28 + rand() * (56 - d),
+                w, d, -1, 1.5 + rand() * 13,
+                j % 3 ? 0x5a6b7b : 0x8d7a62);
+          }
+          p.rubble = flush(false);
+          p.rubble.visible = false;
+        }
+      }
+    }
+
+
     buildRubble();
     buildTanks();
   }
@@ -34426,6 +34870,7 @@ const FS = `
     for (let i = 0; i < list.length; i++) {
       const ev = list[i];
       if (!ev) continue;
+      if (ev.k === 'hqhit' || ev.k === 'hqdown' || ev.k === 'hqturret' || ev.k === 'hqcharge') { try { hqFx(ev); } catch (e) { /* R8 */ } continue; } // R8
       // WAR:view: tower, gate, turret, district and wave events carry no squad id (a tower id may look like one).
       const war2 = WAR_FX[ev.k] === 2 && !(ev.k === 'hack' && ev.id !== undefined);
       if (war2) { warFx(ev, undefined, finite(ev.x, 0), finite(ev.y, 0)); if (ev.k !== 'gate') continue; }
@@ -37019,6 +37464,7 @@ const FS = `
     drawFlags(visualDt);
     animateEffects(visualDt, simDt);
     warDraw(b, visualDt, ui); // WAR:view
+    if (b.hq) hqDraw(b, visualDt); // R8
     fadeBuildings();
     stepVfx(visualDt);
     updateLight(visualDt, false);
@@ -37069,6 +37515,152 @@ const FS = `
     if (f.ghostSeed === undefined) { let h = 7; const k = String(f.s.id); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997; f.ghostSeed = h * .37; }
     return .34 + .13 * Math.sin(time * 3.6 + f.ghostSeed) + .05 * Math.sin(time * 11.3 + f.ghostSeed * 2.1);
   }
+  // ==== R8: Field HQ state, damage fire and collapse (written by Astra) ====
+  const hqAccent = [0x4fe6ff, 0xff5d78];
+  let hqPieces = Object.create(null);
+
+  function hqDraw(b, dt) {
+    if (!b || !b.hq) return;
+
+    for (let i = 0; i < b.hq.length; i++) {
+      const hq = b.hq[i];
+      if (!hq) continue;
+
+      for (let j = -1; j < hq.turrets.length; j++) {
+        const s = b.squads[(j < 0 ? hq.id : hq.turrets[j]) - 1];
+        if (!s) continue;
+        const p = hqPieces[s._fort];
+        if (!p) continue;
+
+        const up = alive(s), turret = j >= 0;
+
+        if (p.bands) {
+          p.bands[0].visible = up && s.side === 0;
+          p.bands[1].visible = up && s.side === 1;
+          p.tips[0].visible = up && s.side === 0;
+          p.tips[1].visible = up && s.side === 1;
+          p.bandSide = s.side;
+          p.band = p.bands[s.side];
+        }
+
+        if (!up) {
+          if (!p.dead) {
+            p.dead = true;
+            p.age = 0;
+            p.timer = 0.6 + rand() * 0.5;
+          }
+          p.age += dt;
+          if (p.age >= 20 || !vfx || tactical) continue;
+          p.timer -= dt;
+          if (p.timer > 0) continue;
+          p.timer = 1.1 + rand() * 0.7;
+          if (!onScreen(p.x, p.y, 48)) continue;
+
+          vfx.smoke(p.x + (rand() - 0.5) * 18,
+                    p.y + (rand() - 0.5) * 18,
+                    elevation(p.x, p.y) + (turret ? 6 : 10),
+                    turret ? 4 : 7, 2.4, 0x48484c, 0x828084,
+                    0.24 * (1 - p.age / 20));
+          continue;
+        }
+
+        p.dead = false;
+        if (!vfx || tactical || s.maxHp <= 0) continue;
+        const hp = s.hp / s.maxHp;
+        if (hp >= 0.7) continue;
+
+        p.timer -= dt;
+        if (p.timer > 0) continue;
+        p.timer = 0.35 + rand() * 0.045;
+        if (!onScreen(p.x, p.y, turret ? 48 : 72)) continue;
+
+        const scale = turret ? 0.62 : 1;
+        const x = p.x + (rand() - 0.5) * 22 * scale;
+        const y = p.y + (rand() - 0.5) * 20 * scale;
+        const z = elevation(p.x, p.y) + p.roof;
+        const heavy = hp < 0.2;
+
+        // One emission per tick, interleaving smoke, fire and sparks.
+        p.phase = (p.phase + 1) % 12;
+        if (hp < 0.4 && p.phase === 7) {
+          vfx.sparks(x, y, z, 0xffc269, turret ? 3 : 6, 18);
+        } else if (hp < 0.4 && (p.phase & 1)) {
+          vfx.fireball(x, y, z, (5 + rand() * 5) * scale,
+                       0.65 + rand() * 0.4,
+                       (rand() - 0.5) * 4, (rand() - 0.5) * 4,
+                       10 + rand() * 9, 0xff7a2a);
+        } else {
+          vfx.smoke(x, y, z + 2,
+                    (heavy ? 15 : hp < 0.4 ? 10 : 6) * scale,
+                    heavy ? 4.6 : 2.8,
+                    heavy ? 0x17171c : 0x373a40,
+                    heavy ? 0x414147 : 0x777b80,
+                    heavy ? 0.88 : 0.52);
+        }
+      }
+    }
+  }
+
+  function hqFx(ev) {
+    if (!vfx) return;
+
+    const x = ev.x, y = ev.y, col = TEAM[ev.side];
+    if (ev.k === 'hqcharge') { if (!tactical) { vfx.ring(x, y, elevation(x, y) + 1, 60, 0xffc269, 2, true); vfx.flare(x, y, elevation(x, y) + 8, 40, 0xffc269, 1.8); } return; }
+
+    if (ev.k === 'hqdown') {
+      flashScreen(0.4, 0xffd0a0);
+      shakeFor(x, y, 6);
+      if (tactical) return;
+
+      const z = elevation(x, y);
+      vfx.explosion(x, y, z + 28, 90, col, 1.6);
+      vfx.explosion(x, y, z + 18, 72, 0xff7638, 1.4);
+      vfx.flare(x, y, z + 38, 115, 0xffd0a0, 0.48);
+      vfx.dust(x, y, z + 2, 140, 38, 0x9b8c7c);
+      vfx.debris(x, y, z + 26, 48, 2.2, 0x596a79);
+      vfx.debris(x, y, z + 38, 22, 1.7, 0x302e32);
+      vfx.ring(x, y, z + 3, 140, 0xffc269, 0.95, 4);
+
+      // Stagger the secondary blasts across the collapsing footprint.
+      const start = rand() * Math.PI * 2;
+      for (let i = 0; i < 6; i++) {
+        const a = start + i * Math.PI / 3;
+        const r = 14 + rand() * 20;
+        soon(0.18 + i * 0.31 + rand() * 0.06, 'boom',
+             x + Math.cos(a) * r, y + Math.sin(a) * r,
+             30 + rand() * 25, i === 2 ? col : i % 2 ? 0xff7638 : 0xffc269,
+             0.9 + rand() * 0.5);
+      }
+
+      for (let i = 0; i < 7; i++) {
+        vfx.smoke(x + (rand() - 0.5) * 22,
+                  y + (rand() - 0.5) * 22,
+                  z + 10 + i * 11, 22 + i * 3,
+                  4 + rand() * 2, 0x222228, 0x626066, 0.86);
+      }
+      return;
+    }
+
+    if (ev.k === 'hqturret') {
+      shakeFor(x, y, 2);
+      if (tactical || !onScreen(x, y, 80)) return;
+
+      const z = elevation(x, y);
+      vfx.explosion(x, y, z + 25, 40, 0xff7638, 1.15);
+      vfx.sparks(x, y, z + 30, col, 14, 32);
+      vfx.debris(x, y, z + 22, 20, 1.25, 0x617486);
+      vfx.smoke(x, y, z + 20, 20, 3.8, 0x292a30, 0x64666b, 0.8);
+      return;
+    }
+
+    if (ev.k === 'hqhit' && !tactical && onScreen(x, y, 56)) {
+      const z = elevation(x, y) + 30;
+      vfx.sparks(x, y, z, ev.hp < 0.4 ? 0xff7638 : 0xffc269, 6, 22);
+      vfx.dust(x, y, z, 9, 4, 0x918b82);
+    }
+  }
+  // ==== END R8 ====
+
   function warClear() {
     war.b = null; war.t = 0; war.rubble = null; war.rubbleN = 0;
     war.towers.length = war.gates.length = war.turrets.length = war.districts.length = 0;
@@ -45303,6 +45895,123 @@ const FS = `
 /* ==== END WAR: hud ==== */
 `;
 
+// R8 CSS
+const R8_CSS = `
+.bu-r8-hq {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 18px;
+  padding: 0 4px;
+  color: rgba(235,245,255,.88);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bu-r8-hq[hidden] {
+  display: none;
+}
+.bu-r8-target {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bu-r8-low {
+  color: var(--r);
+}
+.bu-r8-dot {
+  opacity: .45;
+}
+.bu-r8-turrets {
+  color: var(--a);
+}
+.bu-r8-open .bu-r8-turrets {
+  opacity: .65;
+}
+.bu-r8-yours {
+  margin-left: 8px;
+  grid-column: 3;
+  justify-self: end;
+  font-size: 10px;
+  letter-spacing: .2px;
+  opacity: .62;
+}
+.bu-r8-cmdr {
+  display: block;
+  max-width: 100%;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.bu-r8-quote {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 0;
+  padding: 0 4px;
+  color: rgba(240,246,255,.84);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.bu-r8-quote + .bu-r8-quote {
+  margin-top: 4px;
+  color: var(--a);
+  font-style: normal;
+}
+.bu-r8-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 10px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.bu-r8-portrait {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255,255,255,.06);
+}
+.bu-r8-bio {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bu-r8-name {
+  font-weight: 700;
+  color: rgba(245,250,255,.96);
+}
+.bu-r8-outcome {
+  margin-top: 2px;
+  color: rgba(230,240,255,.75);
+}
+.bu-r8-hq-result {
+  margin-top: 3px;
+  color: var(--a);
+  font-size: 12px;
+}
+`;
+
   function start(options) {
     if (current) current.destroy();
     options = options || {};
@@ -45332,6 +46041,7 @@ const FS = `
       towers: options.towers,
       autoHide: options.autoHide,
       reserves: options.reserves, hacks: options.hacks, enemyHacks: options.enemyHacks // R7
+      , hq: options.hq // R8
     });
 
     let map = b.map;
@@ -45472,7 +46182,7 @@ const FS = `
     let lastZoomMode = -1;
     let lastZoomTap = 0;
 
-    style.textContent = css;
+    style.textContent = css + R8_CSS; // R8
     root.className = 'bu-root';
     root.innerHTML = `
       <div class="bu-field"></div>
@@ -46878,7 +47588,9 @@ const FS = `
     if (heroUnit) {
       heroButton.dataset.id = String(heroUnit.id);
       addPortrait(heroButton.querySelector('.bu-face-hero'), heroUnit);
-      heroButton.setAttribute('aria-label', 'Hero: ' + name(heroUnit));
+      const r8h = r8HeroLabel(heroUnit); // R8: the named commander leads the hero squad
+      heroButton.setAttribute('aria-label', r8h.aria);
+      heroButton.querySelector('.bu-tag').textContent = r8h.tag;
       heroButton.addEventListener('click', e => { if (e.detail === 0 && !modal) tapCard(heroUnit); });
     }
     toolbar.appendChild(heroButton);
@@ -49603,7 +50315,7 @@ const FS = `
         heroRing.style.stroke = hp < .3 ? 'var(--r)' : 'var(--g)';
         heroButton.classList.toggle('bu-out', !alive(heroUnit));
         heroButton.setAttribute('aria-pressed', String(!gid && selected.size === 1 && selected.has(heroUnit.id)));
-        textOf(heroButton.lastElementChild, alive(heroUnit) ? heroUnit.state === 'rout' ? 'ROUTING' : 'HERO' : 'LOST');
+        textOf(heroButton.lastElementChild, alive(heroUnit) ? heroUnit.state === 'rout' ? 'ROUTING' : r8HeroLabel(heroUnit).tag : 'LOST'); // R8 name
         heroSkills.forEach(item => {
           showSkill(item, heroUnit, item.slot);
           if (!alive(heroUnit)) textOf(item.time, 'Lost');
@@ -49664,6 +50376,7 @@ const FS = `
 
     function updateHud() {
       if (disposed || phase === 'result') return;
+      if (b.hq) r8HqUpdate(); // R8
       syncSquads();
       syncGroup();
       selected.forEach(id => {
@@ -50531,8 +51244,9 @@ const FS = `
         const stars = ucNode(badges, 'span', 'stars', '★'.repeat(rank));
         stars.setAttribute('aria-label', 'Veteran rank ' + rank);
       }
-      ucNode(identity, 'div', 'name', unit.name);
-      ucNode(identity, 'div', 'role', className + ' · ' + role);
+      const r8c = cls(s) === 'hero' && r8Commander(s.side); // R8: the named commander rides with the hero squad
+      ucNode(identity, 'div', 'name', r8c ? r8c.name : unit.name);
+      ucNode(identity, 'div', 'role', r8c ? unit.name + ' · ' + r8c.title : className + ' · ' + role);
 
       const strength = ucNode(identity, 'div', 'strength');
       ucNode(strength, 'strong', 'men', whole(s.men));
@@ -50803,8 +51517,306 @@ const FS = `
       });
     }
 
+    // ==== R8: HQ row, commanders (written by Astra) ====
+    // R8 HQ row
+    var r8HqNodes = null;
+
+    function r8HqPercent(hq) {
+      if (!hq || hq.down) return 0;
+      var s = b.squads && b.squads[hq.id - 1];
+      if (!s || s.state === 'dead' || !(s.hp > 0) || !(s.maxHp > 0)) {
+        return 0;
+      }
+      return Math.max(0, Math.min(100, Math.floor(s.hp * 100 / s.maxHp))) || 0;
+    }
+
+    function r8HqRow() {
+      if (r8HqNodes) return r8HqNodes.row;
+
+      var strength = el('strength');
+      if (!strength) return null;
+
+      var row = momentNode('div', 'bu-r8-hq', strength);
+      row.hidden = true;
+      row.setAttribute('role', 'group');
+
+      var target = momentNode('div', 'bu-r8-target', row);
+      var enemy = momentNode('span', 'bu-r8-enemy', target);
+      momentNode('span', 'bu-r8-dot', target, '·');
+      var turrets = momentNode('span', 'bu-r8-turrets', target);
+      var yours = momentNode('span', 'bu-r8-yours', row);
+
+      r8HqNodes = {
+        row: row,
+        enemy: enemy,
+        turrets: turrets,
+        yours: yours,
+        visible: false,
+        enemyPct: -1,
+        ownPct: -1,
+        up: -1,
+        total: -1,
+        low: false,
+        open: false
+      };
+
+      return row;
+    }
+
+    function r8HqUpdate() {
+      if (!r8HqNodes && !r8HqRow()) return;
+
+      var n = r8HqNodes;
+      var own = b.hq && b.hq[0];
+      var enemy = b.hq && b.hq[1];
+      var visible = !!(own && enemy);
+
+      if (visible !== n.visible) {
+        n.visible = visible;
+        n.row.hidden = !visible;
+      }
+      if (!visible) return;
+
+      var enemyPct = r8HqPercent(enemy);
+      var ownPct = r8HqPercent(own);
+      var ids = enemy.turrets;
+      var total = Array.isArray(ids) ? ids.length : 0;
+      var up = 0;
+
+      for (var i = 0; i < total; i++) {
+        var s = b.squads && b.squads[ids[i] - 1];
+        if (s && s.hp > 0 && s.state !== 'dead' && s.side === enemy.side) {
+          up++;
+        }
+      }
+
+      if (enemyPct === n.enemyPct && ownPct === n.ownPct &&
+          up === n.up && total === n.total) return;
+
+      if (enemyPct !== n.enemyPct) {
+        textOf(n.enemy, 'ENEMY HQ ' + enemyPct + '%');
+        n.enemyPct = enemyPct;
+      }
+
+      if (ownPct !== n.ownPct) {
+        textOf(n.yours, 'YOURS ' + ownPct + '%');
+        n.ownPct = ownPct;
+      }
+
+      if (up !== n.up || total !== n.total) {
+        textOf(n.turrets, up === 0 ? 'HQ EXPOSED' : 'TURRETS ' + up + '/' + total);
+        n.up = up;
+        n.total = total;
+      }
+
+      var low = enemyPct < 35;
+      if (low !== n.low) {
+        n.enemy.classList.toggle('bu-r8-low', low);
+        n.low = low;
+      }
+
+      var open = up === 0;
+      if (open !== n.open) {
+        n.row.classList.toggle('bu-r8-open', open);
+        n.open = open;
+      }
+
+      n.row.setAttribute('aria-label',
+        'Enemy HQ ' + enemyPct + ' percent. ' +
+        (open ? 'HQ exposed.' : 'Turrets ' + up + ' of ' + total + ' active.') +
+        ' Your HQ ' + ownPct + ' percent.'
+      );
+    }
+
+    // R8 reason
+    function r8Reason(win) {
+      if (String(b.reason) !== 'hq') return null;
+      return win ? 'You destroyed their HQ.' : 'They destroyed your HQ.';
+    }
+
+    // R8 banner
+    function r8FactionId(side) {
+      var meter = b.meter && b.meter[side];
+      return meter ? meter.f : null;
+    }
+
+    function r8Commander(side) {
+      var id = r8FactionId(side);
+      if (id == null || typeof window.commanderOf !== 'function') return null;
+
+      try {
+        return window.commanderOf(id) || null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function r8Faction(side) {
+      var id = r8FactionId(side);
+      return id != null && typeof factions !== 'undefined' && factions
+        ? factions[id] || null
+        : null;
+    }
+
+    function r8Lore(side, cmdr) {
+      var faction = r8Faction(side);
+      return (cmdr && cmdr.lore) || (faction && faction.name) ||
+        (side === 1 ? 'enemy force' : 'allied force');
+    }
+
+    function r8BannerExtra(banner, duel, hasTitle) {
+      if (!banner || !duel) return;
+
+      var player = r8Commander(0);
+
+      for (var side = 0; side < 2; side++) {
+        var cmdr = side === 0 ? player : r8Commander(1);
+        var plate = duel.querySelector(side === 0 ? '.bu-plate-home' : '.bu-plate-away');
+        if (!plate || !cmdr) continue;
+
+        var name = plate.querySelector('.bu-plate-name');
+        if (name && cmdr.lore) textOf(name, cmdr.lore);
+
+        if (cmdr.name) {
+          var faction = r8Faction(side);
+          var line = momentNode('div', 'bu-r8-cmdr', null, cmdr.name);
+          line.style.color = (faction && faction.color) ||
+            (side === 0 ? 'var(--c)' : 'var(--r)');
+
+          if (name && name.parentNode) {
+            name.parentNode.insertBefore(line, name.nextSibling);
+          } else {
+            plate.appendChild(line);
+          }
+        }
+      }
+
+      if (!hasTitle && player && player.name) {
+        var title = banner.querySelector('.bu-banner-title');
+        if (title) {
+          textOf(title, player.name + ' leads the ' + r8Lore(0, player));
+        }
+      }
+
+      var anchor = duel;
+
+      function addQuote(message) {
+        var node = momentNode('div', 'bu-r8-quote', null, message);
+        if (anchor.parentNode) {
+          anchor.parentNode.insertBefore(node, anchor.nextSibling);
+        } else {
+          banner.appendChild(node);
+        }
+        anchor = node;
+      }
+
+      if (player && player.line) {
+        var attribution = player.short || player.name || '';
+        addQuote('“' + player.line + '”' + (attribution ? ' - ' + attribution : ''));
+      }
+
+      if (b.hq) {
+        addQuote('Destroy the enemy HQ. Its turrets shield it.');
+      }
+    }
+
+    // R8 general
+    function r8GeneralText(enemy) {
+      var side = enemy ? 1 : 0;
+      var cmdr = r8Commander(side);
+      var name = cmdr && cmdr.name
+        ? String(cmdr.name).toUpperCase()
+        : (enemy ? 'ENEMY GENERAL' : 'YOUR GENERAL');
+
+      return {
+        title: name + ' HAS FALLEN',
+        sub: enemy ? 'The ' + r8Lore(side, cmdr) + ' wavers' : 'Hold the line'
+      };
+    }
+
+    // R8 result
+    function r8ResultCommander(left, win, quit) {
+      var cmdr = r8Commander(0);
+      if (!left || !cmdr) return;
+
+      var lore = r8Lore(0, cmdr);
+      var hero = typeof heroSquad === 'function' ? heroSquad() : null;
+
+      // Match squad-level or unit-type hero flags.
+      var hadHero = typeof original !== 'undefined' &&
+        Array.isArray(original) && original.some(function (s) {
+          if (!s) return false;
+          return cls(s) === 'hero';
+        });
+
+      var outcome;
+      if (quit) {
+        outcome = 'Ordered the retreat';
+      } else if (hadHero && (!hero || hero.hp <= 0)) {
+        outcome = 'Fell leading the ' + lore;
+      } else if (win) {
+        outcome = 'Led the ' + lore + ' to victory';
+      } else {
+        outcome = 'Survived the defeat';
+      }
+
+      var block = momentNode('div', 'bu-r8-result', left);
+      var portrait = '';
+
+      if (cmdr.hid && window.G && window.G.art &&
+          typeof window.G.art.heroPortrait === 'function') {
+        try {
+          portrait = window.G.art.heroPortrait(cmdr.hid, 88) || '';
+        } catch (err) {
+          portrait = '';
+        }
+      }
+
+      if (portrait) {
+        var img = momentNode('img', 'bu-r8-portrait', block);
+        img.alt = '';
+        img.width = 44;
+        img.height = 44;
+        img.src = portrait;
+      }
+
+      var bio = momentNode('div', 'bu-r8-bio', block);
+      var name = cmdr.name || cmdr.short || 'Commander';
+
+      momentNode('div', 'bu-r8-name', bio,
+        name + (cmdr.title ? ' · ' + cmdr.title : ''));
+      momentNode('div', 'bu-r8-outcome', bio, outcome);
+
+      var hq = b.hq && b.hq[1];
+      if (hq) {
+        var squad = b.squads && b.squads[hq.id - 1];
+        var destroyed = hq.down || (squad && (squad.hp <= 0 || squad.state === 'dead'));
+
+        momentNode('div', 'bu-r8-hq-result', bio,
+          destroyed ? 'Enemy HQ destroyed' : 'Enemy HQ at ' + r8HqPercent(hq) + '%');
+      }
+    }
+
+    // R8 hero tag
+    function r8HeroLabel(heroUnit) {
+      var cmdr = r8Commander(0);
+      var type = heroUnit && typeof S !== 'undefined' &&
+        S && S.TYPES && S.TYPES[heroUnit.type];
+      var unitName = (type && type.name) || (heroUnit && heroUnit.name) || 'Hero unit';
+
+      return {
+        tag: cmdr && cmdr.short
+          ? String(cmdr.short).toUpperCase().slice(0, 9)
+          : 'HERO',
+        aria: 'Hero: ' + (cmdr && cmdr.name ? cmdr.name + ', ' : '') + unitName
+      };
+    }
+
+    // ==== END R8 ====
+
     function plainReason(quit, win) {
       if (quit) return 'You ordered a retreat.';
+      const r8 = r8Reason(win); if (r8) return r8; // R8
       const reason = String(b.reason || '').toLowerCase();
       if (reason === 'city') return b.winner === 0 ? 'You took the city.' : 'They took your city.';
       if (reason === 'wall') return b.winner === 0 ? 'You held the city.' : 'Time ran out and the city held.';
@@ -50889,6 +51901,7 @@ const FS = `
       momentNode('div', 'bu-vs', duel, 'VS');
       plate('away', away.name || 'Enemy', 'swords');
 
+      try { r8BannerExtra(banner, duel, !!options.title); } catch (e) { /* R8 */ }
       momentNode('div', 'bu-begins', banner, 'BATTLE BEGINS');
 
       layoutMoments();
@@ -51075,7 +52088,8 @@ const FS = `
           sub = 'Their army wavers';
           cue = 'general';
           major = true;
-          if (decisive('good', 'ENEMY GENERAL SLAIN', 'Their army wavers')) { momentSound('cue', cue); return; }
+          const r8g = r8GeneralText(true); title = r8g.title; sub = r8g.sub; // R8
+          if (decisive('good', r8g.title, r8g.sub)) { momentSound('cue', cue); return; }
           break;
         }
 
@@ -51085,7 +52099,8 @@ const FS = `
           title = 'Your general has fallen';
           cue = 'heroDown';
           major = true;
-          if (decisive('bad', 'YOUR GENERAL HAS FALLEN', 'Hold the line')) { momentSound('cue', cue); return; }
+          const r8o = r8GeneralText(false); title = r8o.title; // R8
+          if (decisive('bad', r8o.title, r8o.sub)) { momentSound('cue', cue); return; }
           break;
         }
 
@@ -52134,6 +53149,7 @@ const FS = `
       );
 
       left.appendChild(summary);
+      try { r8ResultCommander(left, win, quit); } catch (e) { /* R8 */ }
 
       const tiles = momentNode('div', 'bu-tiles', left);
       const hasRelays = !!(b.relays && b.relays.length);
@@ -81259,7 +82275,7 @@ const FS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 14';
+  var VERSION = 'War map test 15';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -81400,7 +82416,7 @@ const FS = `
   UI.on('node', function (n) { node = n; Game.render(); });
   UI.on('take', function (n) { var id = hero(), why = Rules.heroPick(Core.S, id, n); if (!why) UI.toast(HERO_TREE[id].filter(function (q) { return q.id === n; })[0].name + ' learned'); node = why ? n : ''; change(why); });
   UI.on('reset', function () { var id = hero(); UI.confirm('Take all points back? It is free, and you can spend them again.', 'Take them back').then(function (y) { if (y) { Rules.heroReset(Core.S, id); node = ''; change(); } }); });
-  UI.on('cmap', function (m) { cust.map = m; Game.render(); }); UI.on('cfoe', function (f) { cust.enemy = f; Game.render(); }); UI.on('clevel', function (l) { cust.level = l; Game.render(); }); UI.on('croll', function () { cust.salt++; Game.render(); });
+  UI.on('cmap', function (m) { cust.map = m; Game.render(); }); UI.on('cfoe', function (f) { cust.enemy = f; Game.render(); }); UI.on('clevel', function (l) { cust.level = l; Game.render(); }); UI.on('croll', function () { cust.salt++; Game.render(); }); UI.on('chq', function (v) { cust.hq = v === '1' || v === 1; Game.render(); }); // R8
   UI.on('auto', function () { var S = Core.S, f = S.faction, l = Rules.raise(f, Rules.funds(S), S.test ? 12 : Math.max(0, S.step - 1), Date.now() % 1e6); S.picks[f] = []; l.forEach(function (t) { Rules.add(S, t); }); if (!S.picks[f].length) Rules.fix(S, f); change(); });
   UI.on('fight', function () { battle(fight()); });
   function battle(bt) {
@@ -81443,7 +82459,7 @@ const FS = `
     },
     custom: function () {
       var b = function (act, v, on, t) { return '<button class="' + (on ? 'on' : '') + '" data-act="' + act + ':' + v + '">' + t + '</button>'; }, bt = fight();
-      return { cols: ['<div class="pan"><div class="hd">Field</div><div class="opt">' + Rules.FIELD.map(function (m) { return b('cmap', m, cust.map === m, Sim.MAPS[m].name); }).join('') + '</div><div class="hd">City</div><div class="opt">' + Rules.CITY.map(function (m) { return b('cmap', m, cust.map === m, 'Storm ' + Sim.MAPS[m].name) + b('cmap', m + '_home', cust.map === m + '_home', 'Hold ' + Sim.MAPS[m].name); }).join('') + '</div><div class="hd">Enemy</div><div class="opt t">' + Rules.FACT.map(function (f) { return b('cfoe', f, cust.enemy === f, FACTIONS[f].name); }).join('') + '</div><div class="hd">How hard</div><div class="opt t" style="margin:0">' + ['easy', 'even', 'hard'].map(function (l) { return b('clevel', l, cust.level === l, { easy: 'Easy', even: 'Even', hard: 'Hard' }[l]); }).join('') + '</div></div>', battlePanel(bt) + '<button data-act="croll">Different enemy army</button>'], foot: fightBar(bt) };
+      return { cols: ['<div class="pan"><div class="hd">Field</div><div class="opt">' + Rules.FIELD.map(function (m) { return b('cmap', m, cust.map === m, Sim.MAPS[m].name); }).join('') + '</div><div class="hd">City</div><div class="opt">' + Rules.CITY.map(function (m) { return b('cmap', m, cust.map === m, 'Storm ' + Sim.MAPS[m].name) + b('cmap', m + '_home', cust.map === m + '_home', 'Hold ' + Sim.MAPS[m].name); }).join('') + '</div><div class="hd">Enemy</div><div class="opt t">' + Rules.FACT.map(function (f) { return b('cfoe', f, cust.enemy === f, FACTIONS[f].name); }).join('') + '</div><div class="hd">How hard</div><div class="opt t" style="margin:0">' + ['easy', 'even', 'hard'].map(function (l) { return b('clevel', l, cust.level === l, { easy: 'Easy', even: 'Even', hard: 'Hard' }[l]); }).join('') + '</div>' + (Sim.MAPS[cust.map].forts ? '' : '<div class="hd">Goal</div><div class="opt t" style="margin:0">' + b('chq', 0, !cust.hq, 'Break their army') + b('chq', 1, !!cust.hq, 'Destroy the HQ') + '</div>') + '</div>', battlePanel(bt) + '<button data-act="croll">Different enemy army</button>'], foot: fightBar(bt) };
     },
     hero: function () {
       var S = Core.S, id = hero(), u = UNITS[id], F = FACTIONS[S.faction], h = Rules.hero(S, id), n = Rules.heroPoints(S, id), T = HERO_TREE[id], mine = Rules.myHero(S) === id;
