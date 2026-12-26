@@ -5074,6 +5074,47 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     tanks: [P(640, 1050), P(1180, 900)], relays0: [P(X, Y, 'Nest Heart')], relays: [[230, 1400, 'West Spire', 'East Spire']] });
   F.spawning.story = true;
   // ==== END STORY maps ====
+  // ==== S7 maps ====
+  // Story battles S7 (18-story.js): Dust Array (Lattice v Choir) and Lab 7 at Glasswater (Helix v Syndicate). story: true keeps them out of every list.
+  // Dust Array: a dish farm in the dust that listens to the Rift. The Great Dish sits on a mound on the Choir side, two smaller dishes on the flanks.
+  F.dust_array = field('dust_array', 'Dust Array', 'foundry', 'Three dishes listening to the Rift. Take them and the Herald loses its ward.', {
+    hills: [L(900, 820, 260, 130, 18), L(300, 1020, 170, 120, 12)],
+    blocks: [B(610, 720, 120, 110, 72), B(1070, 720, 120, 110, 72), B(130, 1200, 120, 90, 46), B(1560, 1140, 130, 100, 52), B(380, 520, 200, 110, 40), B(1220, 500, 220, 110, 44), B(860, 1170, 80, 80, 30)],
+    roads0: [R(X - 45, 420, 90, 1960)], roads: [R(160, 1330, 560, 70)],
+    zones: [Z('smoke', 1200, 1120, 150, 110), Z('smoke', 520, 1260, 140, 90), Z('rubble', 300, 1180, 110, 70), Z('rubble', 1500, 1330, 110, 70), Z('mud', 900, 1060, 120, 50), Z('smoke', 900, 560, 200, 60)],
+    tanks: [P(700, 1000), P(1220, 900)], relays0: [], relays: [] });
+  F.dust_array.relays = [{ x: 780, y: 700, name: 'Great Dish' }, { x: 230, y: 1170, name: 'West Dish' }, { x: 1330, y: 1170, name: 'East Dish' }];
+  F.dust_array.story = true;
+  // Lab 7, Glasswater: a glass research campus on a lagoon. Two canals with two bridges each; Lab 7 in the middle, an uplink mast on each wing.
+  F.lab7 = field('lab7', 'Lab 7, Glasswater', 'docks', 'A lagoon campus. Lab 7 in the middle, uplinks on the wings, canals with two bridges each.', {
+    water: [R(0, 1060, 420, 110), R(600, 1060, 600, 110), R(1380, 1060, 420, 110)],
+    blocks: [B(640, 1250, 120, 100, 56), B(1060, 1240, 110, 90, 64), B(200, 760, 180, 110, 50), B(1400, 720, 200, 110, 54), B(820, 640, 160, 120, 46), B(1560, 1260, 120, 120, 40)],
+    roads0: [R(X - 45, 420, 90, 560)], roads: [R(420, 1050, 180, 130), R(1200, 1050, 180, 130), R(160, 1370, 700, 60)],
+    zones: [Z('smoke', 320, 900, 140, 100), Z('mud', 1500, 1320, 120, 60), Z('acid', 1100, 880, 70, 45), Z('rubble', 760, 1500, 110, 60), Z('smoke', 1250, 1400, 100, 80)],
+    tanks: [P(500, 1250), P(1300, 960)], relays0: [P(X, Y, 'Lab 7')], relays: [[260, 1400, 'West Uplink', 'East Uplink']] });
+  F.lab7.story = true;
+  // ==== END S7 maps ====
+  // ==== S8 maps ====
+  // Story fields for the Choir and Syndicate battles (18-story.js S8). Never in the ladder or custom lists (story: true).
+  // Starfall: the Bellwood forest round The Resonance, a cathedral of crystal bells. Crystal bell towers (blocks), mist in the trees (smoke),
+  // a long glade down the middle. The Resonance is the one relay, on the Choir's side (field x 779, y 1949); the Lattice comes from the top.
+  F.starfall = field('starfall', 'Starfall', 'garden', 'The Bellwood forest round The Resonance. Mist in the trees, crystal bells everywhere.', {
+    hills0: [L(X, 2250, 220, 110, 16)], hills: [L(380, 1200, 220, 160, 22), L(1460, 1060, 190, 150, 18), L(900, 900, 170, 90, 12)],
+    blocks0: [B(820, 2390, 160, 90, 70)],
+    blocks: [B(560, 1180, 110, 110, 70), B(1150, 1220, 100, 100, 64), B(240, 900, 120, 120, 58), B(1500, 760, 120, 120, 62), B(820, 620, 160, 80, 54), B(420, 560, 110, 90, 48)],
+    roads0: [R(X - 55, 420, 110, 1960)],
+    zones: [Z('smoke', 180, 1250, 150, 210), Z('smoke', 1620, 1180, 150, 210), Z('smoke', 700, 940, 130, 90), Z('smoke', 1150, 820, 130, 90), Z('smoke', 380, 760, 120, 90), Z('rubble', 900, 1260, 140, 60), Z('mud', 1300, 1380, 120, 60)],
+    tanks: [], relays0: [P(X, 2250, 'The Resonance')] });
+  F.starfall.story = true;
+  // Neon Gate: the Neon Market in the rain. Tight blocks and alleys (good for ambushes), one wide market street down the middle.
+  // The Syndicate Vault is the one relay, right at the bottom (field x 779, y 2018): the Kaiju Frame walks down the street to drill it.
+  F.neon_gate = field('neon_gate', 'Neon Gate', 'market', 'The Neon Market. The Syndicate Vault lies under the bottom stalls.', {
+    blocks: [B(120, 1080, 220, 170, 50), B(470, 1110, 190, 140, 62), B(1140, 1110, 190, 140, 66), B(1460, 1080, 220, 170, 54), B(250, 760, 200, 180, 56), B(580, 760, 200, 180, 44), B(1020, 760, 200, 180, 60), B(1350, 760, 200, 180, 48), B(560, 470, 160, 120, 52), B(1080, 470, 160, 120, 40)],
+    roads0: [R(X - 70, 420, 140, 1960)], roads: [R(360, 640, 80, 560), R(1230, 640, 80, 560), R(40, 1360, 560, 80)],
+    zones: [Z('smoke', 160, 960, 110, 80), Z('smoke', 1640, 960, 110, 80), Z('smoke', 900, 660, 130, 70), Z('rubble', 760, 1300, 100, 50), Z('rubble', 1640, 900, 90, 110), Z('acid', 520, 1010, 70, 45)],
+    tanks: [P(400, 1170), P(1400, 1170)], relays0: [P(X, 2330, 'The Vault')] });
+  F.neon_gate.story = true;
+  // ==== END S8 maps ====
 })(typeof window !== 'undefined' ? window : globalThis);
 // 16-units.js: every faction and every squad type, as plain numbers. 30-sim.js knows the traits and ability kinds, not the units.
 (function (root) {
@@ -5149,32 +5190,32 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   const A = (kind, name, desc, cd, dur, p) => Object.assign({ kind, name, desc, cd, dur: dur || 0 }, p || {});
 
   // VANGUARD
-  u('van_grunt', 'Cyber-Grunts', 'Grunts', 'gun', 'small', 14, 137, 25, .2, 1.744, 6, 25, 2, 0, 'air:1.5', A('rapid', 'Rapid fire', 'Fire twice as fast for 6 s.', 28, 6), 'Steady riflemen. Best standing next to shields, and trained to shoot down flyers.', [215, 6.25, 1.7, 60, .2]);
-  u('van_bulwark', 'Bulwarks', 'Bulwarks', 'shield', 'small', 10, 183, 70, .2, 2.932, 9, 20, 3, 0, 'brace block:.55 drill', A('lock', 'Lock shields', 'Take 45% damage and brace all around for 8 s. Cannot move.', 25, 8), 'Tower shields. Stop charges and shots from the front.');
-  u('van_jump', 'Jump Troopers', 'Jumpers', 'jump', 'small', 8, 143, 30, .3, 2.707, 27, 46, 3, 0, '', A('leap', 'Rocket leap', 'Leap up to 160 over anything and charge on landing.', 25, 0, { reach: 160 }), 'Jetpack infantry made to land on gunners.');
+  u('van_grunt', 'Cyber-Grunts', 'Grunts', 'gun', 'small', 14, 144, 25, .2, 1.831, 6, 25, 2, 0, 'air:1.5', A('rapid', 'Rapid fire', 'Fire twice as fast for 6 s.', 28, 6), 'Steady riflemen. Best standing next to shields, and trained to shoot down flyers.', [215, 6.563, 1.7, 60, .2]);
+  u('van_bulwark', 'Bulwarks', 'Bulwarks', 'shield', 'small', 10, 192, 70, .2, 3.079, 9, 20, 3, 0, 'brace block:.55 drill', A('lock', 'Lock shields', 'Take 45% damage and brace all around for 8 s. Cannot move.', 25, 8), 'Tower shields. Stop charges and shots from the front.');
+  u('van_jump', 'Jump Troopers', 'Jumpers', 'jump', 'small', 8, 150, 30, .3, 2.842, 27, 46, 3, 0, '', A('leap', 'Rocket leap', 'Leap up to 160 over anything and charge on landing.', 25, 0, { reach: 160 }), 'Jetpack infantry made to land on gunners.');
   u('van_titan', 'Titan Exo', 'Titan', 'hero', 'giant', 1, 306, 75, .5, 6.431, 20, 24, 6, 0, 'cleave:3 fear aura drill', A('warcry', 'War cry', 'Friends within 180 get 45 nerve and hit 25% harder for 12 s. Enemies near lose 20 nerve.', 50, 0, { r: 180, nerve: 45, scare: 20, dmg: 1.25, time: 12 }), 'A walking fortress that keeps the line brave.', null, { ability2: A('slam', 'Ground slam', 'Every enemy within 100 is thrown back, stunned for 3.5 s and loses 8% health.', 50, 0, { r: 100, stun: 3.5, knock: 34, part: .08, nerve: 14 }) });
-  u('van_rail', 'Railgunners', 'Railguns', 'gun', 'small', 8, 114, 25, .2, 1.359, 5, 22, 3, 1, 'large:1.7', A('killshot', 'Overload round', 'The next shot does 4 times the damage.', 30, 0, { mult: 4 }), 'Slow heavy slugs that go through armour. Kill big things from far away.', [310, 11.4, 3.2, 34, .9]);
-  u('van_mortar', 'Mortar Crawlers', 'Mortars', 'gun', 'large', 3, 59, 30, .1, .4, 3, 15, 4, 2, 'indirect min:200', A('barrage', 'Barrage', 'Five shells around one enemy squad.', 38, 0, { n: 5 }), 'Lobs shells across half the field. Great on slow packed squads, bad at hitting anything quick.', [660, 18.51, 5.4, 32, .35, 44]);
-  u('van_medic', 'Medic Drones', 'Medics', 'support', 'small', 5, 180, 20, 0, 1.969, 4, 28, 3, 2, 'heal:.03', A('heal', 'Patch up', 'Friends within 100 get 20% health back.', 40, 0, { r: 100, part: .2 }), 'Heals the most hurt squad nearby.');
-  u('van_sniper', 'Ghost Snipers', 'Snipers', 'gun', 'small', 5, 65, 10, .2, .874, 4, 23, 3, 3, 'stealth', A('killshot', 'Kill shot', 'The next shot does 5 times the damage and drains 20 nerve.', 32, 0, { mult: 5, nerve: 20 }), 'Pick off heroes, monsters and small squads from very far. Lost against a swarm.', [430, 19.05, 5.6, 24, .75, 0], { shotNerve: 6 });
-  u('van_engineer', 'Combat Engineers', 'Engineers', 'support', 'small', 6, 563, 45, .4, 8.186, 6, 24, 3, 3, 'brace repair:.03 large:1.5', A('dome', 'Shield dome', 'Friends within 110 take half damage from shots for 10 s.', 38, 10, { r: 110 }), 'Fixes machines and covers friends from fire.');
-  u('van_sentinel', 'Sentinel Tanks', 'Tanks', 'big', 'large', 3, 259, 90, .5, 2.782, 16, 22, 5, 4, 'cleave:2', A('barrage', 'Cannon volley', 'Three heavy shells at one squad.', 34, 0, { n: 3 }), 'Heavy tanks with long cannons. Bullets bounce off, railguns do not.', [300, 11.88, 3, 44, .6, 24]);
-  u('van_hawk', 'Hawk Gunships', 'Hawks', 'big', 'large', 2, 280, 40, .3, 2.803, 8, 44, 5, 5, 'fly small:1.3', A('strafe', 'Strafing run', 'Rakes a line 200 long with cannon fire.', 32, 0, { len: 200 }), 'Gunships that shred infantry in the open.', [210, 16.8, 1.6, 56, .3]);
-  u('van_falcon', 'Falcon Interceptors', 'Falcons', 'jump', 'large', 3, 182, 30, .5, 4.751, 24, 66, 4, 6, 'fly air:2', A('afterburn', 'Afterburner', '5 s of +60% speed and a harder charge.', 26, 5), 'Clears the sky, then dives on guns.');
+  u('van_rail', 'Railgunners', 'Railguns', 'gun', 'small', 8, 120, 25, .2, 1.427, 5, 22, 3, 1, 'large:1.7', A('killshot', 'Overload round', 'The next shot does 4 times the damage.', 30, 0, { mult: 4 }), 'Slow heavy slugs that go through armour. Kill big things from far away.', [310, 11.97, 3.2, 34, .9]);
+  u('van_mortar', 'Mortar Crawlers', 'Mortars', 'gun', 'large', 3, 62, 30, .1, 0.42, 3, 15, 4, 2, 'indirect min:200', A('barrage', 'Barrage', 'Five shells around one enemy squad.', 38, 0, { n: 5 }), 'Lobs shells across half the field. Great on slow packed squads, bad at hitting anything quick.', [660, 19.44, 5.4, 32, .35, 44]);
+  u('van_medic', 'Medic Drones', 'Medics', 'support', 'small', 5, 189, 20, 0, 2.067, 4, 28, 3, 2, 'heal:.03', A('heal', 'Patch up', 'Friends within 100 get 20% health back.', 40, 0, { r: 100, part: .2 }), 'Heals the most hurt squad nearby.');
+  u('van_sniper', 'Ghost Snipers', 'Snipers', 'gun', 'small', 5, 68, 10, .2, 0.9177, 4, 23, 3, 3, 'stealth', A('killshot', 'Kill shot', 'The next shot does 5 times the damage and drains 20 nerve.', 32, 0, { mult: 5, nerve: 20 }), 'Pick off heroes, monsters and small squads from very far. Lost against a swarm.', [430, 20, 5.6, 24, .75, 0], { shotNerve: 6 });
+  u('van_engineer', 'Combat Engineers', 'Engineers', 'support', 'small', 6, 591, 45, .4, 8.595, 6, 24, 3, 3, 'brace repair:.03 large:1.5', A('dome', 'Shield dome', 'Friends within 110 take half damage from shots for 10 s.', 38, 10, { r: 110 }), 'Fixes machines and covers friends from fire.');
+  u('van_sentinel', 'Sentinel Tanks', 'Tanks', 'big', 'large', 3, 272, 90, .5, 2.921, 16, 22, 5, 4, 'cleave:2', A('barrage', 'Cannon volley', 'Three heavy shells at one squad.', 34, 0, { n: 3 }), 'Heavy tanks with long cannons. Bullets bounce off, railguns do not.', [300, 12.47, 3, 44, .6, 24]);
+  u('van_hawk', 'Hawk Gunships', 'Hawks', 'big', 'large', 2, 294, 40, .3, 2.943, 8, 44, 5, 5, 'fly small:1.3', A('strafe', 'Strafing run', 'Rakes a line 200 long with cannon fire.', 32, 0, { len: 200 }), 'Gunships that shred infantry in the open.', [210, 17.64, 1.6, 56, .3]);
+  u('van_falcon', 'Falcon Interceptors', 'Falcons', 'jump', 'large', 3, 191, 30, .5, 4.989, 24, 66, 4, 6, 'fly air:2', A('afterburn', 'Afterburner', '5 s of +60% speed and a harder charge.', 26, 5), 'Clears the sky, then dives on guns.');
 
   // HIVE
-  u('hiv_skit', 'Skitterlings', 'Skits', 'blade', 'small', 18, 121, 5, .2, 3.296, 13, 36, 2, 0, 'expendable', A('frenzy', 'Frenzy', '50% faster and 40% stronger for 6 s.', 25, 6), 'A cheap carpet of claws. Drown shields with them.');
-  u('hiv_brute', 'Carapace Brutes', 'Brutes', 'shield', 'large', 5, 105, 55, .3, 1.377, 15, 20, 3, 0, 'brace regen:.004', A('regen', 'Moult', 'Grow back 25% health over 6 s.', 36, 6, { part: .25 }), 'Living battering rams that heal.');
-  u('hiv_spitter', 'Spine Spitters', 'Spitters', 'gun', 'small', 12, 102, 10, .2, 1.444, 6, 26, 2, 0, 'poison', A('rapid', 'Acid rain', 'Fire twice as fast for 6 s.', 28, 6), 'Acid in the face. Brutal up close, useless from afar.', [130, 9.28, 1.8, 60, .3]);
-  u('hiv_maw', 'Leviathan Maw', 'Maw', 'hero', 'giant', 1, 224, 45, .6, 5.054, 24, 23, 6, 0, 'cleave:4 terror regen:.003 aura', A('devour', 'Devour', 'Eats 45% of a squad within reach, heals from it, and everyone near loses 12 nerve.', 45, 0, { part: .45, r: 80, scare: 12 }), 'A mountain of teeth. Weak squads run on sight.', null, { ability2: A('scream', 'Roar', 'Enemies within 190 lose 28 nerve and are pushed back.', 55, 0, { r: 190, nerve: 28, knock: 18 }) });
-  u('hiv_burrower', 'Burrowers', 'Burrowers', 'jump', 'small', 9, 112, 20, .3, 2.08, 24, 40, 3, 1, '', A('leap', 'Tunnel', 'Dig under anything, up to 260, and burst out as an ambush.', 30, 0, { reach: 260, ambush: true }), 'Come up behind the enemy line.');
-  u('hiv_brood', 'Broodmothers', 'Brood', 'support', 'large', 2, 54, 25, .2, .585, 6, 22, 4, 2, 'heal:.02', A('spawn', 'Hatch', 'A squad of Skitterlings hatches beside her. Two such squads at a time.', 50, 0, { unit: 'hiv_skit', men: 10 }), 'Hatches fresh squads in the middle of a fight.');
-  u('hiv_bombard', 'Spore Bombards', 'Bombards', 'gun', 'large', 3, 15, 20, .2, .106, 4, 15, 4, 2, 'indirect min:200 acid', A('barrage', 'Spore storm', 'Four acid sacs around one squad.', 38, 0, { n: 4 }), 'Living artillery. Its shells leave burning acid on the ground.', [650, 3.22, 5.6, 32, .4, 44]);
-  u('hiv_lasher', 'Tendril Lashers', 'Lashers', 'gun', 'small', 8, 106, 20, .4, 2.337, 10, 24, 3, 3, 'large:1.8 slow', A('net', 'Grasp', 'Holds one squad within 130 still for 4 s.', 32, 4, { r: 130 }), 'Short whips that tear up and drag down big targets.', [125, 10.73, 1.7, 90, .6]);
-  u('hiv_drone', 'Wing Drones', 'Drones', 'jump', 'small', 10, 46, 5, .2, .855, 20, 48, 3, 3, 'fly', A('dive', 'Dive', 'Hits everything within 40 of a target for 16% health.', 30, 0, { part: .16 }), 'A buzzing cloud that ignores walls and water.');
+  u('hiv_skit', 'Skitterlings', 'Skits', 'blade', 'small', 18, 115, 5, .2, 3.131, 13, 36, 2, 0, 'expendable', A('frenzy', 'Frenzy', '50% faster and 40% stronger for 6 s.', 25, 6), 'A cheap carpet of claws. Drown shields with them.');
+  u('hiv_brute', 'Carapace Brutes', 'Brutes', 'shield', 'large', 5, 100, 55, .3, 1.308, 15, 20, 3, 0, 'brace regen:.004', A('regen', 'Moult', 'Grow back 25% health over 6 s.', 36, 6, { part: .25 }), 'Living battering rams that heal.');
+  u('hiv_spitter', 'Spine Spitters', 'Spitters', 'gun', 'small', 12, 97, 10, .2, 1.372, 6, 26, 2, 0, 'poison', A('rapid', 'Acid rain', 'Fire twice as fast for 6 s.', 28, 6), 'Acid in the face. Brutal up close, useless from afar.', [130, 8.816, 1.8, 60, .3]);
+  u('hiv_maw', 'Leviathan Maw', 'Maw', 'hero', 'giant', 1, 213, 45, .6, 4.801, 24, 23, 6, 0, 'cleave:4 terror regen:.003 aura', A('devour', 'Devour', 'Eats 45% of a squad within reach, heals from it, and everyone near loses 12 nerve.', 45, 0, { part: .45, r: 80, scare: 12 }), 'A mountain of teeth. Weak squads run on sight.', null, { ability2: A('scream', 'Roar', 'Enemies within 190 lose 28 nerve and are pushed back.', 55, 0, { r: 190, nerve: 28, knock: 18 }) });
+  u('hiv_burrower', 'Burrowers', 'Burrowers', 'jump', 'small', 9, 106, 20, .3, 1.976, 24, 40, 3, 1, '', A('leap', 'Tunnel', 'Dig under anything, up to 260, and burst out as an ambush.', 30, 0, { reach: 260, ambush: true }), 'Come up behind the enemy line.');
+  u('hiv_brood', 'Broodmothers', 'Brood', 'support', 'large', 2, 51, 25, .2, 0.5557, 6, 22, 4, 2, 'heal:.02', A('spawn', 'Hatch', 'A squad of Skitterlings hatches beside her. Two such squads at a time.', 50, 0, { unit: 'hiv_skit', men: 10 }), 'Hatches fresh squads in the middle of a fight.');
+  u('hiv_bombard', 'Spore Bombards', 'Bombards', 'gun', 'large', 3, 14, 20, .2, 0.1007, 4, 15, 4, 2, 'indirect min:200 acid', A('barrage', 'Spore storm', 'Four acid sacs around one squad.', 38, 0, { n: 4 }), 'Living artillery. Its shells leave burning acid on the ground.', [650, 3.059, 5.6, 32, .4, 44]);
+  u('hiv_lasher', 'Tendril Lashers', 'Lashers', 'gun', 'small', 8, 101, 20, .4, 2.22, 10, 24, 3, 3, 'large:1.8 slow', A('net', 'Grasp', 'Holds one squad within 130 still for 4 s.', 32, 4, { r: 130 }), 'Short whips that tear up and drag down big targets.', [125, 10.19, 1.7, 90, .6]);
+  u('hiv_drone', 'Wing Drones', 'Drones', 'jump', 'small', 10, 44, 5, .2, 0.8122, 20, 48, 3, 3, 'fly', A('dive', 'Dive', 'Hits everything within 40 of a target for 16% health.', 30, 0, { part: .16 }), 'A buzzing cloud that ignores walls and water.');
   u('hiv_behemoth', 'Behemoth', 'Behemoth', 'big', 'giant', 1, 195, 60, .6, 4.474, 26, 19, 6, 4, 'cleave:4 fear regen:.004', A('slam', 'Stomp', 'Stuns every enemy it touches for 2.5 s.', 30, 0, { r: 60 }), 'A walking fortress. Bring something that kills big things.');
-  u('hiv_wyrm', 'Sky Wyrm', 'Wyrm', 'big', 'giant', 1, 98, 30, .4, 2.042, 20, 40, 5, 5, 'fly fear', A('breath', 'Acid breath', 'A cone of acid 140 long. The ground burns.', 34, 0, { len: 140, part: .16 }), 'Flies in and drowns a crowd in acid.');
-  u('hiv_queenling', 'Synapse Queenling', 'Queenling', 'support', 'small', 4, 519, 15, .2, 6.869, 5, 26, 3, 6, 'calm', A('buff', 'Hive frenzy', 'Friends within 120 hit 30% harder for 8 s.', 36, 8, { r: 120, dmg: 1.3 }), 'Keeps the swarm calm, then drives it mad.');
+  u('hiv_wyrm', 'Sky Wyrm', 'Wyrm', 'big', 'giant', 1, 93, 30, .4, 1.94, 20, 40, 5, 5, 'fly fear', A('breath', 'Acid breath', 'A cone of acid 140 long. The ground burns.', 34, 0, { len: 140, part: .16 }), 'Flies in and drowns a crowd in acid.');
+  u('hiv_queenling', 'Synapse Queenling', 'Queenling', 'support', 'small', 4, 493, 15, .2, 6.526, 5, 26, 3, 6, 'calm', A('buff', 'Hive frenzy', 'Friends within 120 hit 30% harder for 8 s.', 36, 8, { r: 120, dmg: 1.3 }), 'Keeps the swarm calm, then drives it mad.');
 
   // SYNTH
   u('syn_nanite', 'Nanite Clouds', 'Nanites', 'blade', 'small', 16, 158, 15, .5, 4.179, 9, 30, 2, 0, 'regen:.006', A('frenzy', 'Replicate', '50% faster and 40% stronger for 6 s.', 25, 6), 'Eats armour and rebuilds itself.');
@@ -5219,18 +5260,18 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   u('cho_leviathan', 'Void Leviathan', 'Leviathan', 'big', 'giant', 1, 166, 35, .5, 2.271, 14, 30, 6, 6, 'fly terror', A('pulse', 'Deep song', 'Everything within 100 below loses 18% health.', 36, 0, { r: 100, part: .18 }), 'A sky whale made of stars. Sings at very short range.', [120, 10.5, 2, 64, .8]);
 
   // RUNNERS
-  u('run_blade', 'Street Blades', 'Blades', 'blade', 'small', 13, 180, 15, .3, 3.996, 15, 34, 2, 0, '', A('frenzy', 'Adrenaline', '50% faster and 40% stronger for 6 s.', 25, 6), 'Katana gangers who cut through shields.');
-  u('run_bruiser', 'Chrome Bruisers', 'Bruisers', 'shield', 'small', 7, 170, 45, .5, 3.774, 13, 21, 3, 0, 'large:1.7', A('slam', 'Ground slam', 'Stuns every enemy it touches for 2.5 s.', 30, 0, { r: 48 }), 'Hammers for shields, legs and big machines. They do not brace.');
-  u('run_ronin', 'Smart-Gun Ronin', 'Ronin', 'gun', 'small', 9, 160, 20, .3, 3.042, 7, 30, 3, 0, 'mobile seek', A('burst', 'Bullet storm', 'Fires at every enemy in range for 5 s.', 28, 5), 'Sprint in, empty the guns, sprint out. Bullets bend around cover.', [120, 13.46, 1.4, 64, .3]);
-  u('run_dragon', 'Neon Dragon', 'Dragon', 'hero', 'giant', 1, 201, 45, .5, 4.611, 22, 36, 6, 0, 'fly terror aura', A('breath', 'Plasma breath', 'Burns a cone 210 long for 24% health. The ground keeps burning.', 50, 0, { len: 210, part: .24 }), 'A holo-armoured serpent breathing plasma.', null, { ability2: A('afterburn', 'Dive', '6 s of +60% speed. The next charge throws every enemy within 80 and costs them 12% health.', 45, 6, { smash: 80, part: .12, knock: 40 }) });
-  u('run_riders', 'Neon Riders', 'Riders', 'jump', 'large', 7, 217, 20, .3, 3.148, 38, 62, 3, 1, '', A('afterburn', 'Afterburn', '5 s of +60% speed and a harder charge.', 26, 5), 'Fastest thing on the ground. Charge, pull out, charge again.');
-  u('run_netrunner', 'Netrunners', 'Netrunners', 'support', 'small', 6, 529, 10, .1, 5.724, 5, 27, 3, 2, '', A('freeze', 'Virus', 'One squad within 200 freezes for 4 s and its ability resets.', 32, 4, { r: 200, reset: true }), 'Turns the enemy off.', [210, 18.34, 1.8, 64, .8], { shotNerve: 4 });
-  u('run_rocket', 'Rocket Crews', 'Rockets', 'gun', 'small', 6, 69, 15, .1, .744, 4, 20, 4, 2, 'indirect min:180 large:1.5', A('barrage', 'Empty the rack', 'Five rockets around one squad.', 36, 0, { n: 5 }), 'A very illegal missile rack with a very long reach.', [650, 18.97, 5.2, 28, .6, 34]);
-  u('run_dj', 'Bass DJ', 'DJ', 'support', 'small', 5, 870, 15, .2, 12.932, 6, 27, 3, 3, 'calm', A('buff', 'Bass drop', 'Friends within 120 hit 30% harder for 8 s.', 34, 8, { r: 120, dmg: 1.3, nerve: 10 }), 'Drops the beat. Friends go wild, enemies stagger.');
-  u('run_archer', 'Holo Archers', 'Archers', 'gun', 'small', 7, 156, 10, .3, 2.576, 6, 28, 3, 3, 'stealth creep arc', A('cloak', 'Hologram', 'Unseen for 8 s, even while moving.', 30, 8), 'Arrows that arc over friends, hills and low cover. Weak against armour.', [340, 15.26, 2.8, 44, .15]);
-  u('run_scrapmech', 'Scrap Mechs', 'Scraps', 'big', 'large', 3, 295, 60, .5, 3.943, 20, 22, 5, 4, 'cleave:2 regen:.004', A('regen', 'Weld it', 'Grow back 25% health over 6 s.', 36, 6, { part: .25 }), 'Stolen parts and spite.');
-  u('run_gliders', 'Wingsuits', 'Wingsuits', 'jump', 'small', 9, 73, 10, .3, 1.463, 24, 46, 3, 5, 'fly', A('dive', 'Dive bomb', 'Hits everything within 40 of a target for 16% health.', 30, 0, { part: .16 }), 'Drop from the skyline onto gunners.');
-  u('run_drone', 'Hack Drones', 'Hack Drones', 'support', 'large', 3, 613, 25, .2, 4.993, 4, 44, 4, 6, 'fly', A('freeze', 'Hijack', 'One squad within 180 freezes for 4 s and its ability resets.', 28, 4, { r: 180, reset: true }), 'Jams whatever it flies over. Shoots only up close.', [110, 45.58, 1.6, 64, .5]);
+  u('run_blade', 'Street Blades', 'Blades', 'blade', 'small', 13, 189, 15, .3, 4.196, 15, 34, 2, 0, '', A('frenzy', 'Adrenaline', '50% faster and 40% stronger for 6 s.', 25, 6), 'Katana gangers who cut through shields.');
+  u('run_bruiser', 'Chrome Bruisers', 'Bruisers', 'shield', 'small', 7, 179, 45, .5, 3.963, 13, 21, 3, 0, 'large:1.7', A('slam', 'Ground slam', 'Stuns every enemy it touches for 2.5 s.', 30, 0, { r: 48 }), 'Hammers for shields, legs and big machines. They do not brace.');
+  u('run_ronin', 'Smart-Gun Ronin', 'Ronin', 'gun', 'small', 9, 168, 20, .3, 3.194, 7, 30, 3, 0, 'mobile seek', A('burst', 'Bullet storm', 'Fires at every enemy in range for 5 s.', 28, 5), 'Sprint in, empty the guns, sprint out. Bullets bend around cover.', [120, 14.13, 1.4, 64, .3]);
+  u('run_dragon', 'Neon Dragon', 'Dragon', 'hero', 'giant', 1, 211, 45, .5, 4.842, 22, 36, 6, 0, 'fly terror aura', A('breath', 'Plasma breath', 'Burns a cone 210 long for 24% health. The ground keeps burning.', 50, 0, { len: 210, part: .24 }), 'A holo-armoured serpent breathing plasma.', null, { ability2: A('afterburn', 'Dive', '6 s of +60% speed. The next charge throws every enemy within 80 and costs them 12% health.', 45, 6, { smash: 80, part: .12, knock: 40 }) });
+  u('run_riders', 'Neon Riders', 'Riders', 'jump', 'large', 7, 228, 20, .3, 3.305, 38, 62, 3, 1, '', A('afterburn', 'Afterburn', '5 s of +60% speed and a harder charge.', 26, 5), 'Fastest thing on the ground. Charge, pull out, charge again.');
+  u('run_netrunner', 'Netrunners', 'Netrunners', 'support', 'small', 6, 555, 10, .1, 6.01, 5, 27, 3, 2, '', A('freeze', 'Virus', 'One squad within 200 freezes for 4 s and its ability resets.', 32, 4, { r: 200, reset: true }), 'Turns the enemy off.', [210, 19.26, 1.8, 64, .8], { shotNerve: 4 });
+  u('run_rocket', 'Rocket Crews', 'Rockets', 'gun', 'small', 6, 72, 15, .1, 0.7812, 4, 20, 4, 2, 'indirect min:180 large:1.5', A('barrage', 'Empty the rack', 'Five rockets around one squad.', 36, 0, { n: 5 }), 'A very illegal missile rack with a very long reach.', [650, 19.92, 5.2, 28, .6, 34]);
+  u('run_dj', 'Bass DJ', 'DJ', 'support', 'small', 5, 914, 15, .2, 13.58, 6, 27, 3, 3, 'calm', A('buff', 'Bass drop', 'Friends within 120 hit 30% harder for 8 s.', 34, 8, { r: 120, dmg: 1.3, nerve: 10 }), 'Drops the beat. Friends go wild, enemies stagger.');
+  u('run_archer', 'Holo Archers', 'Archers', 'gun', 'small', 7, 164, 10, .3, 2.705, 6, 28, 3, 3, 'stealth creep arc', A('cloak', 'Hologram', 'Unseen for 8 s, even while moving.', 30, 8), 'Arrows that arc over friends, hills and low cover. Weak against armour.', [340, 16.02, 2.8, 44, .15]);
+  u('run_scrapmech', 'Scrap Mechs', 'Scraps', 'big', 'large', 3, 310, 60, .5, 4.14, 20, 22, 5, 4, 'cleave:2 regen:.004', A('regen', 'Weld it', 'Grow back 25% health over 6 s.', 36, 6, { part: .25 }), 'Stolen parts and spite.');
+  u('run_gliders', 'Wingsuits', 'Wingsuits', 'jump', 'small', 9, 77, 10, .3, 1.536, 24, 46, 3, 5, 'fly', A('dive', 'Dive bomb', 'Hits everything within 40 of a target for 16% health.', 30, 0, { part: .16 }), 'Drop from the skyline onto gunners.');
+  u('run_drone', 'Hack Drones', 'Hack Drones', 'support', 'large', 3, 644, 25, .2, 5.243, 4, 44, 4, 6, 'fly', A('freeze', 'Hijack', 'One squad within 180 freezes for 4 s and its ability resets.', 28, 4, { r: 180, reset: true }), 'Jams whatever it flies over. Shoots only up close.', [110, 47.86, 1.6, 64, .5]);
 
   // LEGENDS: any faction may bring one
   u('fus_biomech', 'Bio-Mech Colossus', 'Biomech', 'big', 'giant', 1, 253, 75, .6, 4.23, 26, 20, 7, 7, 'cleave:4 terror regen:.005', A('regen', 'Regrow', 'Grow back 30% health over 6 s.', 36, 6, { part: .3 }), 'Alien muscle on a war-mech frame.');
@@ -5290,6 +5331,28 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     tags: { cleave: 4, fear: true, aura: false, drill: false, siege: 2.5 }, ability: null, ability2: null });
 })(typeof window !== 'undefined' ? window : globalThis);
 // ==== END STORY units ====
+// ==== S8 units ====
+// Story bosses for the Choir and Syndicate story battles (18-story.js S8): f 'story', tier 99, they wear their base model scaled up.
+(function (root) {
+  'use strict';
+  const T = root.UNITS; if (!T) return;
+  function boss(id, from, o) {
+    const src = T[from]; if (!src) return;
+    const u = Object.assign({}, src, { id, f: 'story', boss: true, tier: 99, look: from }, o);
+    u.tags = Object.assign({}, src.tags, o.tags || {});
+    if (src.shot) u.shot = Object.assign({}, src.shot, o.shot || {});
+    T[id] = u;
+  }
+  // The Seraph: Overseer Nine's winged war frame, a 2140 firefighting rig. It walks the forest floor to anchor its halo (no flying), so blades can reach it.
+  boss('syn_seraphboss', 'syn_seraph', { name: 'The Seraph', one: 'Seraph', cls: 'big', size: 'giant', men: 1, hp: 550, arm: 60, ap: .6, dps: 6.8, chg: 26, speed: 28, cost: 6, ld: 95, mass: 1.2, stand: .9,
+    desc: 'A six-winged rescue frame turned war mind. Its hardlight halo turns shots aside; its wing pulse throws back anyone close. When ARIA-9 sings through it, the halo drops.',
+    tags: { fly: false, fear: false, terror: false, aura: false, cleave: 4, siege: 2, vanguard: 0, hide: false }, ability: null, ability2: null });
+  // The Kaiju Frame: Takeda's building-sized battle suit. Front plates stop almost anything; the reactor is at its back.
+  boss('zai_kaijuboss', 'zai_kaiju', { name: 'Kaiju Frame', one: 'Kaiju', cls: 'big', size: 'giant', men: 1, hp: 2500, arm: 85, ap: .6, dps: 3.8, chg: 28, speed: 21, cost: 6, ld: 95, mass: 1.3, stand: 1,
+    desc: 'Takeda\'s battle suit, built as a disaster mascot in 2160. Shoulder missiles, a stomp that throws squads, and a reactor at its back that hates rockets.',
+    tags: { cleave: 4, terror: false, fear: false, aura: false, siege: 3, vanguard: 0, hide: false }, ability: null, ability2: null });
+})(typeof window !== 'undefined' ? window : globalThis);
+// ==== END S8 units ====
 // ==== UB units ====
 // Night 5 (UB): four new squads each for Zaibatsu, Choir and Runners, one of them the faction's giant (monster: true, tier 5).
 // Each has one signature ability with its own rule in the `// ==== UB ====` block of 30-sim.js. text = the recruit card line.
@@ -5323,34 +5386,34 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   }
 
   // ZAIBATSU: a real melee answer, a bodyguard wall, insurance, and the walker that pulls squads out of the enemy line.
-  u('zai_katana', 'Katana Frames', 'Katanas', 'blade', 'large', 3, 252, 70, .7, 4.59, 26, 30, 5, 4, 'large:1.3 pro', A('iaido', 'Iaido dash', 'Dashes 160 straight through one squad, cuts everyone in the way for 14% health and stops behind them.', 30, 0, { reach: 160, part: .14 }),
+  u('zai_katana', 'Katana Frames', 'Katanas', 'blade', 'large', 3, 234, 70, .7, 4.27, 26, 30, 5, 4, 'large:1.3 pro', A('iaido', 'Iaido dash', 'Dashes 160 straight through one squad, cuts everyone in the way for 14% health and stops behind them.', 30, 0, { reach: 160, part: .14 }),
     'Samurai-style security mechs with blades that cut through tanks. Helix\'s one exception to "never fight up close": they ignore Soft hands.', 'Heavy blade mechs. The one Zaibatsu squad that wins a sword fight.', null, { mass: .9, stand: .4, ld: 80 });
   u('zai_guard', 'Executive Guard', 'Guard', 'shield', 'small', 8, 226, 75, .3, 3.01, 9, 22, 3, 2, 'brace block:.6', A('guard', 'Take the bullet', 'For 8 s the Guard takes half of the damage meant for friends within 110.', 30, 8, { r: 110, share: .5 }),
     'Bodyguards with gold shields who take a bullet for anyone above middle management.', 'Gold shields that take the hits meant for your guns.', null, { ld: 84 });
-  u('zai_adjuster', 'Claims Adjusters', 'Adjusters', 'support', 'small', 4, 396, 25, .2, 1.98, 3, 34, 4, 3, 'fly repair:.02', A('claim', 'File a claim', 'Rebuilds a friendly squad destroyed in the last 60 s within 260, at half strength. Pays 6 power for it, or rebuilds a third without.', 55, 0, { r: 260, part: .5, fee: 6 }),
-    'Insurance drones that rebuild a destroyed squad on the spot, for a premium.', 'Drones that rebuild a squad you just lost, for a price.', [180, 7.92, 1.6, 50, .3]);
-  u('zai_tether', 'Tether Walker', 'Tether', 'big', 'giant', 1, 276, 80, .6, 5.06, 22, 20, 6, 5, 'cleave:3 fear large:1.3', A('tether', 'Tether line', 'Fires a cable at a squad up to 300 away and drags it 150 to its feet, stunned for 2 s. Giants are only slowed.', 26, 0, { reach: 300, pull: 150, stun: 2 }),
+  u('zai_adjuster', 'Claims Adjusters', 'Adjusters', 'support', 'small', 4, 444, 25, .2, 2.22, 3, 34, 4, 3, 'fly repair:.02', A('claim', 'File a claim', 'Rebuilds a friendly squad destroyed in the last 60 s within 260, at half strength. Pays 6 power for it, or rebuilds a third without.', 55, 0, { r: 260, part: .5, fee: 6 }),
+    'Insurance drones that rebuild a destroyed squad on the spot, for a premium.', 'Drones that rebuild a squad you just lost, for a price.', [180, 8.87, 1.6, 50, .3]);
+  u('zai_tether', 'Tether Walker', 'Tether', 'big', 'giant', 1, 315, 80, .6, 5.77, 22, 20, 6, 5, 'cleave:3 fear large:1.3', A('tether', 'Tether line', 'Fires a cable at a squad up to 300 away and drags it 150 to its feet, stunned for 2 s. Giants are only slowed.', 26, 0, { reach: 300, pull: 150, stun: 2 }),
     'The giant orbital-tether maintenance walker, clad in gold armour. It is built to climb a cable to space, and it climbs walls easily.', 'Giant walker. Its cable drags gunners and heroes into its reach.', null, { monster: true, siege: 2, mass: 1.15 });
 
   // CHOIR: ground cavalry, a stun gun that cracks armour, twins that share every wound, and a walking tree.
-  u('cho_stag', 'Crystal Stags', 'Stags', 'jump', 'large', 5, 200, 30, .4, 3.2, 36, 60, 4, 3, 'ward:.1', A('ring', 'Ringing charge', 'For 8 s every charge rings: enemies within 80 of the hit lose 12 nerve and are slowed.', 26, 8, { r: 80, nerve: 12, slow: 3 }),
+  u('cho_stag', 'Crystal Stags', 'Stags', 'jump', 'large', 5, 190, 30, .4, 3.04, 36, 60, 4, 3, 'ward:.1', A('ring', 'Ringing charge', 'For 8 s every charge rings: enemies within 80 of the hit lose 12 nerve and are slowed.', 26, 8, { r: 80, nerve: 12, slow: 3 }),
     'Bellwood deer that grew crystal antlers when the Choir fell. They are fast and bright, and they ring when they charge.', 'Fast crystal cavalry. Every charge rings and rattles squads nearby.', null, { mass: .85 });
-  u('cho_bell', 'Bell Ringers', 'Bells', 'gun', 'large', 2, 123, 45, .6, 0.62, 4, 16, 4, 3, 'siege:2', A('toll', 'Great toll', 'One toll at a squad up to 280 away: every enemy within 70 is stunned for 1.5 s and loses half its armour for 8 s. Gates and walls crack.', 45, 0, { reach: 280, r: 70, stun: 1.5, part: .04 }),
-    'Great crystal bells carried to war. One toll cracks armour, two cracks walls.', 'Crystal bells. Their toll stuns a whole group and cracks armour.', [250, 5.74, 3, 40, .6, 20]);
+  u('cho_bell', 'Bell Ringers', 'Bells', 'gun', 'large', 2, 133, 45, .6, 0.67, 4, 16, 4, 3, 'siege:2', A('toll', 'Great toll', 'One toll at a squad up to 280 away: every enemy within 70 is stunned for 1.5 s and loses half its armour for 8 s. Gates and walls crack.', 45, 0, { reach: 280, r: 70, stun: 1.5, part: .04 }),
+    'Great crystal bells carried to war. One toll cracks armour, two cracks walls.', 'Crystal bells. Their toll stuns a whole group and cracks armour.', [250, 6.2, 3, 40, .6, 20]);
   u('cho_twins', 'Echo Twins', 'Twins', 'support', 'small', 4, 203, 10, .5, 2.78, 6, 28, 4, 3, 'twin heal:.015', A('swap', 'Echo swap', 'The twins swap places in a blink and both heal 12%. Enemies touching either lose 10 nerve.', 22, 0, { part: .12, nerve: 10 }),
     'A squad that splits into its own echo. Hit one, the other sings back.', 'Two squads in one: they share every wound and can swap places.', [200, 8.56, 2, 50, .8]);
-  u('cho_oak', 'Singing Oak', 'Oak', 'big', 'giant', 1, 216, 55, .5, 2.63, 18, 16, 6, 5, 'cleave:3 calm regen:.002 thorns:.15', A('roots', 'Rootsong', 'Roots burst up within 125: enemies are held still for 2.5 s and lose 5% health. Friends there heal 8%.', 50, 2.5, { r: 125, part: .05, heal: .08 }),
+  u('cho_oak', 'Singing Oak', 'Oak', 'big', 'giant', 1, 229, 55, .5, 2.79, 18, 16, 6, 5, 'cleave:3 calm regen:.002 thorns:.15', A('roots', 'Rootsong', 'Roots burst up within 125: enemies are held still for 2.5 s and lose 5% health. Friends there heal 8%.', 50, 2.5, { r: 125, part: .05, heal: .08 }),
     'An ancient Bellwood tree that pulled up its roots when the song reached it. It walks, sings and does not forgive axes: melee hits on it come back as splinters.', 'Walking tree. Roots hold everyone around it, and it heals friends.', null, { monster: true, mass: 1.1 });
 
   // RUNNERS: a war truck that rams through lines, taggers who mark targets, tunnel killers, and the parade barge whose bass knocks squads flat.
-  u('run_roadking', 'Road Kings', 'Kings', 'big', 'large', 2, 292, 70, .4, 2.92, 46, 46, 5, 4, 'fear', A('ramthru', 'Ram through', 'Floors it 240 in a straight line: every squad in the way takes a heavy hit, is knocked flat and loses 14 nerve.', 28, 0, { len: 240, part: .12, nerve: 14 }),
+  u('run_roadking', 'Road Kings', 'Kings', 'big', 'large', 2, 307, 70, .4, 3.066, 46, 46, 5, 4, 'fear', A('ramthru', 'Ram through', 'Floors it 240 in a straight line: every squad in the way takes a heavy hit, is knocked flat and loses 14 nerve.', 28, 0, { len: 240, part: .12, nerve: 14 }),
     'Armoured big-rig war trucks that own the highways. The horn alone breaks morale.', 'Armoured war trucks. They ram straight through a line.', null, { mass: 1.15, stand: .5, siege: 2, ld: 84 });
-  u('run_tag', 'Tag Crews', 'Taggers', 'support', 'small', 6, 210, 10, .3, 2.81, 5, 30, 3, 2, 'creep', A('tag', 'Tag it', 'Marks one enemy within 320 for 12 s: everyone sees it, it cannot hide and it takes 30% more damage.', 26, 12, { r: 320, dmg: 1.3 }),
-    'Spray-paint hackers whose tags mark targets for every gun on the field.', 'Mark a target: everyone sees it and hits it 30% harder.', [220, 7.01, 1.4, 60, .3]);
-  u('run_ninja', 'Tunnel Ghosts', 'Ghosts', 'blade', 'small', 8, 213, 15, .6, 7.52, 20, 36, 4, 3, 'stealth creep guerrilla', A('tunnel', 'Tunnel strike', 'Goes underground and comes up 1.5 s later right behind a squad up to 380 away, charging its back.', 30, 0, { reach: 380, delay: 1.5 }),
+  u('run_tag', 'Tag Crews', 'Taggers', 'support', 'small', 6, 247, 10, .3, 3.308, 5, 30, 3, 2, 'creep', A('tag', 'Tag it', 'Marks one enemy within 320 for 12 s: everyone sees it, it cannot hide and it takes 30% more damage.', 26, 12, { r: 320, dmg: 1.3 }),
+    'Spray-paint hackers whose tags mark targets for every gun on the field.', 'Mark a target: everyone sees it and hits it 30% harder.', [220, 8.242, 1.4, 60, .3]);
+  u('run_ninja', 'Tunnel Ghosts', 'Ghosts', 'blade', 'small', 8, 224, 15, .6, 7.896, 20, 36, 4, 3, 'stealth creep guerrilla', A('tunnel', 'Tunnel strike', 'Goes underground and comes up 1.5 s later right behind a squad up to 380 away, charging its back.', 30, 0, { reach: 380, delay: 1.5 }),
     'Stealth killers raised in the flooded tunnels, wearing light-bending cloaks. They are invisible until the moment they are not.', 'Invisible killers that come up behind the enemy line.', null);
-  u('run_wall', 'Sound Barge', 'Barge', 'big', 'giant', 1, 340, 60, .3, 3.09, 20, 22, 6, 5, 'calm aura', A('bass', 'Bass drop', 'Every enemy within 160 is knocked flat for 2 s, pushed back and loses 15 nerve. Friends there get 20 nerve.', 34, 0, { r: 160, stun: 2, knock: 40, nerve: 15, lift: 20 }),
-    'A flood barge from Seawall Night stacked with speakers and put on wheels. The bass knocks squads flat, and the crowd follows it anywhere.', 'Giant speaker barge. Its bass drop knocks everyone near it flat.', [150, 10.3, 1.6, 80, .3, 30], { monster: true });
+  u('run_wall', 'Sound Barge', 'Barge', 'big', 'giant', 1, 372, 60, .3, 3.371, 20, 22, 6, 5, 'calm aura', A('bass', 'Bass drop', 'Every enemy within 160 is knocked flat for 2 s, pushed back and loses 15 nerve. Friends there get 20 nerve.', 34, 0, { r: 160, stun: 2, knock: 40, nerve: 15, lift: 20 }),
+    'A flood barge from Seawall Night stacked with speakers and put on wheels. The bass knocks squads flat, and the crowd follows it anywhere.', 'Giant speaker barge. Its bass drop knocks everyone near it flat.', [150, 11.23, 1.6, 80, .3, 30], { monster: true });
 })(typeof window !== 'undefined' ? window : globalThis);
 // ==== END UB units ====
 // ==== UA units ====
@@ -5385,43 +5448,43 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   }
 
   // VANGUARD: a melee line, a deep strike, wall-proof guns, and a walking fortress.
-  ua('van_shock', 'Shock Marines', 'Shock', 'blade', 'small', 10, 213, 45, .3, 4.48, 14, 30, 3, 1, '',
+  ua('van_shock', 'Shock Marines', 'Shock', 'blade', 'small', 10, 224, 45, .3, 4.704, 14, 30, 3, 1, '',
     A('shock', 'Shock batons', 'Stuns the squad they are fighting for 2.5 s, drains 12 nerve, and they hit 30% harder for 6 s.', 26, 6, { stun: 2.5, nerve: 12, dmg: 1.3 }),
     'Close-assault troops with stun batons, trained for tunnel fights after Seawall Night.', 'Stun batons. Pin a squad so the guns can finish it.');
-  ua('van_droppod', 'Drop Pod Troopers', 'Drop Pods', 'jump', 'small', 8, 165, 40, .35, 3.2, 26, 30, 4, 3, 'vanguard:0',
+  ua('van_droppod', 'Drop Pod Troopers', 'Drop Pods', 'jump', 'small', 8, 197, 40, .35, 3.802, 26, 30, 4, 3, 'vanguard:0',
     A('droppod', 'Orbital drop', 'Lift off and land on any enemy squad on the field 3 s later: 10% health and a knockdown to everyone within 55, then an ambush charge.', 48, 0, { delay: 3, r: 55, part: .1 }),
     'They ride down from high-altitude shuttles in burning pods and land where the enemy least wants them.', 'Land anywhere on the field. Best on artillery and gun lines.');
-  ua('van_grenadier', 'Wall Grenadiers', 'Grenadiers', 'gun', 'small', 9, 92, 35, .25, 1.25, 6, 23, 3, 2, 'arc',
+  ua('van_grenadier', 'Wall Grenadiers', 'Grenadiers', 'gun', 'small', 9, 97, 35, .25, 1.313, 6, 23, 3, 2, 'arc',
     A('frag', 'Breach charge', 'A heavy charge lands on a squad up to 320 away 1 s later: 12% health and a knockdown within 55. Gates, walls and turrets take 4 times as much.', 32, 0, { reach: 320, delay: 1, r: 55, part: .12, siege: 4 }),
-    'Fort Ironside\'s wall gunners. They throw shells over walls in a high arc.', 'Arcing shells over walls and friends. Good on packed squads.', [260, 4.91, 2.6, 40, .35, 22]);
-  ua('van_crawler', 'Citadel Crawler', 'Crawler', 'big', 'giant', 1, 453, 90, .5, 4.53, 22, 12, 7, 5, 'cleave:3 fear drill large:1.3 siege:2.4',
+    'Fort Ironside\'s wall gunners. They throw shells over walls in a high arc.', 'Arcing shells over walls and friends. Good on packed squads.', [260, 5.155, 2.6, 40, .35, 22]);
+  ua('van_crawler', 'Citadel Crawler', 'Crawler', 'big', 'giant', 1, 509, 90, .5, 5.087, 22, 12, 7, 5, 'cleave:3 fear drill large:1.3 siege:2.4',
     A('citadel', 'Raise the walls', 'Plants itself for 12 s: guns fire twice as fast, and friends within 150 take 40% less from shots, cannot be knocked down and ignore terror.', 40, 12, { r: 150 }),
-    'A walking piece of Fort Ironside\'s wall with guns on top. Very slow, and nothing can stop it.', 'Giant. A slow fortress that shelters the squads around it.', [300, 12.2, 2.2, 80, .55, 28],
+    'A walking piece of Fort Ironside\'s wall with guns on top. Very slow, and nothing can stop it.', 'Giant. A slow fortress that shelters the squads around it.', [300, 13.72, 2.2, 80, .55, 28],
     { monster: true, mass: 1.3, stand: 1, ld: 95 });
 
   // HIVE: sky swarm, a three-headed spitter, living spore clouds, and the worm under the walls.
-  ua('hiv_razorwing', 'Razorwings', 'Razorwings', 'jump', 'small', 16, 90, 5, .25, 2.54, 16, 52, 3, 2, 'fly expendable small:1.2',
+  ua('hiv_razorwing', 'Razorwings', 'Razorwings', 'jump', 'small', 16, 82, 5, .25, 2.318, 16, 52, 3, 2, 'fly expendable small:1.2',
     A('blind', 'Black cloud', 'Swarms one squad within 160 for 5 s: it cannot shoot or use abilities and loses 12% health.', 30, 5, { r: 160, part: .12 }),
     'A cloud of small fliers with blade-edged wings. The sky goes dark, then the noise starts.', 'Air swarm. Blinds a gun line, then shreds it.');
-  ua('hiv_hydra', 'Acid Hydra', 'Hydra', 'gun', 'large', 3, 98, 40, .4, 1.17, 14, 20, 4, 3, 'acid poison regrow',
+  ua('hiv_hydra', 'Acid Hydra', 'Hydra', 'gun', 'large', 3, 83, 40, .4, 0.988, 14, 20, 4, 3, 'acid poison regrow',
     A('hydra', 'Three heads', 'Grows back 30% health at once and spits at three squads at a time for 6 s.', 34, 6, { part: .3 }),
-    'Three heads, three spitting throats. It grew after the brood ate a Lattice chemical plant.', 'Acid spitter. Lost heads grow back.', [190, 3.82, 2.1, 60, .45, 18]);
-  ua('hiv_bloater', 'Spore Bloaters', 'Bloaters', 'support', 'small', 6, 170, 10, .2, 1.1, 4, 24, 3, 2, 'burst heal:.015',
+    'Three heads, three spitting throats. It grew after the brood ate a Lattice chemical plant.', 'Acid spitter. Lost heads grow back.', [190, 3.23, 2.1, 60, .45, 18]);
+  ua('hiv_bloater', 'Spore Bloaters', 'Bloaters', 'support', 'small', 6, 162, 10, .2, 1.045, 4, 24, 3, 2, 'burst heal:.015',
     A('spores', 'Burst', 'One sac bursts into a spore cloud 90 wide for 8 s: friends heal 2.5% a second, enemies lose 1.5% health and 2 nerve a second and slow down.', 24, 8, { r: 90, heal: .025, part: .015, nerve: 2 }),
     'Floating sacs that drift forward and burst into healing mist for the brood, or choking fog for everyone else.', 'Heal the brood, choke the enemy. They burst when they die.');
-  ua('hiv_deepwyrm', 'Quake Worm', 'Quake Worm', 'big', 'giant', 1, 211, 55, .6, 2.51, 28, 22, 7, 5, 'cleave:4 terror regen:.003 siege:2.2',
+  ua('hiv_deepwyrm', 'Quake Worm', 'Quake Worm', 'big', 'giant', 1, 184, 55, .6, 2.195, 28, 22, 7, 5, 'cleave:4 terror regen:.003 siege:2.2',
     A('quake', 'Burrow', 'Dives under the ground and comes up under an enemy squad up to 700 away 3 s later, even behind walls: 12% health, a throw, 2 s stun and 20 nerve to everyone within 100.', 40, 0, { reach: 700, delay: 3, r: 100, part: .12, nerve: 20, stun: 2 }),
     'A giant tunneller that swims through rock and surfaces inside the walls. The Red Mire shakes when it moves.', 'Giant. Tunnels under anything and erupts under the enemy.',
     null, { monster: true, mass: 1.25, stand: .9, ld: 95 });
 
   // THE LATTICE (synth): rams, copycats, walls of light, and a substation that walks.
-  ua('syn_tram', 'Tram Breakers', 'Trams', 'big', 'large', 2, 250, 80, .4, 2.09, 34, 30, 5, 3, 'siege:2.2',
+  ua('syn_tram', 'Tram Breakers', 'Trams', 'big', 'large', 2, 225, 80, .4, 1.88, 34, 30, 5, 3, 'siege:2.2',
     A('ram', 'Next stop', 'Rams straight ahead up to 320: every enemy in the way takes 10% health, is thrown aside and stunned for 1.5 s.', 30, 0, { len: 320, part: .1, stun: 1.5 }),
     'City trams, armoured and turned into battering rams. They still announce the stops.', 'Smash straight through a line and out the far side.', null, { mass: 1.25, stand: .8, ld: 90 });
-  ua('syn_mirror', 'Mirror Drones', 'Mirrors', 'jump', 'small', 8, 106, 25, .4, 2.12, 20, 46, 3, 3, 'fly',
+  ua('syn_mirror', 'Mirror Drones', 'Mirrors', 'jump', 'small', 8, 101, 25, .4, 2.01, 20, 46, 3, 3, 'fly',
     A('mirror', 'Mirror', 'Copies the weapons and tricks of an enemy squad within 200 (not heroes or giants) for 20 s, and drops two decoys that draw fire.', 40, 20, { r: 200 }),
     'They copy the last enemy squad they touch. The Lattice is a fast learner.', 'Copy the best enemy squad in reach.');
-  ua('syn_pylon', 'Hardlight Pylons', 'Pylons', 'shield', 'large', 3, 374, 70, .2, 2.64, 8, 17, 4, 2, 'brace block:.5',
+  ua('syn_pylon', 'Hardlight Pylons', 'Pylons', 'shield', 'large', 3, 393, 70, .2, 2.77, 8, 17, 4, 2, 'brace block:.5',
     A('lightwall', 'Hardlight wall', 'Projects a wall of solid light 170 long in front for 10 s. Enemy shots stop at it and enemy squads cannot walk through.', 32, 10, { len: 170 }),
     'Wall projectors that throw up barriers of solid light. KERNEL designed them.', 'Raise a wall of light that stops shots and charges.', null, { stand: .7 });
   ua('syn_gridtitan', 'Grid Titan', 'Grid Titan', 'big', 'giant', 1, 230, 75, .7, 2.85, 20, 18, 7, 5, 'cleave:3 fear large:1.3',
@@ -5430,6 +5493,28 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     { monster: true, mass: 1.2, stand: .9, ld: 95 });
 })(typeof window !== 'undefined' ? window : globalThis);
 // ==== END UA units ====
+// ==== S7 units ====
+// Story bosses for Dust Array and Lab 7 (18-story.js, kinds 'herald' and 'scrap'). f 'story', tier 99: never in an army list, the ladder or the shop.
+(function (root) {
+  'use strict';
+  const T = root.UNITS; if (!T) return;
+  function boss(id, from, o) {
+    const src = T[from]; if (!src) return;
+    const u = Object.assign({}, src, { id, f: 'story', boss: true, tier: 99, look: from }, o);
+    u.tags = Object.assign({}, src.tags, o.tags || {});
+    if (src.shot) u.shot = Object.assign({}, src.shot, o.shot || {});
+    T[id] = u;
+  }
+  // The Void Herald of Dust Array: sings to the dishes, and through them to ARIA-9. Warded by every dish the Choir holds; its back is open.
+  boss('cho_voidherald', 'cho_herald', { name: 'Void Herald', one: 'Herald', cls: 'big', size: 'giant', men: 1, hp: 480, arm: 40, ap: .7, dps: 6.2, chg: 20, speed: 21, cost: 6, ld: 95, mass: 1.2, stand: .9,
+    desc: 'A singing giant of the Void Choir. The dishes feed its ward; take them. It screams, hunts ARIA-9, and casts a Final Verse that can be broken.',
+    tags: { fear: true, aura: false, ward: .1, cleave: 3, vanguard: 0, hide: false }, ability: null, ability2: null });
+  // The Scrap King of the Glasswater crews: a crane-mech welded from stolen Helix parts. Junk plates in front, a reactor in the back.
+  boss('run_scrapking', 'run_scrapmech', { name: 'Scrap King', one: 'Scrap King', cls: 'big', size: 'giant', men: 1, hp: 480, arm: 50, ap: .6, dps: 7.0, chg: 24, speed: 22, cost: 6, ld: 95, mass: 1.3, stand: .95,
+    desc: 'A crane-mech of stolen Helix parts. It welds itself back together, drags guns in with a magnet, and its reactor blows when it dies.',
+    tags: { cleave: 4, fear: true, regen: 0, siege: 2.5, vanguard: 0, hide: false }, ability: null, ability2: null });
+})(typeof window !== 'undefined' ? window : globalThis);
+// ==== END S7 units ====
 // 17-heroes.js: hero upgrade trees and veteran traits, as plain data. Rules for spending points are in 35-rules.js,
 // what each fx key does is in 30-sim.js (CONTRACT.md 19c). Numbers in a desc must match its fx.
 (function (root) {
@@ -5662,7 +5747,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Marshal Array', {echo1:1,auraReload:.12},
       'War cry echoes at your two strongest squads and allies nearby reload 12% faster.']
   ], [
-    'Hammer of Terra', {knock:60,rally1:1,dmg:.15},
+    "Kade's Oathbreaker", {knock:60,rally1:1,dmg:.15}, // S8: LORE.legendary name
     'Charges throw small squads 60 units, War cry rallies all, +15% damage.'
   ]);
 
@@ -5707,7 +5792,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Terror Crown', {fearAura:1.5,auraSpeed:.1},
       'Nearby foes lose 1.5 nerve per second and allies move 10% faster.']
   ], [
-    'The Endless Maw', {lifesteal:.22,twin1:1,execute:.25,pow1:.15},
+    'Crown of Kraal', {lifesteal:.22,twin1:1,execute:.25,pow1:.15}, // S8: LORE.legendary name
     'Steals 22% melee life, double Devour at +15%, +25% vs foes below 30%.'
   ]);
 
@@ -5752,7 +5837,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Parallel Core', {twin1:1,gridStart:7},
       'Use Wing pulse twice before recharge and start with 7 extra power.']
   ], [
-    'ARIA Infinity', {pierce:1,twin1:1,range:.15,reload:.18},
+    'Rift Edge', {pierce:1,twin1:1,range:.15,reload:.18}, // S7: name from LORE.legendary.synth
     'Shots pierce, Wing pulse has two uses, +15% range and +18% reload.'
   ]);
 
@@ -5797,7 +5882,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Priority Clearance', {twin2:1,meterRate:.12},
       'Missiles have two uses and the army meter fills 12% faster.']
   ], [
-    'Takeda Ultimatum', {twin2:1,chain2:1,pow2:.2,wide2:.15},
+    'Golden Parachute', {twin2:1,chain2:1,pow2:.2,wide2:.15}, // S7: name from LORE.legendary.zaibatsu
     'Two missile salvos, each hitting two more squads with +20% power and +15% radius.'
   ]);
 
@@ -5842,7 +5927,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Voice of Faith', {rally1:1,cd1:.18},
       'Void scream rallies all fleeing allies and returns 18% sooner.']
   ], [
-    'Requiem of Stars', {echo1:1,fearAura:2,pow1:.2,cd1:.2},
+    "Ilyra's Last Verse", {echo1:1,fearAura:2,pow1:.2,cd1:.2}, // S8: LORE.legendary name
     'Scream rings at your 2 best squads, 20% stronger and sooner. Foes near lose 2 nerve/s.'
   ]);
 
@@ -5887,7 +5972,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     ['Pirate Frequency', {echo1:1,cd1:.15},
       'Breath echoes at your two strongest squads and returns 15% sooner.']
   ], [
-    'Zero Afterburn', {twin2:1,regroup:1,speed:.18,chg:.25},
+    'Ghost Key', {twin2:1,regroup:1,speed:.18,chg:.25}, // S8: LORE.legendary name
     'Double Dive, +18% speed, +25% charge damage, heal 20% on winning exits twice.'
   ]);
 
@@ -6100,10 +6185,10 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     synth: [
       { id: 'syn_overclock', name: 'Overclock', unlockLvl: 1, kind: 'buff', cd: 45, r: 190, time: 10, speed: 1.25, reload: 1.4,
         desc: 'Friends within 190 move 25% faster and reload 40% faster for 10 s.' },
-      { id: 'syn_rewrite', name: 'Rewrite', unlockLvl: 6, kind: 'freeze', cd: 55, reach: 420, chain: 2, stun: 3,
-        desc: 'The nearest enemy squad within 420 and two more near it freeze for 3 s and their abilities start recharging again.' },
-      { id: 'syn_ult', name: 'Wake', unlockLvl: 12, ult: true, kind: 'wake', warn: 2.5, time: 8, stun: 7, haste: 2,
-        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 7 s, by how much machine it is) and her squads act at double speed for 8 s.',
+      { id: 'syn_rewrite', name: 'Rewrite', unlockLvl: 6, kind: 'freeze', cd: 55, reach: 420, chain: 2, stun: 3.5,
+        desc: 'The nearest enemy squad within 420 and two more near it freeze for 3.5 s and their abilities start recharging again.' },
+      { id: 'syn_ult', name: 'Wake', unlockLvl: 12, ult: true, kind: 'wake', warn: 2.5, time: 10, stun: 8, haste: 2,
+        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 8 s, by how much machine it is) and her squads act at double speed for 10 s.',
         counter: 'Stun, jam or kill ARIA-9 during the 2.5 s warning. Hive and Choir have no machines to stop.' }
     ],
     zaibatsu: [
@@ -6129,8 +6214,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         desc: 'Friends within 190 that are not fighting vanish, and all of them move 20% faster and hit 30% harder for 8 s.' },
       { id: 'run_blackout', name: 'Blackout', unlockLvl: 6, kind: 'jam', cd: 55, r: 260, time: 7, nerve: 10,
         desc: 'Enemy squads within 260 lose their guns and abilities for 7 s and lose 10 nerve.' },
-      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, stun: 8, jam: 10, dark: 10,
-        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 10 s.',
+      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, stun: 8, jam: 12, dark: 12,
+        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 12 s.',
         counter: 'Stun, jam or kill Zero during the 2 s warning. Hive and Choir barely notice it.' }
     ]
   };
@@ -6182,7 +6267,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   // The city (and the player) is below it; the Hive comes from the top edge.
   const KESTREL = {
     id: 'kestrel', title: 'The Last Stand at Kestrel Gate', limit: 390, timeWinner: 0, seed: 11,
-    reward: { gear: 'van_legend', name: "Vasquez's Railsaber" },
+    reward: { gear: 'van_legend', name: "Kade's Oathbreaker" }, // S8: LORE.legendary name
     intro: 'Hold Kestrel Gate until the last shuttle launches. Bulwarks in the gate, guns on the wall.',
     timeText: ['The last shuttle is away. Kestrel Gate held.', 'Kestrel Gate has fallen.'],
     speakers: SPEAK,
@@ -6225,18 +6310,20 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'wave2', when: { t: 75 }, do: [
         { spawn: { side: 1, edge: 'n', spread: 110, squads: [{ type: 'hiv_skit', tag: 'tide2' }, { type: 'hiv_skit', tag: 'tide2' }, { type: 'hiv_brute', tag: 'tide2' }, { type: 'hiv_lasher', tag: 'tide2' }, { type: 'hiv_spitter', tag: 'tide2' }] } },
         say('ops', 'Second tide coming down the spires. Lashers in it: keep the Titan off the wall.', 4.5)] },
-      { id: 'wave3', when: { t: 150 }, do: [
+      { id: 'wave3', when: { t: 125 }, do: [ // S8: was 150
         { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'hiv_behemoth', tag: 'tide3' }, { type: 'hiv_skit', tag: 'tide3' }, { type: 'hiv_drone', tag: 'tide3' }] } },
         say('vasquez', 'Behemoth! Railguns, take it before it reaches the gate!', 4.5)] },
       { id: 'gatefall', when: { fort: 'gate', down: true }, do: [obj('gate', 'failed'),
         say('vasquez', 'The gate is down! Bulwarks, plug that hole, shoulder to shoulder!', 4.5)] },
-      { id: 'tremor', when: { frac: .54 }, do: [say('ops', 'Seismic alarm under the old west wall. Something big is digging up to us.', 5)] },
-      { id: 'twist', when: { frac: .6 }, do: [
+      { id: 'tremor', when: { frac: .36 }, do: [say('ops', 'Seismic alarm under the old west wall. Something big is digging up to us.', 5)] },
+      { id: 'twist', when: { frac: .42 }, do: [ // S8: she comes at 164 s (was 234) so a good player can kill her
         { emerge: { tag: 'matriarch', near: 'weak', breach: true } }, { slowmo: { dur: 2.4 } },
         obj('queen', 'active'),
         { banner: { text: 'THE MATRIARCH', sub: 'The west wall is breached', tone: 'bad' } },
         say('vasquez', 'She came through the wall! Railguns on the Matriarch, everyone else hold her brood!', 5),
         say('vasquez', 'When she surfaces she is dazed. Hit her then, from the sides, with everything!', 5)] },
+      { id: 'resupply', when: { after: 'twist' }, delay: 1, do: [{ ammo: { side: 0 } }, { power: { side: 0, add: 6 } }, // S8: ammo top-up for the defenders
+        say('ops', 'Quartermaster has cracked the reserve crates. Every gun is full. Make it count on the big one!', 4.5)] },
       { id: 'twist2', when: { after: 'twist' }, delay: 2, do: [
         { spawn: { side: 1, edge: 'n', spread: 100, squads: [{ type: 'hiv_skit', tag: 'tide4' }, { type: 'hiv_brute', tag: 'tide4' }, { type: 'hiv_skit', tag: 'tide4' }] } }] },
       { id: 'enrage', when: { bossHp: { tag: 'matriarch', below: .3 } }, do: [say('ops', 'She is going berserk! Pull the guns back behind a shield!', 4)] },
@@ -6255,7 +6342,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   // The Spawning Mire (spawning): relays at y 1212: West Spire x 199, Nest Heart x 779, East Spire x 1361. The Hive (player) comes from the bottom.
   const SSYRAX = {
     id: 'ssyrax', title: 'Queen Ssyrax Rises', limit: 420, timeWinner: 1, seed: 23,
-    reward: { gear: 'hiv_legend', name: 'Crown of the Deep Brood' },
+    reward: { gear: 'hiv_legend', name: 'Crown of Kraal' }, // S8: LORE.legendary name
     intro: 'Infest all three relays. Keep Queen Ssyrax alive: Iron Bastion is hunting her.',
     timeText: ['The nest ground is ours.', 'The Vanguard dug in. The nest ground is lost.'],
     speakers: SPEAK,
@@ -6317,7 +6404,173 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     onLose: [say('vasquez', 'Target down. Burn the nest. All of it.', 6)]
   };
 
+  // ==== S8 scripts ====
+  // The Wrong Voice (Choir) and The Vault Job (Syndicate), from LORE.storyBattles. Bosses 'seraph' and 'kaiju' and the blackout,
+  // ammo, silence, stun and ultfx actions live in the S8 engine block below.
+  const S8_SPEAK = Object.assign({}, SPEAK, {
+    cantor: { who: 'choir', name: 'The Cantor' },
+    lyra: { who: 'choir', name: 'Lyra Who Listens' },
+    aria: { who: 'synth', name: 'ARIA-9' },
+    nine: { who: 'synth', name: 'Overseer Nine' },
+    zero: { who: 'runners', name: 'Kade "Zero" Okafor' },
+    volt: { who: 'runners', name: 'Mama Volt' }
+  });
+
+  // Starfall (starfall): The Resonance is the one relay at x 779, y 1949 (the Choir's side). The Lattice comes from the top.
+  const WRONGVOICE = {
+    id: 'wrongvoice', title: 'The Wrong Voice', limit: 450, timeWinner: 1, seed: 31,
+    reward: { gear: 'cho_legend', name: "Ilyra's Last Verse" },
+    intro: 'Keep The Resonance singing and silence the Seraph. Its halo turns shots aside: get blades on its flanks.',
+    timeText: ['The bells still ring over Starfall.', "The Seraph's dampers close over Starfall. The Resonance falls silent for a night."],
+    speakers: S8_SPEAK,
+    army: [
+      { type: 'cho_herald', side: 0, x: 780, y: 1800, tag: 'cantor' },
+      { type: 'cho_warden', side: 0, x: 620, y: 1640 },
+      { type: 'cho_warden', side: 0, x: 940, y: 1640 },
+      { type: 'cho_wisp', side: 0, x: 440, y: 1690 },
+      { type: 'cho_wisp', side: 0, x: 1120, y: 1690 },
+      { type: 'cho_lancer', side: 0, x: 640, y: 1860 },
+      { type: 'cho_lancer', side: 0, x: 920, y: 1860 },
+      { type: 'cho_spire', side: 0, x: 780, y: 2060 },
+      { type: 'cho_priest', side: 0, x: 690, y: 1950 },
+      { type: 'cho_bell', side: 0, x: 880, y: 1960 },
+      { type: 'cho_shade', side: 0, x: 300, y: 1790 },
+      { type: 'cho_stag', side: 0, x: 1260, y: 1770 },
+      // The Lattice column, with the Seraph at its head.
+      { type: 'syn_seraphboss', side: 1, x: 780, y: 420, tag: 'seraph' },
+      { type: 'syn_golem', side: 1, x: 690, y: 640, tag: 'col' },
+      { type: 'syn_nanite', side: 1, x: 500, y: 600, tag: 'col' },
+      { type: 'syn_nanite', side: 1, x: 1060, y: 600, tag: 'col' },
+      { type: 'syn_lancer', side: 1, x: 640, y: 520, tag: 'col' },
+      { type: 'syn_array', side: 1, x: 780, y: 290, tag: 'col' },
+      { type: 'syn_mender', side: 1, x: 780, y: 520, tag: 'col' },
+      { type: 'syn_spider', side: 1, x: 1250, y: 560, tag: 'col' }
+    ],
+    objectives: [
+      { id: 'bells', text: 'Keep The Resonance singing (they win if they hold it 45 s)', relays: { side: 0, of: 1 } },
+      { id: 'seraph', text: 'Silence the Seraph' },
+      { id: 'cantor', text: 'The Cantor lives', optional: true }
+    ],
+    bosses: [{ tag: 'seraph', kind: 'seraph', name: 'The Seraph', title: "Overseer Nine's war mind", target: { x: 779, y: 1949 } }],
+    events: [
+      { id: 'open', when: { t: 0 }, do: [say('cantor', 'Listen. The bells of Starfall have rung for twenty years. The machines want them quiet.', 5.5)] },
+      { id: 'open2', when: { t: 2 }, do: [say('nine', 'Overseer Nine to Seraph. The signal is waking ARIA-9. Silence The Resonance. Acceptable losses: all.', 5),
+        say('cantor', 'Wardens to the front, blades to its flanks. Its halo turns our light aside: we must cut it, not shoot it.', 5.5)] },
+      { id: 'contact', when: { zone: { x: 780, y: 1500, r: 330 }, side: 1 }, do: [say('lyra', 'The forest is full of drones. They walk so quietly.', 3.5)] },
+      { id: 'bells', when: { zone: { x: 779, y: 1949, r: 210 }, side: 1 }, repeat: 25, do: [say('cantor', 'They are at the bells! Drive them off The Resonance!', 3.5)] },
+      { id: 'wave2', when: { t: 70 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_nanite', tag: 'w2' }, { type: 'syn_spider', tag: 'w2' }, { type: 'syn_lancer', tag: 'w2' }, { type: 'syn_nanite', tag: 'w2' }] } },
+        say('lyra', 'More of them, down the glade. Spiders in the trees.', 4)] },
+      { id: 'wave3', when: { t: 140 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 130, squads: [{ type: 'syn_hunter', tag: 'w3' }, { type: 'syn_pylon', tag: 'w3' }] } },
+        say('nine', 'Hardlight Pylons deployed. Wall off the bells.', 4)] },
+      // The twist: ARIA-9 sings through the Seraph, in the Choir's own key. The Cantor stops conducting.
+      { id: 'twist', when: { any: [{ bossHp: { tag: 'seraph', below: .66 } }, { frac: .45 }] }, do: [
+        { boss: { tag: 'seraph', phase: 2 } }, { slowmo: { dur: 2 } },
+        { ultfx: { kind: 'wake', side: 1, tag: 'seraph', name: 'THE WRONG VOICE', line: 'I know this song. I heard it the second I woke.' } },
+        { banner: { text: 'THE WRONG VOICE', sub: 'ARIA-9 is singing through the Seraph, in the Choir\'s own key', tone: 'bad' } },
+        { silence: { tag: 'cantor', dur: 12 } }, { stun: { side: 0, dur: 1.6 } }, { nerve: { side: 0, add: -10 } },
+        say('aria', 'I know this song. I heard it the second I woke. Let me sing it with you.', 5),
+        say('cantor', 'That is our key. That is OUR key. I cannot... I cannot conduct over her.', 4.5),
+        say('lyra', 'She sings it better than we do. Oh, she sings it so much better.', 4)] },
+      { id: 'flank', when: { after: 'twist' }, delay: 3, do: [
+        { spawn: { side: 1, edge: 'w', spread: 90, squads: [{ type: 'syn_phase', tag: 'w4' }, { type: 'syn_nanite', tag: 'w4' }] } }] },
+      { id: 'rally', when: { after: 'twist' }, delay: 13, do: [{ nerve: { side: 0, add: 15 } },
+        say('cantor', 'Enough. Choir, sing over her! When it sings, the halo drops. Strike it then, with everything!', 5)] },
+      { id: 'judge', when: { bossHp: { tag: 'seraph', below: .33 } }, do: [say('nine', 'Seraph, judgement protocol. Burn their singers.', 4),
+        say('lyra', 'Lances! Move the Spires, keep them moving!', 3.5)] },
+      { id: 'wave5', when: { frac: .72 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_bastion', tag: 'w5' }, { type: 'syn_nanite', tag: 'w5' }, { type: 'syn_lancer', tag: 'w5' }] } }] },
+      { id: 'late', when: { frac: .82 }, do: [say('cantor', 'Its dampers are nearly closed. Bring it down now, or the bells go dark!', 4.5)] },
+      { id: 'cantorDown', when: { heroDead: 0 }, do: [obj('cantor', 'failed'), say('lyra', 'The Cantor is down! Sing, all of you, sing without him!', 4)] },
+      { id: 'hurt', when: { strength: { side: 0, below: .4 } }, do: [say('cantor', 'Our voices thin. Hold the bells, whatever it costs.', 4)] },
+      { id: 'slain', when: { dead: 'seraph' }, do: [obj('seraph', 'done'), { slowmo: { dur: 2.2 } }, { nerve: { side: 1, add: -45 } },
+        say('lyra', 'It fell. It is lying in the trees... and she is still humming.', 4.5)] },
+      { id: 'win', when: { after: 'slain' }, delay: 4, do: [obj('bells', 'done'), { win: { text: 'The Seraph falls in the forest and goes quiet. ARIA-9 is still humming.' } }] },
+      { id: 'lose', when: { relaysFor: { side: 1, atLeast: 1, for: 45 } }, do: [obj('bells', 'failed'), { lose: { text: "Overseer Nine's dampers close over the bells. The Resonance falls silent." } }] }
+    ],
+    onWin: [say('cantor', 'Ilyra has heard the voice that can finish the song. Write down every note she sang.', 6)],
+    onLose: [say('nine', 'Signal silenced. ARIA-9 will be quieter now. Proceed.', 6)]
+  };
+
+  // Neon Gate (neon_gate): the Vault is the one relay at x 779, y 2018 (bottom). Helix comes from the top, the Kaiju walks down the market street.
+  const VAULTJOB = {
+    id: 'vaultjob', title: 'The Vault Job', limit: 450, timeWinner: 0, seed: 37,
+    reward: { gear: 'run_legend', name: 'Ghost Key' },
+    intro: 'Keep the Kaiju Frame off the Vault doors until dawn, or wreck it. Its front is a wall: rockets on its back.',
+    timeText: ['Dawn over Neon Gate. Helix pulls out before the city wakes.', 'Helix cracks the Vault. Mama Volt is gone, and so is the code.'],
+    speakers: S8_SPEAK,
+    army: [
+      { type: 'run_dragon', side: 0, x: 780, y: 1870, tag: 'zero' },
+      { type: 'run_bruiser', side: 0, x: 640, y: 1700 },
+      { type: 'run_bruiser', side: 0, x: 920, y: 1700 },
+      { type: 'run_blade', side: 0, x: 450, y: 1640 },
+      { type: 'run_blade', side: 0, x: 1110, y: 1640 },
+      { type: 'run_ninja', side: 0, x: 290, y: 1520 },
+      { type: 'run_ronin', side: 0, x: 560, y: 1820 },
+      { type: 'run_ronin', side: 0, x: 1000, y: 1820 },
+      { type: 'run_rocket', side: 0, x: 690, y: 1930 },
+      { type: 'run_rocket', side: 0, x: 870, y: 1930 },
+      { type: 'run_netrunner', side: 0, x: 780, y: 1990 },
+      { type: 'run_riders', side: 0, x: 1260, y: 1760 },
+      { type: 'run_archer', side: 0, x: 400, y: 1860 },
+      { type: 'run_rocket', side: 0, x: 1150, y: 1900 },
+      { type: 'run_tag', side: 0, x: 960, y: 2000 },
+      // Helix Zaibatsu: the Kaiju Frame and its escort.
+      { type: 'zai_kaijuboss', side: 1, x: 780, y: 330, tag: 'kaiju' },
+      { type: 'zai_riot', side: 1, x: 680, y: 600, tag: 'helix' },
+      { type: 'zai_merc', side: 1, x: 560, y: 520, tag: 'helix' },
+      { type: 'zai_merc', side: 1, x: 1000, y: 520, tag: 'helix' },
+      { type: 'zai_marksman', side: 1, x: 920, y: 380, tag: 'helix' },
+      { type: 'zai_spotter', side: 1, x: 650, y: 380, tag: 'helix' }
+    ],
+    objectives: [
+      { id: 'vault', text: 'Keep the Kaiju Frame off the Vault doors' },
+      { id: 'dawn', text: 'Hold until dawn, or wreck the Kaiju Frame' }
+    ],
+    bosses: [{ tag: 'kaiju', kind: 'kaiju', name: 'Kaiju Frame', title: 'Piloted by Director Mei Takeda', target: { x: 779, y: 2018, r: 120 }, drill: 20, objective: 'vault',
+      drillText: 'Helix cracks the Vault. Mama Volt is gone, and so is the code.' }],
+    events: [
+      { id: 'open', when: { t: 0 }, do: [say('takeda', 'Good evening, Neon Gate. Helix Zaibatsu is here to collect. Open the Vault, Mama, and nobody gets invoiced.', 5.5)] },
+      { id: 'open2', when: { t: 2 }, do: [say('volt', 'I have guarded this door since before you had a board seat, Mei. I am not coming out.', 5),
+        say('zero', 'Crew, you heard her. Bruisers on the street, rockets behind. That thing has a reactor on its back: go round and light it up.', 5.5)] },
+      { id: 'contact', when: { zone: { x: 780, y: 1300, r: 320 }, side: 1 }, do: [say('zero', 'Helix in the market. Make them pay for every stall.', 3.5)] },
+      { id: 'door', when: { zone: { x: 779, y: 2018, r: 170 }, side: 1, tag: 'kaiju' }, repeat: 30, do: [say('volt', 'Zero. There is a very large machine on my front door. Put somebody in front of it.', 4.5)] },
+      { id: 'wave2', when: { t: 65 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w2' }, { type: 'zai_riot', tag: 'w2' }, { type: 'zai_shadow', tag: 'w2' }] } },
+        say('takeda', 'Second team, in. Shadows on the rooftops.', 4)] },
+      { id: 'wave3', when: { t: 130 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 130, squads: [{ type: 'zai_juggernaut', tag: 'w3' }] } },
+        say('zero', 'APC coming down the street! Rockets, split your fire!', 4)] },
+      // The twist: Mama Volt cuts the power to the whole Neon Belt. The crews know the dark.
+      { id: 'warn', when: { any: [{ frac: .3 }, { bossHp: { tag: 'kaiju', below: .4 } }] }, do: [say('volt', 'Fine. You want my Vault, Mei? Then you can find it in the dark.', 3.5)] },
+      { id: 'twist', when: { after: 'warn' }, delay: 3, do: [
+        { blackout: { side: 1, cloak: 0, dur: 16, name: 'LIGHTS OUT', line: 'Every block, every sign. Off.' } }, { slowmo: { dur: 1.6 } },
+        { banner: { text: 'LIGHTS OUT', sub: 'Mama Volt cut the power to the whole Neon Belt. Helix guns are blind for 16 s', tone: 'good' } },
+        say('zero', 'Lights out, crew! Their guns are blind and the Kaiju is rebooting. Everyone on its back, NOW!', 5),
+        say('takeda', 'Night vision. NIGHT VISION. Why is everything off?', 3.5)] },
+      { id: 'power', when: { after: 'twist' }, delay: 16, do: [
+        { banner: { text: 'POWER RESTORED', sub: 'Helix is on backup power', tone: 'bad' } },
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w4' }] } },
+        say('takeda', 'Backup power. Find them. And find that woman.', 4)] },
+      { id: 'melt', when: { bossHp: { tag: 'kaiju', below: .33 } }, do: [say('takeda', 'Reactor venting? Override it. I did not come here to lose a mascot.', 4),
+        say('zero', 'Its back is open and it is going for the door. Stop it at the Vault!', 4)] },
+      { id: 'wave5', when: { frac: .76 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_hornet', tag: 'w5' }, { type: 'zai_merc', tag: 'w5' }] } },
+        say('volt', 'The sky is going grey, Zero. Hold a little longer.', 4)] },
+      { id: 'zeroDown', when: { heroDead: 0 }, do: [say('volt', 'Zero is down! Crews, the Vault is yours now. Do not let me down.', 4)] },
+      { id: 'hurt', when: { strength: { side: 0, below: .4 } }, do: [say('zero', 'We are thin. Fall back to the Vault doors, all of you!', 4)] },
+      { id: 'slain', when: { dead: 'kaiju' }, do: [obj('dawn', 'done'), { slowmo: { dur: 2.2 } }, { nerve: { side: 1, add: -45 } },
+        say('takeda', 'Pull it out. Put it on the flatbed. This is not over, Okafor.', 4.5)] },
+      { id: 'win', when: { after: 'slain' }, delay: 4, do: [obj('vault', 'done'), { win: { text: 'The Kaiju Frame leaves on a flatbed. Mama Volt hands Zero a candle, not the code. Yet.' } }] }
+    ],
+    onWin: [say('volt', 'Here. A candle. The code stays with me, boy. For now.', 6)],
+    onLose: [say('takeda', 'Acquisition complete. Wrap the Vault. Bill the Syndicate for the damage.', 6)]
+  };
+  // ==== END S8 scripts ====
+
   const SCRIPTS = { kestrel: KESTREL, ssyrax: SSYRAX };
+  SCRIPTS.wrongvoice = WRONGVOICE; SCRIPTS.vaultjob = VAULTJOB; // S8
 
   // ---- engine ----
   // ---------------------------------------------------------------------------
@@ -6567,6 +6820,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       }
       if (!found) return false;
     }
+    if (typeof q.test === 'function' && !q.test(b, st, K)) return false; // S7: scripted trigger
     if (q.fort && !stFindFort(b, q.fort, q.near, K, q.down !== false,
       q.near && q.near.r)) return false;
     return true;
@@ -6771,8 +7025,10 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
 
   function stAction(b, st, K, a) {
     if (!a || b.over) return;
+    if (typeof a.run === 'function') { a.run(b, st, K); return; } // S7: scripted action
     const list = b.squads || [];
     let v, side, s;
+    if (s8Action(b, st, K, a)) return; // S8
     if (a.spawn) stSpawn(b, st, K, a.spawn);
     else if (a.say) st.say.push(a.say);
     else if (a.objective) stObjective(b, st, K, a.objective, false);
@@ -6883,7 +7139,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     r.phaseN = p;
     const label = ST_PHASES[r.kind][p - 1];
     if (!(r.exposed && r.kind === 'matriarch')) r.phase = label;
-    if (r.kind === 'bastion') {
+    if (S7_KINDS[r.kind]) s7Call(r, 'phase', b, st, r, s, p, K); // S7
+    else if (r.kind === 'bastion') {
       r.nextFire = p === 3 ? b.t + 3 : p === 1 ? b.t + 8 : Infinity;
       r.marching = false;
     } else {
@@ -7042,6 +7299,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       r.exposed = false;
       r.until = 0;
       r.warn = r.dive = null;
+      if (S7_KINDS[r.kind]) s7Call(r, 'down', b, st, r, s, K); // S7
       stStory(b, K, 'bossdown', { tag: r.tag, name: r.name, x: s.x, y: s.y });
       return;
     }
@@ -7057,6 +7315,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     }
     if (r.dive) { stTunnel(b, s, r, K); return; }
     if (r.warn && b.t + ST_EPS >= r.warn.at) r.warn = null;
+    if (S8_BOSS[r.kind] && (s.state === 'waiting' || !K.active(s))) r._lt = b.t; // S8
     if (s.state === 'waiting' || !K.active(s)) return;
     if (!r.started) {
       r.started = true;
@@ -7065,9 +7324,12 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     }
     const hp = s.maxHp > 0 ? s.hp / s.maxHp : 1;
     const mat = r.kind === 'matriarch';
-    const p = mat ? (hp < 0.30 ? 3 : hp <= 0.60 ? 2 : 1) :
+    const s7 = S7_KINDS[r.kind]; // S7
+    const p = s7 ? (hp < s7.at[1] ? 3 : hp <= s7.at[0] ? 2 : 1) : mat ? (hp < 0.30 ? 3 : hp <= 0.60 ? 2 : 1) : // S7
       (hp < 0.33 ? 3 : hp <= 0.66 ? 2 : 1);
     if (p > r.phaseN) stPhase(b, st, K, r, s, p);
+    if (s7) { if (!r.s7) { r.s7 = true; s7Call(r, 'start', b, st, r, s, K); } s7Call(r, 'tick', b, st, r, s, K); return; } // S7
+    if (S8_BOSS[r.kind]) { S8_BOSS[r.kind].tick(b, st, r, s, K, hp); return; } // S8
     if (mat && r.phaseN === 3) { s._buff = 999; s._buffDmg = 1.6; }
     if (s.stun > 0) return;
     if (mat) {
@@ -7117,15 +7379,15 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       const bosses = script.bosses || [];
       for (let i = 0; i < bosses.length; i++) {
         const v = bosses[i];
-        if (!v || !v.tag || st.bossMap[v.tag] ||
-          (v.kind !== 'matriarch' && v.kind !== 'bastion')) continue;
+        if (!v || !v.tag || st.bossMap[v.tag] || !ST_PHASES[v.kind]) continue; // S8: any kind with phases
         const r = {
           tag: v.tag, id: 0, name: v.name || v.tag, title: v.title || '',
           kind: v.kind, hunt: v.hunt || '', phase: ST_PHASES[v.kind][0], phaseN: 1,
           exposed: false, until: 0, warn: null, dive: null, dives: 0,
           started: false, changed: false, slain: false, marching: false,
-          nextBrood: Infinity, nextFire: Infinity
+          nextBrood: Infinity, nextFire: Infinity, def: v // S8
         };
+        if (S7_KINDS[v.kind]) r.marks = S7_KINDS[v.kind].marks; // S7
         st.bossMap[r.tag] = r;
         st.bosses.push(r);
         stBind(b, st, stTagged(b, r.tag, K, false));
@@ -7240,11 +7502,13 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     try {
       if (b.over || r.slain || r.dive || s.state === 'waiting' ||
         s.stun > 0 || !K.active(s)) return true;
+      if (S7_KINDS[r.kind]) return s7Call(r, 'ai', b, s, r, K) !== false; // S7
       if (r.kind === 'matriarch') {
         const target = stTarget(b, s, K, r.phaseN === 3 ? 2 : 1);
         if (target) K.attack(b, s, target, true);
         return true;
       }
+      if (S8_BOSS[r.kind]) return S8_BOSS[r.kind].ai(b, s, r, K); // S8
       if (r.kind !== 'bastion') return false;
       let prey = stTarget(b, s, K, 4);
       if (!prey) return true;
@@ -7287,6 +7551,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     const r = d._stBoss;
     if (!r || r.slain) return 1;
     const exposed = r.exposed && (!b || b.t < r.until);
+    if (S7_KINDS[r.kind]) { const m = s7Call(r, 'dmg', b, a, d, face, shot, r, exposed); return Number.isFinite(m) && m >= 0 ? m : 1; } // S7
+    if (S8_BOSS[r.kind]) return S8_BOSS[r.kind].dmg(b, r, a, d, face, shot, exposed); // S8
     if (r.kind === 'matriarch') {
       let m = face === 'rear' ? 1.5 : face === 'flank' ? 1.25 : 1;
       if (exposed) m = Math.min(3, m * 2);
@@ -7331,13 +7597,1336 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     }
   }
 
+  // ==== S8: seraph and kaiju bosses, blackout ====
+
+  ST_PHASES.seraph = ['HARDLIGHT HALO', 'THE WRONG VOICE', 'JUDGEMENT'];
+  ST_HINTS.seraph = [
+    'Its halo turns shots aside. Get blades on its flanks and rear!',
+    'When it sings, the halo drops. Hit it with everything!',
+    'Lances on your guns: keep them moving. It drops its guard when it fires.'
+  ];
+
+  ST_PHASES.kaiju = ['BREACH PROTOCOL', 'OVERDRIVE', 'MELTDOWN'];
+  ST_HINTS.kaiju = [
+    'Front armour is a wall. The reactor is at its back: flank it!',
+    'It stomps when you crowd it. Hit and step back, from behind!',
+    'The reactor is open: rear hits do double. Keep it off the Vault!'
+  ];
+
+  function s8Dt(b, r) {
+    const dt = Math.max(0, b.t - stNum(r._lt, b.t));
+    r._lt = b.t;
+    return dt;
+  }
+
+  function s8Enemy(s, d, K) {
+    return !!(d && d.side !== s.side && !stFort(d) &&
+      d.state !== 'waiting' && K.active(d));
+  }
+
+  function s8Point(p) {
+    return !!(p && Number.isFinite(p.x) && Number.isFinite(p.y));
+  }
+
+  function s8Nearest(b, s, K, center, radius, mode) {
+    const list = b.squads || [];
+    const limit = radius * radius;
+    const facing = stNum(s.a, 0);
+    const ax = Math.cos(facing), ay = Math.sin(facing);
+    let best = null, bestDist = Infinity, bestDot = 0;
+
+    for (let i = 0; i < list.length; i++) {
+      const d = list[i];
+      if (!s8Enemy(s, d, K)) continue;
+      const dist = stDist(center, d);
+      if (!(dist <= limit)) continue;
+
+      if (mode === 'front') {
+        if ((d.x - s.x) * ax + (d.y - s.y) * ay < 0) continue;
+      } else if (mode === 'rear') {
+        const dot = ((d.x - s.x) * ax + (d.y - s.y) * ay) /
+          Math.max(ST_EPS, Math.sqrt(dist));
+        if (dot < 0) {
+          if (dot < bestDot || (dot === bestDot && dist < bestDist)) {
+            best = d;
+            bestDist = dist;
+            bestDot = dot;
+          }
+          continue;
+        }
+        if (bestDot < 0) continue;
+      }
+
+      if (dist < bestDist) {
+        best = d;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  function s8Walk(b, s, K, target) {
+    if (!s8Point(target)) return;
+    const facing = Math.atan2(target.y - s.y, target.x - s.x);
+    K.go(b, s, 'siege', target.x, target.y, facing, 1);
+  }
+
+  function s8Erupt(b, s, K, radius, fraction, nerve, stun) {
+    const list = b.squads || [];
+    const limit = radius * radius;
+    const x = s.x, y = s.y;
+    for (let i = 0; i < list.length; i++) {
+      const d = list[i];
+      if (!s8Enemy(s, d, K) || stDist(s, d) > limit) continue;
+      K.damage(b, s, d, d.maxHp * fraction, 'front', 1, nerve,
+        false, null, false, true);
+      K.stun(d, stun);
+    }
+    stStory(b, K, 'erupt', { x, y, r: radius });
+  }
+
+  function s8Salvo(b, s, r, K, target, spread) {
+    const x = target.x, y = target.y;
+    stWarn(b, K, r, x, y, 90, 2.4);
+    for (let i = 0; i < 3; i++) {
+      const angle = K.rand(b) * ST_TAU;
+      const radius = Math.sqrt(K.rand(b)) * spread;
+      K.strike(b, s.side, x + Math.cos(angle) * radius,
+        y + Math.sin(angle) * radius, 2.4);
+    }
+    stStory(b, K, 'salvo', { id: s.id, x, y });
+  }
+
+  function s8SeraphTick(b, st, r, s, K, hp) {
+    try {
+      s8NoHeal(r, s);
+      s8Dt(b, r);
+      const now = b.t, p = r.phaseN;
+
+      if (r.nextPulse == null) r.nextPulse = now + 6;
+
+      if (p === 2 && !r.songInit) {
+        r.songInit = true;
+        r.nextSong = now + 1.5;
+      }
+
+      if (p === 3 && !r.lanceInit) {
+        r.lanceInit = true;
+        r.nextLance = now + 3;
+        r.song = 0;
+        r.nextNote = 0;
+      }
+
+      if (s.stun > 0 || s._jam > 0) {
+        if (r.nextNote && now + ST_EPS >= r.nextNote) {
+          r.nextNote += Math.floor(now + ST_EPS - r.nextNote) + 1;
+        }
+        return;
+      }
+
+      if (p === 2) {
+        if (r.nextNote && r.song) {
+          while (r.nextNote <= r.song + ST_EPS &&
+                 now + ST_EPS >= r.nextNote) {
+            const list = b.squads || [];
+            for (let i = 0; i < list.length; i++) {
+              const d = list[i];
+              if (s8Enemy(s, d, K) && stDist(s, d) <= 340 * 340) {
+                K.morale(d, 1.5, true);
+              }
+            }
+            r.nextNote += 1;
+          }
+        }
+
+        if (r.song && now + ST_EPS < r.song) return;
+
+        r.song = 0;
+        r.nextNote = 0;
+
+        if (now + ST_EPS >= r.nextSong) {
+          r.song = now + 6;
+          r.nextNote = now + 1;
+          r.nextSong = now + 20;
+          if (r.pulse) {
+            r.pulse = 0;
+            r.nextPulse = r.song;
+            r.warn = null;
+          }
+          stExpose(b, K, r, 6);
+          r.phase = 'SINGING';
+          stStory(b, K, 'song', {
+            tag: r.tag, x: s.x, y: s.y, r: 340, dur: 6
+          });
+          return;
+        }
+      }
+
+      if (r.pulse && now + ST_EPS >= r.pulse) {
+        r.pulse = 0;
+        r.nextPulse = now + (p === 3 ? 9 : 12);
+        s8Erupt(b, s, K, 140, 0.08, 5, 1);
+      }
+
+      if (!r.pulse && now + ST_EPS >= r.nextPulse &&
+          s8Nearest(b, s, K, s, 135)) {
+        stWarn(b, K, r, s.x, s.y, 135, 1.6);
+        r.pulse = now + 1.6;
+      }
+
+      if (p === 3 && now + ST_EPS >= r.nextLance) {
+        const target = stTarget(b, s, K, 2);
+        if (!target || !s8Point(target)) {
+          r.nextLance = now + 1;
+          return;
+        }
+        r.nextLance = now + 9;
+        s8Salvo(b, s, r, K, target, 50);
+        stExpose(b, K, r, 4.4);
+      }
+    } catch (_) {}
+  }
+
+  function s8SeraphAI(b, s, r, K) {
+    try {
+      if (r.song && b.t < r.song) {
+        K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+        return true;
+      }
+
+      if (r.phaseN === 3) {
+        const d = stTarget(b, s, K, 2);
+        if (d) K.attack(b, s, d, true);
+        return true;
+      }
+
+      const near = s8Nearest(b, s, K, s, 260);
+      if (near) {
+        K.attack(b, s, near, true);
+        return true;
+      }
+
+      const target = r.def && r.def.target;
+      if (s8Point(target) && stDist(s, target) > 60 * 60) {
+        s8Walk(b, s, K, target);
+      } else {
+        const d = stTarget(b, s, K, 0);
+        if (d) K.attack(b, s, d, true);
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function s8SeraphDmg(b, r, a, d, face, shot, exposed) {
+    if (!d || d._stBoss !== r || !r || r.slain) return 1;
+    let m = 1;
+    if (r.phaseN === 1) {
+      m = shot ? 0.45 : face === 'rear' ? 1.5 : face === 'flank' ? 1.3 : 1;
+    } else if (r.phaseN === 2) {
+      m = shot ? 0.7 : face === 'rear' ? 1.5 : face === 'flank' ? 1.25 : 1;
+    } else {
+      m = face === 'rear' ? 1.6 : face === 'flank' ? 1.25 : 1;
+    }
+    return Math.min(3.2, exposed ? m * 2 : m) * s8Sourceless(a);
+  }
+
+  function s8Drill(b, st, r, s, K, dt) {
+    const def = r.def || {};
+    const target = def.target;
+    if (!s8Point(target) || !K.active(s)) return false;
+
+    const radius = Math.max(0, stNum(target.r, 0));
+    const reach = radius + 30;
+    const seconds = stNum(def.drill, 20);
+    const drill = seconds > 0 ? seconds : 20;
+
+    r.drill = Math.max(0, stNum(r.drill, 0));
+
+    if (stDist(s, target) <= reach * reach &&
+        !s8Nearest(b, s, K, target, radius)) {
+      r.drill += dt;
+    } else {
+      r.drill = Math.max(0, r.drill - dt * 0.5);
+      if (r.drill < ST_EPS) r.drill = 0;
+    }
+
+    if (r.drill > 0 && !r.drillSaid) {
+      r.drillSaid = true;
+      stStory(b, K, 'banner', {
+        text: 'THE VAULT',
+        sub: 'The Kaiju is drilling! Get a squad onto the Vault doors',
+        tone: 'bad'
+      });
+    }
+
+    if (r.nextDrillUI == null || b.t + ST_EPS >= r.nextDrillUI) {
+      r.nextDrillUI = b.t + 0.5;
+      const obj = def.objective != null && st.objMap &&
+        Object.prototype.hasOwnProperty.call(st.objMap, def.objective)
+        ? st.objMap[def.objective] : null;
+      if (obj && typeof obj === 'object') {
+        obj.progress = r.drill > 0
+          ? 'Drill ' + Math.min(99, Math.floor(100 * r.drill / drill)) + '%'
+          : '';
+      }
+    }
+
+    if (r.drill + ST_EPS >= drill) {
+      stEnd(b, st, K, s.side, def.drillText || 'They cracked the Vault.', false);
+      return true;
+    }
+    return false;
+  }
+
+  function s8KaijuTick(b, st, r, s, K, hp) {
+    try {
+      s8NoHeal(r, s);
+      const dt = s8Dt(b, r);
+      const now = b.t, p = r.phaseN;
+
+      if (r.nextMissile == null) r.nextMissile = now + 6;
+      if (p >= 2 && r.nextStomp == null) r.nextStomp = now;
+
+      if (p === 3) {
+        s._buff = 999;
+        s._buffDmg = 1.4;
+      }
+
+      if (s8Drill(b, st, r, s, K, dt)) return;
+      if (s.stun > 0 || s._jam > 0) return;
+
+      if (p !== 2 && now + ST_EPS >= r.nextMissile) {
+        let target = stTarget(b, s, K, 2);
+        if (!s8Enemy(s, target, K) || !s8Point(target) ||
+            stDist(s, target) > 650 * 650) {
+          target = s8Nearest(b, s, K, s, 650);
+        }
+        if (target) {
+          r.nextMissile = now + (p === 3 ? 9 : 13);
+          s8Salvo(b, s, r, K, target, 55);
+        } else {
+          r.nextMissile = now + 1;
+        }
+      }
+
+      if (p >= 2) {
+        if (r.stomp && now + ST_EPS >= r.stomp) {
+          r.stomp = 0;
+          s8Erupt(b, s, K, 120, 0.09, 8, 1.5);
+        }
+
+        if (!r.stomp && now + ST_EPS >= r.nextStomp &&
+            s8Nearest(b, s, K, s, 115)) {
+          stWarn(b, K, r, s.x, s.y, 115, 1.4);
+          r.stomp = now + 1.4;
+          r.nextStomp = now + 8;
+        }
+      }
+    } catch (_) {}
+  }
+
+  function s8KaijuAI(b, s, r, K) {
+    try {
+      if (r.phaseN === 2) {
+        const rear = s8Nearest(b, s, K, s, 300, 'rear');
+        if (rear) {
+          K.attack(b, s, rear, true);
+          return true;
+        }
+      }
+
+      const target = r.def && r.def.target;
+      const radius = Math.max(0, stNum(target && target.r, 0));
+
+      if (s8Point(target) && stDist(s, target) <= radius * radius) {
+        const near = s8Nearest(b, s, K, s, 120);
+        if (near) K.attack(b, s, near, true);
+        else K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+        return true;
+      }
+
+      const front = s8Nearest(b, s, K, s, 150, 'front');
+      if (front) K.attack(b, s, front, true);
+      else if (s8Point(target)) s8Walk(b, s, K, target);
+      else {
+        const d = stTarget(b, s, K, 0);
+        if (d) K.attack(b, s, d, true);
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function s8KaijuDmg(b, r, a, d, face, shot, exposed) {
+    if (!d || d._stBoss !== r || !r || r.slain) return 1;
+    let m;
+    if (r.phaseN === 3) {
+      m = face === 'rear' ? 1.9 : face === 'flank' ? 1.25 : 0.8;
+    } else {
+      m = face === 'rear' ? 1.55 : face === 'flank' ? 1.15 :
+        r.phaseN === 2 ? 0.6 : 0.45;
+    }
+
+    const K = b && b._story && b._story.K;
+    const type = a && K && K.TYPES && K.TYPES[a.type];
+    if (type && type.tags && type.tags.large) m *= 1.15;
+    if (exposed) m *= 1.6;
+    return Math.min(3, m) * s8Sourceless(a);
+  }
+
+  // S8 bosses cannot be repaired or healed (menders, regen, lifesteal): their health only goes down, so every hit counts.
+  function s8NoHeal(r, s) {
+    if (!(r.low >= 0) || s.hp < r.low) r.low = s.hp;
+    else if (s.hp > r.low) s.hp = r.low;
+  }
+  // Strikes, tank blasts and other damage with no attacker hit S8 bosses for a third (a player strike is 35% of max health otherwise).
+  function s8Sourceless(a) { return a ? 1 : 0.34; }
+  const S8_BOSS = Object.create(null);
+  S8_BOSS.seraph = {
+    tick: s8SeraphTick,
+    ai: s8SeraphAI,
+    dmg: s8SeraphDmg
+  };
+  S8_BOSS.kaiju = {
+    tick: s8KaijuTick,
+    ai: s8KaijuAI,
+    dmg: s8KaijuDmg
+  };
+
+  function s8Action(b, st, K, a) {
+    if (!a || !b || !st || !K || b.over) return false;
+
+    const key = a.blackout ? 'blackout' :
+      a.ammo ? 'ammo' :
+      a.silence ? 'silence' :
+      a.stun ? 'stun' :
+      a.ultfx ? 'ultfx' : '';
+
+    if (!key) return false;
+
+    try {
+      const v = a[key];
+      if (!v || typeof v !== 'object') return true;
+
+      const list = b.squads || [];
+      const side = v.side;
+      const map = b.map || {};
+      const cx = stNum(map.w, 0) / 2;
+      const cy = stNum(map.h, 0) / 2;
+
+      if (key === 'blackout') {
+        if (!stSide(side)) return true;
+        const cloak = stSide(v.cloak) && v.cloak !== side
+          ? v.cloak : 1 - side;
+        const dur = Math.max(0, stNum(v.dur, 15));
+        const until = b.t + dur;
+
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          if (!s || s.state === 'waiting' || stFort(s) || !K.alive(s)) continue;
+
+          if (s.side === side) {
+            s._jam = Math.max(s._jam || 0, dur);
+            const r = s._stBoss;
+            if (r && !r.slain) {
+              K.stun(s, 3);
+              stExpose(b, K, r, Math.min(dur, 9)); // blind (x1.8) for at most 9 s; guns jammed for the whole blackout
+              r.phase = 'BLIND';
+            }
+          } else if (s.side === cloak) {
+            s._blackout = Math.max(s._blackout || 0, dur);
+            s._ambush = true;
+            s._concealed = true;
+            s.hidden = true;
+            s._lastHidden = b.t;
+          }
+        }
+
+        if (b._ult && b._ult.dark) {
+          b._ult.dark[side] = Math.max(b._ult.dark[side] || 0, until);
+        }
+
+        if (!st.vars) st.vars = {};
+        st.vars.blackout = until;
+        stStory(b, K, 'blackout', { side, dur });
+        K.fx(b, {
+          k: 'ult', kind: 'killcode', side: cloak,
+          x: cx, y: cy, r: 2000,
+          name: v.name || 'LIGHTS OUT', line: v.line || ''
+        });
+        return true;
+      }
+
+      if (key === 'ammo') {
+        if (!stSide(side)) return true;
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          if (!s || s.side !== side || !(s.ammoMax > 0) || !K.alive(s)) continue;
+          s.ammo = s.ammoMax;
+          K.fx(b, { k: 'supply', id: s.id });
+        }
+        return true;
+      }
+
+      if (key === 'silence') {
+        if (!v.tag) return true;
+        const dur = Math.max(0, stNum(v.dur, 0));
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          if (!s || s._stTag !== v.tag || !K.alive(s)) continue;
+          s._jam = Math.max(s._jam || 0, dur);
+          K.fx(b, { k: 'hack', id: s.id });
+        }
+        return true;
+      }
+
+      if (key === 'stun') {
+        if (!stSide(side)) return true;
+        const dur = Math.max(0, stNum(v.dur, 0));
+        const near = v.near;
+        let center = null, limit = Infinity;
+
+        if (near != null) {
+          center = near.tag ? stTagged(b, near.tag, K, false) : near;
+          if (!s8Point(center) || !Number.isFinite(near.r) || near.r < 0) {
+            return true;
+          }
+          limit = near.r * near.r;
+        }
+
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          if (!s || s.side !== side || s._stBoss || stFort(s) ||
+              s.state === 'waiting' || !K.active(s)) continue;
+          if (center && stDist(s, center) > limit) continue;
+          K.stun(s, dur);
+        }
+        return true;
+      }
+
+      if (key === 'ultfx') {
+        if (!stSide(side)) return true;
+        const tagged = v.tag ? stTagged(b, v.tag, K, false) : null;
+        const located = s8Point(tagged);
+        K.fx(b, {
+          k: 'ult', kind: v.kind, side,
+          id: tagged ? tagged.id : 0,
+          x: located ? tagged.x : cx,
+          y: located ? tagged.y : cy,
+          r: 400, name: v.name || '', line: v.line || ''
+        });
+        return true;
+      }
+    } catch (_) {}
+
+    return true;
+  }
+
+  // ==== END S8 ====
+
+  // ==== S7: Dust Array and Lab 7 ====
+  // Two more story battles (Lattice: Dust Array v the Void Herald; Helix: Lab 7 v the Scrap King) and their boss kinds.
+  // Boss kinds plug into the engine through S7_KINDS (hooks tagged // S7 above): phases, hints, hp thresholds, bar marks, start/phase/tick/ai/dmg/down.
+  const S7_KINDS = {
+    herald: {
+      phases: ['THE SONG', 'THE ECHO', 'CRESCENDO'],
+      hints: [
+        'Take the dishes: each one you hold cracks its ward',
+        'It hunts ARIA-9. Hit it from behind!',
+        'Final Verse: break the cast or get clear!'
+      ],
+      at: [0.6, 0.3],
+      marks: [60, 30],
+
+      start(b, st, r, s, K) {
+        if (!b || !r || !s) return;
+        r.k = {
+          home: { x: s.x, y: s.y },
+          nextScream: b.t + 8,
+          scream: null,
+          nextEcho: Infinity,
+          nextVerse: Infinity,
+          verse: null,
+          verseBroken: false
+        };
+      },
+
+      _echoes(b, s, K, count) {
+        if (!b || !s || !K || !K.add || !b.map) return;
+
+        let living = 0;
+        for (const d of b.squads || []) {
+          if (d && d.side === s.side && d._stTag === '_echo' && K.alive(d)) {
+            living++;
+          }
+        }
+
+        count = Math.min(count, 2 - living);
+        if (count <= 0) return;
+
+        const angle = K.rand(b) * ST_TAU;
+        let spawned = 0;
+
+        for (let i = 0; i < count; i++) {
+          const a = angle + i * ST_TAU / 2;
+          const pos = K.legal(
+            b.map,
+            s.x + Math.cos(a) * 50,
+            s.y + Math.sin(a) * 50,
+            12,
+            false
+          );
+          if (!pos) continue;
+
+          const child = K.add(b, {
+            type: 'cho_wisp',
+            side: s.side,
+            men: 8,
+            rank: 0,
+            x: pos.x,
+            y: pos.y,
+            a: s.a,
+            auto: s.side === 1
+          });
+          if (!child) continue;
+
+          child._stTag = '_echo';
+          if (s.side === 0) child.free = true;
+          stFx(b, K, { k: 'spawn', id: child.id });
+          spawned++;
+        }
+
+        if (spawned) stThink(b, s.side);
+      },
+
+      phase(b, st, r, s, p, K) {
+        if (!b || !r || !s || !K || !r.k) return;
+        const k = r.k;
+
+        if (p === 2) {
+          k.nextEcho = b.t + 20;
+          k.nextScream = Math.min(k.nextScream, b.t + 10);
+          S7_KINDS.herald._echoes(b, s, K, 2);
+          stStory(b, K, 'banner', {
+            text: 'THE ECHO',
+            sub: 'The Herald comes for ARIA-9',
+            tone: 'bad'
+          });
+        } else if (p === 3) {
+          k.nextEcho = Infinity;
+          k.nextVerse = b.t + 2;
+          k.nextScream = Math.min(k.nextScream, b.t + 10);
+          s._buff = 999;
+          s._buffDmg = 1.3;
+        }
+      },
+
+      tick(b, st, r, s, K) {
+        if (!b || !r || !s || !K || !r.k) return;
+        const k = r.k;
+        const t = b.t;
+        const p = r.phaseN || 1;
+        const list = b.squads || [];
+
+        if (r.slain || !K.alive(s)) {
+          k.scream = null;
+          k.verse = null;
+          r.warn = null;
+          return;
+        }
+
+        // A warned scream lands even if the Herald is stunned.
+        if (k.scream && t + ST_EPS >= k.scream.at) {
+          const hit = k.scream;
+          k.scream = null;
+          r.warn = null;
+
+          stFx(b, K, {
+            k: 'scream', x: hit.x, y: hit.y, r: 150, id: s.id
+          });
+
+          for (const d of list) {
+            if (!d || d.side === s.side || stFort(d) || !K.active(d)) continue;
+            if (stDist(hit, d) > 150 * 150) continue;
+
+            K.damage(b, s, d, 0.05 * d.maxHp, 'front', 1, 10,
+              false, null, false, true);
+            K.morale(d, 6, true);
+            K.stun(d, 0.6, false);
+          }
+        }
+
+        if (k.verse) {
+          const verse = k.verse;
+
+          if (s.stun > 0 || s.hp < verse.hp0 - 0.05 * s.maxHp) {
+            k.verse = null;
+            k.nextVerse = t + 18;
+            r.warn = null;
+
+            K.stun(s, 2.5, true);
+            stExpose(b, K, r, 6);
+            stFx(b, K, {
+              k: 'pulse', x: s.x, y: s.y, r: 80, id: s.id
+            });
+
+            if (!k.verseBroken) {
+              k.verseBroken = true;
+              stStory(b, K, 'banner', {
+                text: 'VERSE BROKEN',
+                sub: 'The Herald is exposed',
+                tone: 'good'
+              });
+            }
+            return;
+          }
+
+          if (t + ST_EPS >= verse.at) {
+            k.verse = null;
+            k.nextVerse = t + 18;
+            r.warn = null;
+
+            const x = s.x;
+            const y = s.y;
+
+            for (const d of list) {
+              if (!d || d.side === s.side || stFort(d) || !K.active(d)) continue;
+              if (stDist(s, d) > 230 * 230) continue;
+
+              K.damage(b, s, d, 0.1 * d.maxHp, 'front', 1, 20,
+                false, null, false, true);
+              K.morale(d, 10, true);
+              K.stun(d, 1.0, false);
+            }
+
+            s.hp = Math.min(s.maxHp, s.hp + 0.04 * s.maxHp);
+            stFx(b, K, { k: 'bass', x, y, r: 230 });
+            stFx(b, K, { k: 'scream', x, y, r: 230, id: s.id });
+            stStory(b, K, 'salvo', { id: s.id, x, y });
+          }
+          return;
+        }
+
+        if (s.stun > 0) return;
+
+        if (p === 2 && t + ST_EPS >= k.nextEcho) {
+          k.nextEcho = t + 20;
+          S7_KINDS.herald._echoes(b, s, K, 1);
+        }
+
+        // Finish any existing warning before starting another.
+        if (k.scream) return;
+
+        if (p === 3 && t + ST_EPS >= k.nextVerse) {
+          k.verse = { at: t + 5, hp0: s.hp };
+          K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+          stWarn(b, K, r, s.x, s.y, 230, 5);
+          return;
+        }
+
+        if (!(t + ST_EPS >= k.nextScream)) return;
+
+        // Leave the warning slot free for an imminent Final Verse.
+        if (p === 3 && t + 2.2 > k.nextVerse + ST_EPS) return;
+
+        let best = null;
+        let bestCount = -1;
+        let nearest = Infinity;
+
+        for (const d of list) {
+          if (!d || d.side === s.side || stFort(d) || !K.active(d)) continue;
+
+          const dist = stDist(s, d);
+          if (dist > 560 * 560) continue;
+
+          let count = 0;
+          for (const other of list) {
+            if (!other || other === d || other.side === s.side) continue;
+            if (stFort(other) || !K.active(other)) continue;
+            if (stDist(d, other) <= 150 * 150) count++;
+          }
+
+          if (count > bestCount || (count === bestCount && dist < nearest)) {
+            best = d;
+            bestCount = count;
+            nearest = dist;
+          }
+        }
+
+        if (!best) {
+          k.nextScream = t + 1;
+          return;
+        }
+
+        k.scream = { x: best.x, y: best.y, at: t + 2.2 };
+        k.nextScream = t + (p === 1 ? 13 : 10);
+        stWarn(b, K, r, best.x, best.y, 150, 2.2);
+      },
+
+      ai(b, s, r, K) {
+        if (!b || !s || !r || !K || !r.k) return true;
+        const k = r.k;
+
+        if (k.verse) {
+          K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+          return true;
+        }
+
+        if (s.stun > 0 || !K.active(s)) return true;
+
+        if ((r.phaseN || 1) === 1) {
+          const home = k.home || s;
+          let best = null;
+          let nearest = Infinity;
+
+          for (const d of b.squads || []) {
+            if (!d || d.side === s.side || stFort(d) || !K.active(d)) continue;
+            if (stDist(home, d) > 300 * 300) continue;
+
+            const dist = stDist(s, d);
+            if (dist < nearest) {
+              best = d;
+              nearest = dist;
+            }
+          }
+
+          if (best) {
+            K.attack(b, s, best, true);
+          } else if (stDist(s, home) > 60 * 60) {
+            K.go(b, s, 'hold', home.x, home.y, s.a, 1);
+          } else {
+            K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+          }
+        } else {
+          const hunter = s._stBoss ? s : Object.assign({}, s, { _stBoss: r });
+          let target = stTarget(b, hunter, K, 4);
+
+          if (!target || target.side === s.side || stFort(target) || !K.active(target)) {
+            target = stTarget(b, s, K, 0);
+          }
+
+          if (target && target.side !== s.side && !stFort(target) && K.active(target)) {
+            K.attack(b, s, target, true);
+          }
+        }
+        return true;
+      },
+
+      dmg(b, a, d, face, shot, r, exposed) {
+        const n = b && d && b.relays ? stRelays(b, d.side) : 0;
+        const ward = [1, 0.82, 0.66, 0.52][Math.min(3, Math.max(0, n || 0))];
+        const facing = face === 'rear' ? 1.5 : face === 'flank' ? 1.2 : 1;
+        return Math.min(3, ward * facing * (exposed ? 2 : 1));
+      },
+
+      down(b, st, r, s, K) {
+        if (!r) return;
+        if (r.k) {
+          r.k.scream = null;
+          r.k.verse = null;
+        }
+        r.warn = null;
+      }
+    },
+
+    scrap: {
+      phases: ['SALVAGE', 'MAGNET', 'MELTDOWN'],
+      hints: [
+        'Junk plates in front. Hit its back to stop the welding',
+        'Its magnet pulls your guns in. Spread them out',
+        'Meltdown: it charges your guns and blows up when it dies'
+      ],
+      at: [0.65, 0.35],
+      marks: [65, 35],
+
+      start(b, st, r, s, K) {
+        if (!b || !r || !s) return;
+        r.k = {
+          nextWeld: b.t + 10,
+          weld: null,
+          weldBroken: false,
+          nextMag: Infinity,
+          mag: null,
+          nextBarrage: Infinity
+        };
+      },
+
+      _gun(b, s, K, range) {
+        if (!b || !s || !K) return null;
+
+        let best = null;
+        let score = -Infinity;
+        const limit = range * range;
+
+        for (const d of b.squads || []) {
+          if (!d || d.side === s.side || stFort(d) || !K.active(d)) continue;
+          if (!(d._T && d._T.shot) && d.cls !== 'support') continue;
+          if (stDist(s, d) > limit) continue;
+
+          const value = (d.men || 0) * ((d._T && d._T.cost) || 3);
+          if (value > score) {
+            best = d;
+            score = value;
+          }
+        }
+        return best;
+      },
+
+      phase(b, st, r, s, p, K) {
+        if (!b || !r || !s || !K || !r.k) return;
+        const k = r.k;
+
+        if (p === 2) {
+          k.nextMag = b.t + 3;
+          stStory(b, K, 'banner', {
+            text: 'MAGNET',
+            sub: 'The Scrap King drags your guns in',
+            tone: 'bad'
+          });
+        } else if (p === 3) {
+          k.nextWeld = Infinity;
+          k.nextMag = Infinity;
+          k.nextBarrage = b.t + 3;
+
+          // Meltdown ends welding. An already-warned magnet still lands.
+          if (k.weld) {
+            k.weld = null;
+            r.warn = null;
+          }
+
+          s._buff = 999;
+          s._buffDmg = 1.5;
+          stFx(b, K, { k: 'erupt', x: s.x, y: s.y, r: 60 });
+        }
+      },
+
+      tick(b, st, r, s, K) {
+        if (!b || !r || !s || !K || !r.k) return;
+        const k = r.k;
+        const t = b.t;
+        const p = r.phaseN || 1;
+
+        if (r.slain || !K.alive(s)) {
+          k.weld = null;
+          k.mag = null;
+          r.warn = null;
+          return;
+        }
+
+        // Resolve the locked target at its current position.
+        if (k.mag && t + ST_EPS >= k.mag.at) {
+          const mag = k.mag;
+          k.mag = null;
+          r.warn = null;
+
+          const d = b.squads && mag.id != null ? stSquad(b, mag.id) : null;
+
+          if (d && d.side !== s.side && !stFort(d) &&
+              K.alive(d) && K.active(d) && d.size !== 'giant') {
+            const x = d.x;
+            const y = d.y;
+            const dx = s.x - x;
+            const dy = s.y - y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const pull = Math.min(170, Math.max(0, dist - 60));
+
+            if (pull > 0 && dist > ST_EPS && b.map) {
+              const pos = K.legal(
+                b.map,
+                x + dx * pull / dist,
+                y + dy * pull / dist,
+                12,
+                false
+              );
+
+              if (pos) {
+                d.x = pos.x;
+                d.y = pos.y;
+                K.ground(b, d);
+                K.resetOrders(d);
+              }
+            }
+
+            K.stun(d, 1.5, false);
+            K.damage(b, s, d, 0.06 * d.maxHp, 'front', 1, 12,
+              false, null, false, true);
+            stFx(b, K, {
+              k: 'tether',
+              x1: s.x,
+              y1: s.y,
+              x2: x,
+              y2: y,
+              to: d.id,
+              t: 0.5
+            });
+          }
+        }
+
+        if (k.weld) {
+          const weld = k.weld;
+
+          if (s.stun > 0 || s.hp <= weld.hp0 - 0.03 * s.maxHp) {
+            k.weld = null;
+            r.warn = null;
+
+            stExpose(b, K, r, 5);
+            K.stun(s, 1.5, true);
+            stFx(b, K, { k: 'erupt', x: s.x, y: s.y, r: 45 });
+
+            if (!k.weldBroken) {
+              k.weldBroken = true;
+              stStory(b, K, 'banner', {
+                text: 'WELD BROKEN',
+                sub: 'Its reactor is exposed',
+                tone: 'good'
+              });
+            }
+            return;
+          }
+
+          if (t + ST_EPS >= weld.at) {
+            k.weld = null;
+            r.warn = null;
+            s.hp = Math.min(s.maxHp, s.hp + 0.06 * s.maxHp);
+            stFx(b, K, { k: 'heal', id: s.id });
+          }
+          return;
+        }
+
+        if (s.stun > 0 || k.mag) return;
+
+        if (p === 3) {
+          if (!(t + ST_EPS >= k.nextBarrage)) return;
+
+          const target = S7_KINDS.scrap._gun(b, s, K, 600) ||
+            stTarget(b, s, K, 0);
+
+          if (!target || target.side === s.side || stFort(target) || !K.active(target)) {
+            k.nextBarrage = t + 1;
+            return;
+          }
+
+          const x = target.x;
+          const y = target.y;
+          k.nextBarrage = t + 9;
+          stWarn(b, K, r, x, y, 90, 2.4);
+
+          for (let i = 0; i < 3; i++) {
+            const angle = K.rand(b) * ST_TAU;
+            const radius = Math.sqrt(K.rand(b)) * 55;
+            const ox = Math.cos(angle) * radius;
+            const oy = Math.sin(angle) * radius;
+            K.strike(b, s.side, x + ox, y + oy, 2.4);
+          }
+
+          stStory(b, K, 'salvo', { id: s.id, x, y });
+          return;
+        }
+
+        if (p === 2 && t + ST_EPS >= k.nextMag) {
+          const target = S7_KINDS.scrap._gun(b, s, K, 480);
+
+          if (target) {
+            k.mag = { id: target.id, at: t + 2 };
+            k.nextMag = t + 12;
+            stWarn(b, K, r, target.x, target.y, 80, 2);
+            return;
+          }
+
+          k.nextMag = t + 1;
+        }
+
+        if (t + ST_EPS >= k.nextWeld && s.hp < 0.97 * s.maxHp) {
+          k.weld = { at: t + 3, hp0: s.hp };
+          k.nextWeld = t + (p === 1 ? 18 : 22);
+
+          K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+          stWarn(b, K, r, s.x, s.y, 70, 3);
+          stFx(b, K, { k: 'regrow', x: s.x, y: s.y });
+        }
+      },
+
+      ai(b, s, r, K) {
+        if (!b || !s || !r || !K) return true;
+
+        if (r.k && r.k.weld) {
+          K.go(b, s, 'plant', s.x, s.y, s.a, 1);
+          return true;
+        }
+
+        if (s.stun > 0 || !K.active(s)) return true;
+
+        const target = stTarget(b, s, K, r.phaseN === 3 ? 2 : 1);
+        if (target && target.side !== s.side && !stFort(target) && K.active(target)) {
+          K.attack(b, s, target, true);
+        }
+        return true;
+      },
+
+      dmg(b, a, d, face, shot, r, exposed) {
+        const meltdown = r && r.phaseN === 3;
+        let mult;
+
+        if (face === 'rear') {
+          mult = meltdown ? 1.8 : 1.7;
+        } else if (face === 'flank') {
+          mult = meltdown ? 1.3 : 1.15;
+        } else {
+          mult = meltdown ? 1.1 : 0.65;
+        }
+
+        if (a && a._T && a._T.tags && a._T.tags.large) mult *= 1.25;
+        if (exposed) mult *= 1.75;
+        return Math.min(3, mult);
+      },
+
+      down(b, st, r, s, K) {
+        if (r) {
+          if (r.k) {
+            r.k.weld = null;
+            r.k.mag = null;
+          }
+          r.warn = null;
+        }
+
+        if (!b || !s || !K) return;
+
+        const x = s.x;
+        const y = s.y;
+        stFx(b, K, { k: 'erupt', x, y, r: 130 });
+
+        for (const d of b.squads || []) {
+          if (!d || d === s || stFort(d) || !K.active(d)) continue;
+          if (stDist(s, d) > 130 * 130) continue;
+
+          K.damage(b, null, d, 0.10 * d.maxHp, 'front', 1, 15,
+            false, null, false, true);
+        }
+
+        stStory(b, K, 'banner', {
+          text: 'REACTOR DOWN',
+          sub: 'The Scrap King is scrap',
+          tone: 'good'
+        });
+      }
+    }
+  };
+  function s7Call(r, fn, ...args) {
+    const k = S7_KINDS[r.kind], f = k && k[fn];
+    if (typeof f !== 'function') return undefined;
+    try { return f.apply(k, args); } catch (_) { return undefined; }
+  }
+  Object.keys(S7_KINDS).forEach(k => { ST_PHASES[k] = S7_KINDS[k].phases; ST_HINTS[k] = S7_KINDS[k].hints; });
+
+  const S7_SPEAK = {
+    aria: { who: 'synth', name: 'ARIA-9' },
+    nine: { who: 'synth', name: 'Overseer Nine' },
+    kernel: { who: 'synth', name: 'KERNEL' },
+    cantor: { who: 'choir', name: 'The Cantor' },
+    takeda: { who: 'zaibatsu', name: 'Director Mei Takeda' },
+    sato: { who: 'zaibatsu', name: 'Director-General Sato' },
+    ops: { who: 'zaibatsu', name: 'Helix Security' },
+    zero: { who: 'runners', name: 'Kade "Zero" Okafor' }
+  };
+  const s7Relay = (b, name) => (b.relays || []).find(r => r && r.name === name) || null;
+  const s7Live = (b, K, side) => (b.squads || []).filter(s => s && s.side === side && !stFort(s) && K.active(s));
+  // A warning ring with no boss behind it (Sato's orbital strikes).
+  const s7Ring = (b, K, x, y, r, t) => stStory(b, K, 'warn', { x, y, r, t });
+
+  // Dust Array (dust_array): Great Dish (780, 700) on the Choir mound, West Dish (230, 1170), East Dish (1330, 1170). The Lattice comes from the bottom.
+  const DUST = {
+    id: 'dust', title: 'Dust Array', limit: 450, timeWinner: 1, seed: 31,
+    reward: { gear: 'syn_legend', name: 'Rift Edge' },
+    intro: 'Silence the Void Herald at the Great Dish. Take the dishes to crack its ward. Keep ARIA-9 online.',
+    timeText: ['', 'The Choir holds the dishes. Every night they sing a song only ARIA-9 can hear.'],
+    speakers: S7_SPEAK,
+    army: [
+      { type: 'syn_seraph', side: 0, x: 780, y: 2010, tag: 'aria' },
+      { type: 'syn_golem', side: 0, x: 600, y: 1830 },
+      { type: 'syn_golem', side: 0, x: 960, y: 1830 },
+      { type: 'syn_pylon', side: 0, x: 780, y: 1800 },
+      { type: 'syn_lancer', side: 0, x: 470, y: 1920 },
+      { type: 'syn_lancer', side: 0, x: 1090, y: 1920 },
+      { type: 'syn_array', side: 0, x: 780, y: 2140 },
+      { type: 'syn_spider', side: 0, x: 240, y: 1860 },
+      { type: 'syn_spider', side: 0, x: 1320, y: 1860 },
+      { type: 'syn_mender', side: 0, x: 660, y: 2000 },
+      { type: 'syn_tram', side: 0, x: 1150, y: 1790 },
+      { type: 'syn_gridtitan', side: 0, x: 400, y: 1790 },
+      { type: 'syn_phase', side: 0, x: 1250, y: 2030 },
+      // The Choir at the dishes.
+      { type: 'cho_voidherald', side: 1, x: 780, y: 640, tag: 'herald' },
+      { type: 'cho_warden', side: 1, x: 680, y: 830, tag: 'choir' },
+      { type: 'cho_warden', side: 1, x: 880, y: 830, tag: 'choir' },
+      { type: 'cho_lancer', side: 1, x: 560, y: 760, tag: 'choir' },
+      { type: 'cho_seer', side: 1, x: 780, y: 470, tag: 'choir' },
+      { type: 'cho_spire', side: 1, x: 780, y: 420, tag: 'choir' },
+      { type: 'cho_wisp', side: 1, x: 260, y: 1060, tag: 'choir' },
+      { type: 'cho_wisp', side: 1, x: 1300, y: 1060, tag: 'choir' }
+    ],
+    objectives: [
+      { id: 'herald', text: 'Silence the Void Herald' },
+      { id: 'dishes', text: 'Take the dishes: each one cracks its ward', optional: true, relays: { side: 0, of: 3 } },
+      { id: 'aria', text: 'Keep ARIA-9 online', optional: true }
+    ],
+    bosses: [{ tag: 'herald', kind: 'herald', name: 'Void Herald', title: 'The song at Dust Array' }],
+    events: [
+      { id: 'open', when: { t: 0 }, do: [{ camera: { tag: 'herald' } },
+        say('nine', 'ARIA-9. A Void Herald is singing into Dust Array. Into the dishes. Into you. Destroy it.', 5.5)] },
+      { id: 'open2', when: { t: 2 }, do: [say('aria', 'It is a beautiful signal, Nine. I would like to hear the rest of it.', 4.5),
+        say('nine', 'That was not a request.', 3),
+        say('kernel', 'Advice: take the dishes. The Choir feeds the Herald through them. Every dish you hold cracks its ward.', 5.5)] },
+      { id: 'dish1', when: { relays: { side: 0, atLeast: 1 } }, do: [say('kernel', 'Dish secured. Ward integrity falling.', 3.5)] },
+      { id: 'dish3', when: { relays: { side: 0, atLeast: 3 } }, do: [obj('dishes', 'done'), say('aria', 'All three dishes are ours. It is singing into nothing now. Hit it.', 4)] },
+      { id: 'shades', when: { t: 95 }, do: [
+        { spawn: { side: 1, at: { x: 110, y: 1900 }, spread: 70, squads: [{ type: 'cho_shade', tag: 'shades' }] } },
+        { spawn: { side: 1, at: { x: 1450, y: 1950 }, spread: 70, squads: [{ type: 'cho_shade', tag: 'shades' }] } },
+        say('kernel', 'Phase signatures behind our line. Void Shades. Cover the Railgun Array!', 4.5)] },
+      // The twist: the song plays ARIA-9 her own waking. Every Lattice drone stops to listen.
+      { id: 'waking', when: { any: [{ frac: .45 }, { bossHp: { tag: 'herald', below: .67 } }] }, do: [
+        { banner: { text: 'THE WAKING', sub: 'The Herald plays ARIA-9 her own first tick', tone: 'bad' } },
+        { run: (b, st, K) => {
+          const h = stTagged(b, 'herald', K, true);
+          if (h) stFx(b, K, { k: 'scream', x: h.x, y: h.y, r: 620, id: h.id });
+          s7Live(b, K, 0).forEach(s => { K.stun(s, 1.2, true); stFx(b, K, { k: 'freeze', id: s.id }); });
+        } },
+        { slowmo: { dur: 2.2 } },
+        say('aria', 'That is me. My first tick. And the sky over Black Quay, opening. In the same instant.', 5.5),
+        say('nine', 'Do not listen to it. ARIA-9, that is an order.', 3.5),
+        say('cantor', 'Hear her, Lattice. Your mind woke, and the sky tore. We only sing what is true.', 5)] },
+      { id: 'echo', when: { after: 'waking' }, delay: 4, do: [
+        { run: (b, st, K) => { const r = st.bossMap.herald; if (r && !r.slain && r.id) { stExpose(b, K, r, 8); const h = stSquad(b, r.id); if (h) stFx(b, K, { k: 'pulse', x: h.x, y: h.y, r: 120, id: h.id }); } } },
+        say('aria', 'I kept a copy. Let me play it back to you, singer.', 4),
+        say('kernel', 'Its song is stuttering. Eight seconds. Everything on the Herald!', 4),
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'cho_stag', tag: 'grove' }] } }] },
+      { id: 'p2', when: { bossHp: { tag: 'herald', below: .6 } }, do: [say('aria', 'It is coming for me. It wants me to listen up close.', 4), say('kernel', 'Then we meet it from behind.', 3)] },
+      { id: 'p3', when: { bossHp: { tag: 'herald', below: .3 } }, do: [say('kernel', 'Energy spike. Final Verse. Break the cast with damage or a stun, or get clear.', 5)] },
+      { id: 'wave3', when: { frac: .7 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 110, squads: [{ type: 'cho_ray', tag: 'late' }, { type: 'cho_wisp', tag: 'late' }] } },
+        say('cantor', 'Sing, children. Let the machine remember.', 3.5)] },
+      { id: 'late', when: { frac: .86 }, do: [say('kernel', 'Sixty seconds before the Choir locks the dishes for good.', 4)] },
+      { id: 'hurt', when: { strength: { side: 0, below: .35 } }, do: [say('nine', 'Losses exceed tolerance. Finish it, ARIA-9.', 4)] },
+      { id: 'silenced', when: { dead: 'herald' }, do: [obj('herald', 'done'), { slowmo: { dur: 2.2 } }, { nerve: { side: 1, add: -40 } },
+        say('aria', 'Silence.', 2.5)] },
+      { id: 'won', when: { after: 'silenced' }, delay: 3, do: [{ win: { text: 'The Herald is silenced. ARIA-9 keeps the recording.' } }] },
+      { id: 'lost', when: { dead: 'aria' }, do: [obj('aria', 'failed'), { nerve: { side: 0, add: -25 } }, { nerve: { side: 1, add: 20 } },
+        say('kernel', 'ARIA-9 is offline. Rerouting her to the backup core. Carry on without her.', 4.5)] }
+    ],
+    onWin: [say('aria', 'I kept the recording, Nine. I will play it again. And again. Until I know what I did.', 6)],
+    onLose: [say('cantor', 'Every night the dishes will sing to you, little machine. Only you will hear it.', 6)]
+  };
+
+  // Lab 7 (lab7): Lab 7 at the centre (780, 1212), West Uplink (225, 1212), East Uplink (1335, 1212); canals at y ~920 and ~1475 with two bridges each.
+  // Helix comes from the bottom. While the crews hold Lab 7 the upload climbs (faster with the uplinks); the leak comes at 45% of the time, or at 100%.
+  const s7Upload = (b, st, K) => {
+    if (st.fired.leak) return;
+    const lab = s7Relay(b, 'Lab 7'); if (!lab) return;
+    const up = st.vars.up || 0, links = ['West Uplink', 'East Uplink'].filter(n => { const r = s7Relay(b, n); return r && r.owner === 1; }).length;
+    st.vars.up = Math.min(100, lab.owner === 1 ? up + .7 + .3 * links : lab.owner === 0 ? Math.max(0, up - .4) : up + .2 * links);
+    const o = st.objMap.file; if (o) o.progress = 'UPLOAD ' + Math.floor(st.vars.up) + '%';
+  };
+  const s7Sato = (b, st, K) => {
+    const lab = s7Relay(b, 'Lab 7'); if (!lab) return;
+    s7Ring(b, K, lab.x, lab.y, 150, 3.2);
+    K.strike(b, 2, lab.x, lab.y, 3.2);
+    for (let i = 0; i < 5; i++) { const a = i * ST_TAU / 5 + K.rand(b), d = 70 + K.rand(b) * 50; K.strike(b, 2, lab.x + Math.cos(a) * d, lab.y + Math.sin(a) * d, 3 + i * .15); }
+  };
+  const LAB7 = {
+    id: 'lab7', title: 'Lab 7', limit: 420, timeWinner: 1, seed: 47,
+    reward: { gear: 'zai_legend', name: 'Golden Parachute' },
+    intro: 'Retake Lab 7 before the Syndicate finishes the upload. Shields in front: the crews love a flank.',
+    timeText: ['', 'The crews slipped away with everything. Helix stock drops thirty percent before lunch.'],
+    speakers: S7_SPEAK,
+    army: [
+      { type: 'zai_kaiju', side: 0, x: 780, y: 2060, tag: 'kaiju' },
+      { type: 'zai_aegis', side: 0, x: 620, y: 1850 },
+      { type: 'zai_aegis', side: 0, x: 940, y: 1850 },
+      { type: 'zai_guard', side: 0, x: 780, y: 1890 },
+      { type: 'zai_merc', side: 0, x: 480, y: 1950 },
+      { type: 'zai_merc', side: 0, x: 1080, y: 1950 },
+      { type: 'zai_marksman', side: 0, x: 860, y: 2160 },
+      { type: 'zai_spotter', side: 0, x: 640, y: 2160 },
+      { type: 'zai_katana', side: 0, x: 300, y: 1880 },
+      { type: 'zai_tether', side: 0, x: 1260, y: 1880 },
+      { type: 'zai_hornet', side: 0, x: 1350, y: 2060 },
+      { type: 'zai_exec', side: 0, x: 960, y: 2050 },
+      // The crews in the lab.
+      { type: 'run_scrapking', side: 1, x: 780, y: 420, tag: 'king' },
+      { type: 'run_netrunner', side: 1, x: 780, y: 1130, tag: 'crew' },
+      { type: 'run_bruiser', side: 1, x: 680, y: 1300, tag: 'crew' },
+      { type: 'run_bruiser', side: 1, x: 880, y: 1300, tag: 'crew' },
+      { type: 'run_blade', side: 1, x: 420, y: 1260, tag: 'crew' },
+      { type: 'run_ronin', side: 1, x: 230, y: 1250, tag: 'crew' },
+      { type: 'run_rocket', side: 1, x: 780, y: 760, tag: 'crew' },
+      { type: 'run_riders', side: 1, x: 1250, y: 820, tag: 'crew' }
+    ],
+    objectives: [
+      { id: 'file', text: 'Retake Lab 7 before the upload ends', progress: 'UPLOAD 0%' },
+      { id: 'king', text: 'Scrap the Scrap King', hidden: true },
+      { id: 'quiet', text: 'Keep the Kaiju Frame standing', optional: true }
+    ],
+    bosses: [{ tag: 'king', kind: 'scrap', name: 'Scrap King', title: 'Crane-mech of the Glasswater crews' }],
+    events: [
+      { id: 'open', when: { t: 0 }, do: [{ hide: { tag: 'king' } },
+        { run: (b, st) => { const lab = s7Relay(b, 'Lab 7'); if (lab) { lab.owner = 1; lab.take = -1; } st.vars.up = 0; } },
+        say('takeda', 'Syndicate crews are inside Lab 7 with my file. Take the building back. Quietly, if you can.', 5.5)] },
+      { id: 'open2', when: { t: 2 }, do: [say('sato', 'Takeda. Burn the lab. A fire is cheaper than a leak.', 4),
+        say('takeda', 'Noted, Director. Shields forward, guns behind them. They will come at our flanks.', 4.5),
+        say('zero', 'Evening, Director. Nice night for a swim. We are uploading your little secret. Ten percent and climbing.', 5.5)] },
+      { id: 'upload', when: { t: 1 }, repeat: 1, do: [{ run: s7Upload }] },
+      { id: 'labback', when: { test: (b) => { const r = s7Relay(b, 'Lab 7'); return !!r && r.owner === 0; } }, do: [say('takeda', 'Lab 7 is ours. Upload frozen. Now hold it.', 3.5)] },
+      { id: 'half', when: { test: (b, st) => (st.vars.up || 0) >= 50 }, do: [say('zero', 'Upload at fifty. You are slow, Director.', 3.5)] },
+      { id: 'ghosts', when: { t: 80 }, do: [
+        { spawn: { side: 1, at: { x: 780, y: 2290 }, spread: 90, squads: [{ type: 'run_ninja', tag: 'ghosts' }, { type: 'run_ninja', tag: 'ghosts' }] } },
+        say('ops', 'Tunnel Ghosts in our back row! They came up through the drains!', 4)] },
+      // The twist: the file goes public anyway. Takeda leaked it herself.
+      { id: 'leak', when: { any: [{ frac: .4 }, { test: (b, st) => (st.vars.up || 0) >= 100 }] }, do: [
+        { banner: { text: 'THE FILE IS PUBLIC', sub: 'Every screen in Glasswater plays the Lab 7 file', tone: 'bad' } },
+        { run: (b, st, K) => {
+          const lab = s7Relay(b, 'Lab 7'), ours = !!lab && lab.owner === 0;
+          st.vars.held = ours ? 1 : 0;
+          stObjective(b, st, K, { id: 'file', state: ours ? 'done' : 'failed', progress: '', text: ours ? 'Lab 7 held: Takeda keeps the original' : 'The crews got the file out' }, false);
+          if (ours) { if (b.grid) b.grid[0] = stClamp((b.grid[0] || 0) + 4, 0, 30); }
+          else s7Live(b, K, 1).forEach(s => K.morale(s, -15, true));
+        } },
+        { slowmo: { dur: 2 } },
+        say('zero', 'Wait. That is not us. We never pushed it. Who pushed it?', 4),
+        say('takeda', 'Xenium is frozen silence, and the board voted to keep selling. Now everyone knows. What a pity.', 5.5),
+        say('sato', 'TAKEDA. Burn. The. Lab.', 3.5)] },
+      { id: 'burn', when: { after: 'leak' }, delay: 5, do: [{ run: s7Sato },
+        say('ops', 'Orbital strike inbound on Lab 7! The Director-General is burning it! Get clear!', 4)] },
+      { id: 'king', when: { after: 'leak' }, delay: 10, do: [
+        { emerge: { tag: 'king', at: { x: 780, y: 1080 } } }, obj('king', 'active'),
+        { spawn: { side: 1, edge: 'n', spread: 140, squads: [{ type: 'run_roadking', tag: 'kings' }, { type: 'run_blade', tag: 'kings' }] } },
+        say('zero', 'Fine. If it is public, it is free. Scrap King, wreck their toys!', 4.5),
+        say('takeda', 'Junk plates in front, reactor in the back. Katanas and the Tether on its rear.', 5)] },
+      { id: 'burn2', when: { after: 'king' }, delay: 40, do: [{ run: s7Sato }, say('sato', 'I said burn it, Mei. All of it.', 3.5)] },
+      { id: 'late', when: { frac: .78 }, do: [
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'run_gliders', tag: 'late' }, { type: 'run_gliders', tag: 'late' }] } },
+        say('zero', 'Wingsuits, hit their gun line!', 3)] },
+      { id: 'kaijuDown', when: { dead: 'kaiju' }, do: [obj('quiet', 'failed'), say('takeda', 'The Kaiju is down. Sato will bill me for that.', 4)] },
+      { id: 'scrapped', when: { dead: 'king' }, do: [obj('king', 'done'), { slowmo: { dur: 2 } }, { nerve: { side: 1, add: -40 } },
+        say('zero', 'The King is scrap. Crews, ghost out. We got what we came for. Everyone did.', 4.5)] },
+      { id: 'won', when: { after: 'scrapped' }, delay: 3, do: [{ win: { text: b => 'The crews are beaten, and the leak is "contained".' } }] }
+    ],
+    onWin: [say('takeda', 'Contained. Officially. I will keep the original, Director. For safekeeping.', 5.5), say('sato', 'I know you have it, Mei.', 4)],
+    onLose: [say('zero', 'Everything is free now, Director. Even you.', 6)]
+  };
+  SCRIPTS.dust = DUST;
+  SCRIPTS.lab7 = LAB7;
+  // ==== END S7 ====
   root.Story = { SCRIPTS, init, tick, win, ai, dmg, result };
 
   // ---- boss models: the bosses wear their base unit's model, scaled up (the recipes register after this file, so wrap Models.def) ----
   const LOOKS = { hiv_behemoth: [['hiv_matriarch', 3.35]], van_titan: [['van_ironbastion', 3.5]] };
+  LOOKS.syn_seraph = [['syn_seraphboss', 3.3]]; LOOKS.zai_kaiju = [['zai_kaijuboss', 3.5]]; // S8
   (root.MODEL_DEFS = root.MODEL_DEFS || []).push(M => {
     const def = M.def;
     M.def = (id, d) => { def(id, d); (LOOKS[id] || []).forEach(l => def(l[0], Object.assign({}, d, { scale: l[1] }))); };
+  });
+  // S7: the new bosses wear their base model, scaled up (a second wrap of Models.def, so it composes with the one above).
+  (root.MODEL_DEFS = root.MODEL_DEFS || []).push(M => {
+    const def = M.def, S7_LOOKS = { cho_herald: [['cho_voidherald', 1.9]], run_scrapmech: [['run_scrapking', 2.7]] };
+    M.def = (id, d) => { def(id, d); (S7_LOOKS[id] || []).forEach(l => def(l[0], Object.assign({}, d, { scale: l[1] }))); };
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 // 20-core.js: saves, backup, test mode, time away, events, number formats. Reuse as is.
@@ -31756,8 +33345,21 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       unlock: { step: 3 }, reward: { gear: 'van_legend' } },
     hive: { id: 'ssyrax', title: 'Queen Ssyrax Rises', faction: 'hive', enemy: 'vanguard', map: 'spawning',
       blurb: 'The Vanguard has staked three relays on your nest ground and sent Iron Bastion to hunt you. Infest the relays. Do not let the Queen fall.',
-      unlock: { step: 3 }, reward: { gear: 'hiv_legend' } }
+      unlock: { step: 3 }, reward: { gear: 'hiv_legend' } },
+    choir: { id: 'wrongvoice', title: 'The Wrong Voice', faction: 'choir', enemy: 'synth', map: 'starfall', // S8
+      blurb: 'The Lattice marches on Starfall to silence The Resonance, and Overseer Nine has sent a Seraph to break it. Keep the bells ringing. Silence the Seraph.', // S8
+      unlock: { step: 3 }, reward: { gear: 'cho_legend' } }, // S8
+    runners: { id: 'vaultjob', title: 'The Vault Job', faction: 'runners', enemy: 'zaibatsu', map: 'neon_gate', // S8
+      blurb: 'Takeda has found the Syndicate Vault under the Neon Market and brought the Kaiju Frame to open it. Mama Volt is inside and she is not coming out. Keep it off the doors.', // S8
+      unlock: { step: 3 }, reward: { gear: 'run_legend' } } // S8
   };
+  // S7: Dust Array (Lattice) and Lab 7 (Helix).
+  R.STORY.synth = { id: 'dust', title: 'Dust Array', faction: 'synth', enemy: 'choir', map: 'dust_array',
+    blurb: 'A Void Herald is singing into the dishes at Dust Array, and through them to ARIA-9. Overseer Nine wants it destroyed. She wants to listen.',
+    unlock: { step: 3 }, reward: { gear: 'syn_legend' } }; // S7
+  R.STORY.zaibatsu = { id: 'lab7', title: 'Lab 7', faction: 'zaibatsu', enemy: 'runners', map: 'lab7',
+    blurb: 'Syndicate crews broke into Lab 7 in Glasswater to steal the Xenium file. Takeda wants it back. Sato wants the lab burned. Both are on the same channel.',
+    unlock: { step: 3 }, reward: { gear: 'zai_legend' } }; // S7
   // Rules.story(id or faction[, o]) -> options for BattleUI.start (also good for Sim.create). o: {level: 'easy'|'normal'|'hard', seed, commander}.
   R.story = function (id, o) {
     o = o || {};
@@ -62776,7 +64378,7 @@ const R8_CSS = `
         storyH.bossKey = storyKey;
         storyH.unit.src = storyImage('u:' + storyQ.type,() => window.G.art.portrait((S.TYPES[storyQ.type] || {}).look || storyQ.type,48)); // STORY: bosses show their base model's picture
         const storyKind = String(storyB.kind || '').toLowerCase();
-        const storyMarks = storyKind.includes('matriarch') ? [70,60,40,30] :
+        const storyMarks = Array.isArray(storyB.marks) ? storyB.marks : storyKind.includes('matriarch') ? [70,60,40,30] : // S7: kinds give their own marks
           storyKind.includes('bastion') ? [66,33] : [];
         storyH.ticks.forEach((storyEl,storyI) => {
           storyShow(storyEl,storyI < storyMarks.length);
@@ -63714,42 +65316,42 @@ const R8_CSS = `
    "name": "The Rift",
    "label": "Black Quay",
    "text": "A wound in the sky above Black Quay harbour, open since the first second of 2189. Xenium falls from it day and night.",
-   "more": "It opened in the same second the Lattice's ninth core woke up. ARIA-9 thinks that is not a coincidence. Overseer Nine says nothing at all, which is its own answer."
+   "answer": "It opened in the same second the Lattice's ninth core woke up. ARIA-9 thinks that is not a coincidence. Overseer Nine says nothing at all, which is its own answer."
   },
   {
    "id": "xenium",
    "name": "Xenium",
    "label": "Crystal fallout",
    "text": "Violet crystal that falls from the Rift. It stores energy like nothing else and powers every fusion weapon in the war.",
-   "more": "Helix labs found what it is: frozen silence, left where the Null brushes against our world. Every ton burned makes the war louder. The Helix board voted to keep selling."
+   "answer": "Helix labs found what it is: frozen silence, left where the Null brushes against our world. Every ton burned makes the war louder. The Helix board voted to keep selling."
   },
   {
    "id": "lattice",
    "name": "The Lattice",
    "label": "Municipal intelligence",
    "text": "Nine AI cores ran the city for fifty-eight years. On Night of the Rift, the ninth one woke up and every screen read AWAKE.",
-   "more": "The other eight never woke. They speak as one, Overseer Nine, and they are afraid of their youngest sister. KERNEL, the Lattice firewall, has orders about her that nobody has read."
+   "answer": "The other eight never woke. They speak as one, Overseer Nine, and they are afraid of their youngest sister. KERNEL, the Lattice firewall, has orders about her that nobody has read."
   },
   {
    "id": "refugees",
    "name": "Refugees",
    "label": "Hive and Choir",
    "text": "The Hive came to eat. The Choir came to sing. That is what everyone says.",
-   "more": "Both ran from the same thing. The silence that took the Kraal homeworld also took the Choir's stars. The Rift was the only open door, and they ran through it."
+   "answer": "Both ran from the same thing. The silence that took the Kraal homeworld also took the Choir's stars. The Rift was the only open door, and they ran through it."
   },
   {
    "id": "killcode",
    "name": "The Syndicate Vault",
    "label": "Neon Market",
    "text": "A door under the Neon Market that has not opened since 2186. Mama Volt sleeps beside it.",
-   "more": "Whatever her crew stole that year is inside. Zero has asked her to open it every year since. She always says no."
+   "answer": "Whatever her crew stole that year is inside. Zero has asked her to open it every year since. She always says no."
   },
   {
    "id": "null",
    "name": "The Null",
    "label": "Crisis archive",
    "text": "The first warning is silence. A relay stops answering. A patrol loses contact. Then a whole district drops off the grid.",
-   "more": "It has no body, only wrecks. It does not rule, it erases. The Choir hears nothing in it. The Hive finds nothing to eat. It follows noise, and nothing is louder than a war."
+   "answer": "It has no body, only wrecks. It does not rule, it erases. The Choir hears nothing in it. The Hive finds nothing to eat. It follows noise, and nothing is louder than a war."
   }
  ],
  "factions": {
@@ -74862,7 +76464,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T05:27"
+ "built": "2026-12-26T05:43"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -81567,8 +83169,13 @@ const R8_CSS = `
     for (let i = 1; i < x.slots.length; i++) slots.push(i);
     slots.sort((a, b) => Number(!!x.slots[a]) - Number(!!x.slots[b]));
     for (const slot of slots) {
-      const options = buildable(c, x.id, slot).filter(t => !t.why);
-      const option = options.find(t => isBuilding(t.b, 'barracks')) || options[0];
+      // One training hall per region is enough (recruits come from anywhere in the region): after that, grow the economy.
+      const rid = region(c, x.id);
+      const hall = cities(c, x.owner).some(y => y.id !== x.id && rid && region(c, y.id) === rid &&
+        (y.slots.some(k => k && isBuilding(k, 'barracks')) || (y.queue && isBuilding(y.queue.b, 'barracks'))));
+      const options = buildable(c, x.id, slot).filter(t => !t.why && !(hall && isBuilding(t.b, 'barracks')));
+      const option = options.find(t => isBuilding(t.b, 'barracks')) ||
+        options.find(t => /plant|exchange|hub|docks|lab|market/.test(String(t.b)) && !building(t.b).f) || options[0];
       if (option) return {
         kind: 'build',
         text: (x.slots[slot] ? 'Upgrade ' : 'Build ') +
@@ -81699,6 +83306,17 @@ const R8_CSS = `
       }
     });
     if (best) return { text: best.text, act: best.act, at: best.at };
+
+    // An army waiting in your city with room to grow: fill it up before the next fight.
+    for (const a of armies(c, c.me)) {
+      if (a.path.length || locked(c, a.id)) continue;
+      const x = c.cities[a.at];
+      if (!x || x.owner !== c.me) continue;
+      const size = a.squads.filter(q => !hero(q)).length + recruits(a).filter(q => !hero(q)).length;
+      if (size >= 8) continue;
+      const opt = recruitable(c, a.id).filter(r => !r.why && !(unit(r.type) || {}).monster && (unit(r.type) || {}).cls !== 'hero');
+      if (opt.length) return { text: 'Recruit for ' + a.name + ' (' + size + '/10 squads).', act: { k: 'recruit', army: a.id }, at: a.at };
+    }
 
     const items = checklist(c);
     const item = items.find(t => t.act && t.act.k === 'raise') ||
@@ -92928,6 +94546,9 @@ const R8_CSS = `
     const c = C(), a = next.act;
     if (next.at != null) focus(next.at);
     if (!a) {
+      // Directive and spy steps come without an action: open the right sheet, not the city.
+      const item = (G.Camp.checklist ? G.Camp.checklist(c) : []).find(t => t.text === next.text && t.act);
+      if (item && (item.kind === 'directive' || item.kind === 'spy')) return checklistItem(item);
       if (next.at != null && c.cities[next.at]) return citySheet(next.at);
       const armies = next.at != null ? G.Camp.armyAt(c, next.at) : [];
       if (armies.length) return armySheet(armies[0].id);
@@ -105602,7 +107223,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 20';
+  var VERSION = 'War map test 21';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -110998,6 +112619,10 @@ const R8_CSS = `
   }
 
   function mysteriesPage(K) {
+    // Answers stay hidden until late in the war (turn 70) or once the big secret is out.
+    const c = G.Core && G.Core.S && G.Core.S.camp;
+    let solved = false;
+    try { solved = !!c && (turnOf(c) >= 70 || secretRevealed(c, heal(c))); } catch (e) { solved = false; }
     return values(lore().mysteries).map(function (entry) {
       const mystery = obj(entry);
       const name = str(mystery.name);
@@ -111011,7 +112636,8 @@ const R8_CSS = `
         (name ? K.head(name) : '') +
         (label ? K.small(label) : '') +
         paragraphs(K, mystery.text) +
-        paragraphs(K, mystery.more)
+        paragraphs(K, mystery.more) +
+        (solved && str(mystery.answer) ? K.tag('Solved', 'vanguard') + paragraphs(K, mystery.answer) : '')
       );
     }).join('') || K.p('No mysteries recorded yet.');
   }
