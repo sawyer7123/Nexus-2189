@@ -84433,6 +84433,23 @@ const R8_CSS = `
       }
     }
 
+    // A rival about to win by Iron Peace (peace with every big power): one declared war resets its count.
+    {
+      const CPw = root.CampPowers;
+      if (CPw && CPw.progress && c.me !== 'vanguard' && alive(c, 'vanguard') && num(c.turn, 1) >= 50 &&
+          !atWar(c, c.me, 'vanguard') && cities(c, c.me).length >= 4) {
+        let pr = null;
+        try { pr = CPw.progress(c, 'vanguard'); } catch (e) { pr = null; }
+        if (pr && !pr.done && cities(c, 'vanguard').length >= 18 && num(pr.have, 0) >= Math.max(1, num(pr.need, 10)) - 7) {
+          const r = rel(c, c.me, 'vanguard');
+          const cost = { influence: Math.max(0, num(obj(obj(data().diplomacy).offerCost).war, 0)) };
+          if (!lack(c, c.me, cost) && !warProblem(c, c.me, 'vanguard') && r) {
+            return { text: label('vanguard') + ' is ' + (num(pr.need, 10) - num(pr.have, 0)) + ' turns from winning by Iron Peace. Declare war on them to stop it.', act: { k: 'diplo', with: 'vanguard', offer: 'war' }, at: null };
+          }
+        }
+      }
+    }
+
     // Faction powers: point at one that is ready so the player learns to use them.
     const CP = root.CampPowers;
     if (CP && CP.DEF && CP.DEF[c.me] && num(c.turn, 1) >= 3) {
@@ -84452,7 +84469,8 @@ const R8_CSS = `
     const field = armies(c, c.me);
     // One army per 4 cities (the rivals do the same), once the existing armies are mostly full.
     const filled = field.every(a => a.squads.length >= 7);
-    if (field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled && !lack(c, c.me, musterCost(c, c.me))) {
+    const armyCap = integer(obj(data().ai).maxArmies, 4, 1, 12);
+    if (field.length >= 1 && field.length < Math.min(armyCap, 1 + Math.floor(cities(c, c.me).length / 4)) && filled && !lack(c, c.me, musterCost(c, c.me))) {
       const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length && node(x.id).capital) ||
         cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
       if (base) return { text: 'Raise ' + (field.length === 1 ? 'a second' : 'another') + ' army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
@@ -84475,6 +84493,7 @@ const R8_CSS = `
     {
       const cost = obj(musterCost(c, c.me));
       if (field.length >= 1 && filled && field.length < 2 + Math.floor(cities(c, c.me).length / 2) &&
+          field.length < integer(obj(data().ai).maxArmies, 4, 1, 12) &&
           !lack(c, c.me, cost) && rich >= 3 * num(cost.credits, 0) + 200) {
         const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
         if (base) return { text: 'Raise another army at ' + base.name + ': you have credits to spare.', act: { k: 'raise', city: base.id }, at: base.id };
@@ -84482,7 +84501,7 @@ const R8_CSS = `
     }
 
     // Saving up for that army: don't spend credits on buildings meanwhile.
-    const saving = field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled &&
+    const saving = field.length >= 1 && field.length < Math.min(armyCap, 1 + Math.floor(cities(c, c.me).length / 4)) && filled &&
       lack(c, c.me, musterCost(c, c.me));
     if (saving) {
       const need = obj(musterCost(c, c.me)), have = c.res[c.me];
@@ -92777,6 +92796,7 @@ function drawBattleReticles(g, time) {
     });
   }
 
+  const NAME_ORDER = [0, 4, 5, 1, 6, 7, 2, 3, 10, 11, 8, 9];
   function drawNames(g, labels, occupied, importantOnly) {
   const s = scale();
   if (s < 0.18) return;
@@ -92814,8 +92834,13 @@ function drawBattleReticles(g, time) {
       let px = 0, py = 0, found = false;
 
       // Numeric candidates avoid building temporary arrays and rectangles.
+      // Below the city first (also nudged sideways), then above, then the sides,
+      // so a name rarely sits closer to a neighbour than to its own city.
+      const ORDER = NAME_ORDER;
+      let pick = 0;
       for (let j = 0; j < attempts; j++) {
-        switch (j) {
+        pick = ORDER[j];
+        switch (pick) {
           case 0:
             px = l.x; py = lower;
             break;
@@ -92876,6 +92901,20 @@ function drawBattleReticles(g, time) {
 
       // One retained box per accepted name, shared by every layout pass.
       occupied.push({ x: px, y: py, w, h, cityName: true });
+
+      // A name pushed away from its usual spot gets a faint tick back to its city.
+      if (pick !== 0) {
+        const dx = l.x - px, dy = l.y - py, len = Math.hypot(dx, dy) || 1;
+        const ex = px + dx / len * Math.min(len, Math.max(w, h) * 0.5);
+        const ey = py + dy / len * Math.min(len, h * 0.5 + 1);
+        const tx = l.x - dx / len * (l.r + 2), ty = l.y - dy / len * (l.r + 2);
+        if (Math.hypot(tx - ex, ty - ey) > 4) {
+          g.save();
+          g.globalAlpha = 0.55;
+          line(g, ex, ey, tx, ty, l.tint || '#8fb4cc', 1);
+          g.restore();
+        }
+      }
 
       g.save();
       try {
@@ -110501,7 +110540,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 34';
+  var VERSION = 'War map test 35';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
