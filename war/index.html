@@ -82744,6 +82744,13 @@ const R8_CSS = `
           r.credits = num(r.credits, 0) + Math.floor(sold / 4);
           if (f === c.me && sold >= 20) log(c, 'Spare power sold to the grid: +' + Math.floor(sold / 4) + ' credits.', 'economy');
         }
+        // Influence above 400 turns into favours and bribes: 2 influence = 1 credit.
+        if (f === c.me && num(r.influence, 0) > 400) {
+          const spare = Math.floor(num(r.influence, 0) - 400);
+          r.influence = 400;
+          r.credits = num(r.credits, 0) + Math.floor(spare / 2);
+          if (f === c.me && spare >= 10) log(c, 'Spare influence cashed in: +' + Math.floor(spare / 2) + ' credits.', 'economy');
+        }
       }
     });
     cities(c).forEach(x => {
@@ -83385,10 +83392,12 @@ const R8_CSS = `
 
     // A second army once the empire is big enough to need one.
     const field = armies(c, c.me);
-    if (field.length === 1 && cities(c, c.me).length >= 5 && !lack(c, c.me, musterCost(c, c.me))) {
+    // One army per 4 cities (the rivals do the same), once the existing armies are mostly full.
+    const filled = field.every(a => a.squads.length >= 7);
+    if (field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled && !lack(c, c.me, musterCost(c, c.me))) {
       const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length && node(x.id).capital) ||
         cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
-      if (base) return { text: 'Raise a second army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
+      if (base) return { text: 'Raise ' + (field.length === 1 ? 'a second' : 'another') + ' army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
     }
 
     const items = checklist(c);
@@ -94280,6 +94289,21 @@ const R8_CSS = `
     }, [['Back', back || closeSheet]], false, { tall: true });
   }
 
+  // What the next war brings: harder rivals, earlier Null, bigger rewards. Numbers match 61-camp-sim and 74-glue.
+  function nextWarCard() {
+    const t = legacy().tier;
+    const base = Math.max(1, Math.floor(+((G.CAMP.crisis || {}).turn) || 100));
+    const nul = t >= 2 ? Math.max(80, base - 8 * (t - 1)) : base;
+    const lines = [
+      'Rival armies bring ' + (t ? '+' + Math.min(3, t) + (Math.min(3, t) === 1 ? ' squad' : ' squads') + ' each' : 'their normal strength') + (t >= 3 ? ', with veteran ranks' : '') + '.',
+      'Rival commanders start at level ' + Math.min(30, 3 + 4 * t) + (3 + 4 * t >= 12 ? ' with their ultimate' : 3 + 4 * t >= 6 ? ' with 2 abilities' : '') + '.',
+      'The Null arrives around turn ' + nul + '.',
+      'Rivals earn +' + (t * 6) + '% and your base makes +' + (t * 5) + '%.',
+      'A win pays ' + (4 + t) + '+ legacy points, and your commanders keep every level.'
+    ];
+    return card(head('Next war · tier ' + t) + lines.map(x => small(x)).join(''));
+  }
+
   function gameOver() {
     const c = C(), end = c.over;
     const gained = legacyAward(c);
@@ -94290,6 +94314,7 @@ const R8_CSS = `
       tag('Turn ' + (end.turn || c.turn), c.me) + p(end.why) + (ending ? card(p(ending)) : '') +
       card(p('+' + gained + ' legacy points. Your base, heroes and perks carry over.') +
         row(button('Spend legacy points', () => legacySheet(gameOver)))) +
+      nextWarCard() +
       card(p(count(c.stats.won, 'battle') + ' won · ' + c.stats.lost + ' lost') +
         p(c.stats.occupied + ' occupied · ' + c.stats.looted +
           ' looted · ' + c.stats.razed + ' razed')) +
@@ -107300,7 +107325,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 22';
+  var VERSION = 'War map test 23';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -107697,7 +107722,7 @@ const R8_CSS = `
       win: {
         id: 'market-control',
         name: 'Market Control',
-        text: 'Hold at least 8,000 credits and 20 cities for 8 turns in a row.',
+        text: 'Hold at least 10,000 credits and 20 cities for 8 turns in a row.',
         need: 8
       }
     },
@@ -108538,7 +108563,7 @@ const R8_CSS = `
     }
 
     if (f === 'zaibatsu') {
-      const rich = balance(c, f, 'credits') >= 8000 && cities(c, f).length >= 20;
+      const rich = balance(c, f, 'credits') >= 10000 && cities(c, f).length >= 20;
       s.rich = rich ? s.rich + 1 : 0;
     }
   }
@@ -108641,9 +108666,9 @@ const R8_CSS = `
 
       case 'zaibatsu':
         have = s.rich;
-        eligible = owned >= 20 && balance(c, f, 'credits') >= 8000;
+        eligible = owned >= 20 && balance(c, f, 'credits') >= 10000;
         extra = ' Cities held: ' + owned + '/20. Credits: ' +
-          Math.floor(balance(c, f, 'credits')) + '/8000.';
+          Math.floor(balance(c, f, 'credits')) + '/10000.';
         break;
 
       case 'choir':
@@ -108691,7 +108716,7 @@ const R8_CSS = `
       vanguard: 'You held 22 cities at peace for 10 turns.',
       hive: 'You owned or fully infested 36 cities.',
       synth: 'You finished 22 technologies and held 16 cities.',
-      zaibatsu: 'You held 8,000 credits and 20 cities for 8 turns.',
+      zaibatsu: 'You held 10,000 credits and 20 cities for 8 turns.',
       choir: 'You owned or spread your faith to 38 cities.',
       runners: 'You stole 8,000 credits and held 16 cities.'
     };
