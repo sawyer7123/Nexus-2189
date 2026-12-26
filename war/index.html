@@ -83774,6 +83774,13 @@ const R8_CSS = `
           r.credits = num(r.credits, 0) + Math.floor(extra / 3);
           if (extra >= 15) log(c, 'Spare chips sold: +' + Math.floor(extra / 3) + ' credits.', 'economy');
         }
+        // Normal: a player down to their last few cities gets loyalist aid, so a losing war can still turn.
+        if (f === c.me && c.difficulty !== 'hard' && num(c.turn, 1) >= 30 && cities(c, f).length <= 3) {
+          r.credits = num(r.credits, 0) + 45;
+          r.power = num(r.power, 0) + 12;
+          r.chips = num(r.chips, 0) + 6;
+          if (num(c.turn, 1) % 10 === 0) { log(c, 'Loyalists rally to your last cities: extra supplies every turn while you hold 3 or fewer.', 'economy'); }
+        }
         // The other way round: a hoard of credits buys what the empire is starved of (player only),
         // so credits never pile up uselessly while recruits wait on power or chips. 4 credits = 1 power or 1 chip.
         if (f === c.me) {
@@ -110578,7 +110585,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 37';
+  var VERSION = 'War map test 38';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
