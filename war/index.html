@@ -81891,7 +81891,7 @@ const R8_CSS = `
     });
   }
 
-  function advanceArmy(c, a) {
+  function advanceArmy(c, a, carried) {
     if (!a || locked(c, a.id) || besieging(c, a)) return;
     while (a.path.length && a.mp > 0 && c.armies[a.id]) {
       const to = a.path[0], road = roads(a.at).find(r => r.to === to);
@@ -81903,6 +81903,24 @@ const R8_CSS = `
       const x = c.cities[to];
       const trap = defenders.find(t => ambusher(c, t, a.owner, to));
       const explicit = a.siegeTarget === to;
+
+      // The player's army carrying on with last turn's orders stops instead of walking into a hopeless fight.
+      // Passing through: never wander into a hostile city on the way somewhere else.
+      if (a.owner === c.me && a.path.length > 1 && x && x.owner !== a.owner && atWar(c, a.owner, x.owner)) {
+        a.path = [];
+        delete a.siegeTarget;
+        log(c, a.name + ' stopped outside ' + x.name + ': it is hostile. Attack it on purpose, or go around.', 'army', a.at);
+        break;
+      }
+      if ((carried || a.path.length > 1) && a.owner === c.me && !trap && enemyAt(c, a.owner, to)) {
+        const preview = battleAt(c, a, to, false);
+        if (preview && forecast(c, preview).odds < .4) {
+          a.path = [];
+          delete a.siegeTarget;
+          log(c, a.name + ' halted: enemies ahead at ' + (node(to).name || to) + ' are too strong.', 'army', a.at);
+          break;
+        }
+      }
 
       if (a.owner !== c.me && a.owner !== 'null' && x &&
           atWar(c, a.owner, x.owner) && !trap && !x.siege && !explicit) {
@@ -81965,7 +81983,8 @@ const R8_CSS = `
       delete a.siegeTarget;
       return ok();
     }
-    const p = path(c, a.at, to, a.owner);
+    // The player's armies route around hostile ground when they can.
+    const p = (a.owner === c.me && path(c, a.at, to, a.owner, { avoidEnemies: true })) || path(c, a.at, to, a.owner);
     if (!p) return fail('No road reaches there.');
     if (besieging(c, a)) {
       const x = c.cities[a.at];
@@ -82573,6 +82592,25 @@ const R8_CSS = `
     return ok();
   }
 
+  // Drill: an army resting in its own city spends its turn and credits to train its greenest squad (up to rank 3).
+  // A mid-war credit sink, so a rich empire turns spare money into a stronger army.
+  const DRILL_MAX = 3;
+  function drillOption(c, a) {
+    const none = { why: 'Choose your army.', cost: null, squad: null };
+    if (!a) return none;
+    const x = c.cities[a.at];
+    if (!x || x.owner !== a.owner) return Object.assign(none, { why: 'Drill in one of your cities.' });
+    if (underSiege(c, x) || busyCity(c, x.id)) return Object.assign(none, { why: 'The city is under siege.' });
+    const q = a.squads.filter(t => t.hp > 0 && !hero(t) && num(t.rank, 0) < DRILL_MAX)
+      .sort((m, n) => num(m.rank, 0) - num(n.rank, 0) || num(unit(n.type).cost, 0) - num(unit(m.type).cost, 0))[0];
+    if (!q) return Object.assign(none, { why: 'Every squad is drilled to rank ' + DRILL_MAX + '. Battle makes them better.' });
+    // Each rank costs about half a fresh squad, then more: rank 1 x0.5, rank 2 x0.8, rank 3 x1.1.
+    const r = num(q.rank, 0), fresh = recruitPrice(c, a.owner, unit(q.type));
+    const cost = { credits: Math.max(40, Math.round(num(fresh.credits, 60) * (.5 + .3 * r))), chips: 6 + 6 * r };
+    let why = num(a.mp, 0) <= 0 ? 'Already moved or drilled this turn.' : lack(c, a.owner, cost);
+    return { why: why || null, cost, squad: q };
+  }
+
   function musterCost(c, f) {
     const n = armies(c, f).length;
     return {
@@ -82651,7 +82689,7 @@ const R8_CSS = `
     if (f === c.me && c.pending.length) return fail('Finish the battle first.');
     if (!alive(c, f)) return fail('You have no cities left.');
 
-    if (['move', 'recruit', 'disband', 'split', 'merge', 'stance', 'assault'].indexOf(k) >= 0) {
+    if (['move', 'recruit', 'disband', 'split', 'merge', 'stance', 'assault', 'drill'].indexOf(k) >= 0) {
       if (!a || a.owner !== f) return fail('Choose your army.');
       if (locked(c, a.id)) return fail('Finish the battle first.');
       if (besieging(c, a) && k !== 'move' && k !== 'assault') return fail('Finish the siege first.');
@@ -82703,6 +82741,16 @@ const R8_CSS = `
         a.squads = a.squads.filter(t => t !== q);
         if (!a.squads.some(t => t.hp > 0)) removeArmy(c, a);
         return ok();
+      }
+      case 'drill': {
+        const d = drillOption(c, a);
+        if (d.why) return fail(d.why);
+        pay(c, f, d.cost);
+        d.squad.rank++;
+        d.squad.xp = 0;
+        a.mp = 0;
+        if (f === c.me) log(c, a.name + ' drilled: ' + (unit(d.squad.type).name || d.squad.type) + ' reached rank ' + d.squad.rank + '.', 'army', a.at);
+        return { ok: true, squad: d.squad.id, rank: d.squad.rank };
       }
       case 'split': return split(c, a, action.squads);
       case 'merge': return merge(c, a, c.armies[action.into]);
@@ -83238,7 +83286,7 @@ const R8_CSS = `
 
     nullOrders(c);
     armies(c).forEach(a => {
-      if (c.armies[a.id] && !locked(c, a.id)) advanceArmy(c, a);
+      if (c.armies[a.id] && !locked(c, a.id)) advanceArmy(c, a, true);
     });
     if (root.CampPowers && typeof root.CampPowers.turn === 'function') {
       try { root.CampPowers.turn(c); } catch (e) { log(c, 'Faction power error: ' + (e && e.message), 'info'); }
@@ -83490,6 +83538,16 @@ const R8_CSS = `
       if (base) return { text: 'Raise ' + (field.length === 1 ? 'a second' : 'another') + ' army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
     }
 
+    // Rich and resting: drill a full army in a city instead of letting credits pile up.
+    const rich = num(c.res[c.me].credits, 0);
+    for (const a of field) {
+      if (a.squads.length < 7) continue;
+      const d = drillOption(c, a);
+      if (!d.why && rich >= 2 * d.cost.credits + 150) {
+        return { text: 'Drill ' + a.name + ': train ' + (unit(d.squad.type).name || 'a squad') + ' to rank ' + (num(d.squad.rank, 0) + 1) + '.', act: { k: 'drill', army: a.id }, at: a.at };
+      }
+    }
+
     // Saving up for that army: don't spend credits on buildings meanwhile.
     const saving = field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled &&
       lack(c, c.me, musterCost(c, c.me));
@@ -83500,9 +83558,17 @@ const R8_CSS = `
 
 
     const items = checklist(c);
+    // Keep credits back for recruits while an army is under strength, so buildings don't eat the war chest.
+    const thin = field.some(a => a.squads.length < 8);
+    const reserve = thin ? 60 + 15 * cities(c, c.me).length : 0;
+    const affordable = t => {
+      if (!reserve || !t.act || t.act.k !== 'build') return true;
+      const o = buildable(c, t.act.city, t.act.slot).find(q => q.b === t.act.b);
+      return !o || num(c.res[c.me].credits, 0) - num(obj(o.cost).credits, 0) >= reserve;
+    };
     const item = items.find(t => t.act && t.act.k === 'raise') ||
       items.find(t => t.kind === 'directive') ||
-      items.find(t => t.kind === 'build') ||
+      items.find(t => t.kind === 'build' && affordable(t)) ||
       items.find(t => t.kind === 'research') ||
       items.find(t => t.kind === 'spy');
     if (item) return {
@@ -84053,7 +84119,7 @@ const R8_CSS = `
     income: income, upkeep: upkeep, score: score, leader: leader,
     strength: strength, forecast: forecast, odds: odds,
     makeBattle: makeBattle, auto: auto,
-    recruitable: recruitable, buildable: buildable, techOpen: techOpen, cap: cap,
+    recruitable: recruitable, drillOption: drillOption, buildable: buildable, techOpen: techOpen, cap: cap,
     act: act, endTurn: endTurn, after: after, applyBattle: applyBattle,
     send: send, next: next, checklist: checklist,
     victory: victory, victoryProgress: victoryProgress
@@ -93356,6 +93422,13 @@ const R8_CSS = `
         h += row((c.cities[a.at].owner === c.me ?
           button('Recruit', () => recruitSheet(id)) : '') +
           button('City', () => citySheet(a.at)));
+        const d = c.cities[a.at].owner === c.me && G.Camp.drillOption ? G.Camp.drillOption(c, a) : null;
+        if (d && d.squad) {
+          h += head('Drill') + option(uname(d.squad.type) + ' to rank ' + ((+d.squad.rank || 0) + 1),
+            price(d.cost) + ' · uses this turn',
+            () => perform({ k: 'drill', army: id }, again, uname(d.squad.type) + ' drilled to rank ' + ((+d.squad.rank || 0) + 1) + '.'),
+            d.why, 'Drill');
+        } else if (d && d.why) h += small(d.why);
       }
       h += head('Army orders') + grid(
         button('Split army', () => splitSheet(id, [])) +
@@ -95254,6 +95327,7 @@ const R8_CSS = `
       case 'role': return citySheet(a.city);
       case 'raise': return citySheet(a.city);
       case 'recruit': return recruitSheet(a.army);
+      case 'drill': return armySheet(a.army);
       case 'tech': return techSheet();
       case 'power': return G.CampPowers && G.CampPowers.sheet ? G.CampPowers.sheet(menu) : menu();
       case 'spy':
@@ -95594,7 +95668,7 @@ const R8_CSS = `
   }
 
   const api = {
-    open, close, render,
+    open, close, render, armySheet,
     kit: { show, p, small, head, card, row, grid, tag, meter, button, option, toast, save, closeSheet, refresh, C, esc, colour, menu: () => menu() },
     get active() { return active; }
   };
@@ -107931,7 +108005,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 26';
+  var VERSION = 'War map test 27';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
