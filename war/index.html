@@ -6183,13 +6183,13 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         counter: 'Hit the Queen very hard (40% of her health), stun or kill her during the 2.5 s call to stop it.' }
     ],
     synth: [
-      { id: 'syn_overclock', name: 'Overclock', unlockLvl: 1, kind: 'buff', cd: 45, r: 190, time: 10, speed: 1.25, reload: 1.4,
-        desc: 'Friends within 190 move 25% faster and reload 40% faster for 10 s.' },
-      { id: 'syn_rewrite', name: 'Rewrite', unlockLvl: 6, kind: 'freeze', cd: 55, reach: 420, chain: 2, stun: 3.5,
-        desc: 'The nearest enemy squad within 420 and two more near it freeze for 3.5 s and their abilities start recharging again.' },
-      { id: 'syn_ult', name: 'Wake', unlockLvl: 12, ult: true, kind: 'wake', warn: 2.5, time: 10, stun: 8, haste: 2,
-        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 8 s, by how much machine it is), flesh squads reel for 2 s and slow down, and her squads act at double speed for 10 s.',
-        counter: 'Stun, jam or kill ARIA-9 during the 2.5 s warning. Hive and Choir only reel, they do not stop.' }
+      { id: 'syn_overclock', name: 'Overclock', unlockLvl: 1, kind: 'buff', cd: 40, r: 210, time: 12, speed: 1.25, reload: 1.4, dmg: 1.2,
+        desc: 'Friends within 210 move 25% faster, reload 40% faster and hit 20% harder for 12 s.' },
+      { id: 'syn_rewrite', name: 'Rewrite', unlockLvl: 6, kind: 'freeze', cd: 45, reach: 460, chain: 3, stun: 4.5,
+        desc: 'The nearest enemy squad within 460 and three more near it freeze for 4.5 s and their abilities start recharging again.' },
+      { id: 'syn_ult', name: 'Wake', unlockLvl: 12, ult: true, kind: 'wake', warn: 2, tough: .35, time: 12, stun: 8, haste: 2, dmg: 1.7, fleshStun: 3, fleshJam: 5,
+        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 8 s, by how much machine it is), flesh squads reel for 3 s and slow down, and her squads act at double speed for 12 s.',
+        counter: 'Stun, jam or kill ARIA-9 during the 2 s warning. Hive and Choir only reel, they do not stop.' }
     ],
     zaibatsu: [
       { id: 'zai_pay', name: 'Hazard Pay', unlockLvl: 1, kind: 'buff', cd: 45, r: 190, time: 10, dmg: 1.25, nerve: 20,
@@ -6210,12 +6210,12 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         counter: 'Stay out of the violet ring, or stun or kill the Cantor during the 2.5 s warning.' }
     ],
     runners: [
-      { id: 'run_ghost', name: 'Ghost Protocol', unlockLvl: 1, kind: 'buff', cd: 50, r: 190, time: 8, dmg: 1.3, speed: 1.2, cloak: 1,
-        desc: 'Friends within 190 that are not fighting vanish, and all of them move 20% faster and hit 30% harder for 8 s.' },
-      { id: 'run_blackout', name: 'Blackout', unlockLvl: 6, kind: 'jam', cd: 55, r: 260, time: 7, nerve: 10,
-        desc: 'Enemy squads within 260 lose their guns and abilities for 7 s and lose 10 nerve.' },
-      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, stun: 8, jam: 12, dark: 12, boost: 1.3, boostTime: 10,
-        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 12 s. Flesh armies are slowed and jammed for half as long. His crews hit 30% harder for 10 s.',
+      { id: 'run_ghost', name: 'Ghost Protocol', unlockLvl: 1, kind: 'buff', cd: 40, r: 210, time: 10, dmg: 1.35, speed: 1.2, ward: .25, cloak: 1,
+        desc: 'Friends within 210 that are not fighting vanish, and all of them move 20% faster, hit 35% harder and take 25% less damage for 10 s.' },
+      { id: 'run_blackout', name: 'Blackout', unlockLvl: 6, kind: 'jam', cd: 40, r: 320, time: 8, nerve: 25,
+        desc: 'Enemy squads within 320 lose their guns and abilities for 8 s and lose 25 nerve.' },
+      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, tough: .5, stun: 8, jam: 12, dark: 12, boost: 1.6, boostTime: 14,
+        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 12 s. Flesh armies are slowed and jammed for half as long. His crews hit 60% harder for 14 s.',
         counter: 'Stun, jam or kill Zero during the 2 s warning. Hive and Choir only feel half of it.' }
     ]
   };
@@ -6266,7 +6266,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   // Kestrel Gate (kestrel_home): the wall runs across y 1490..1524, the gate is at x 716..846, the cracked wall at x 258..368.
   // The city (and the player) is below it; the Hive comes from the top edge.
   const KESTREL = {
-    id: 'kestrel', title: 'The Last Stand at Kestrel Gate', limit: 390, timeWinner: 0, seed: 11,
+    id: 'kestrel', title: 'The Last Stand at Kestrel Gate', limit: 390, timeWinner: 0, seed: 11, keepK: .6,
     reward: { gear: 'van_legend', name: "Kade's Oathbreaker" }, // S8: LORE.legendary name
     intro: 'Hold Kestrel Gate until the last shuttle launches. Bulwarks in the gate, guns on the wall.',
     timeText: ['The last shuttle is away. Kestrel Gate held.', 'Kestrel Gate has fallen.'],
@@ -6527,7 +6527,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'vault', text: 'Keep the Kaiju Frame off the Vault doors' },
       { id: 'dawn', text: 'Hold until dawn, or wreck the Kaiju Frame' }
     ],
-    bosses: [{ tag: 'kaiju', kind: 'kaiju', name: 'Kaiju Frame', title: 'Piloted by Director Mei Takeda', target: { x: 779, y: 2018, r: 120 }, drill: 20, objective: 'vault',
+    bosses: [{ tag: 'kaiju', kind: 'kaiju', name: 'Kaiju Frame', title: 'Piloted by Director Mei Takeda', target: { x: 779, y: 2018, r: 120 }, drill: 20, objective: 'vault', gateTime: 4,
       drillText: 'Helix cracks the Vault. Mama Volt is gone, and so is the code.' }],
     events: [
       { id: 'open', when: { t: 0 }, do: [say('takeda', 'Good evening, Neon Gate. Helix Zaibatsu is here to collect. Open the Vault, Mama, and nobody gets invoiced.', 5.5)] },
@@ -6538,7 +6538,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'wave2', when: { t: 65 }, do: [
         { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w2' }, { type: 'zai_shadow', tag: 'w2' }] } },
         say('takeda', 'Second team, in. Shadows on the rooftops.', 4)] },
-      { id: 'wave3', when: { t: 150 }, do: [
+      { id: 'wave3', when: { t: 205 }, do: [
         { spawn: { side: 1, edge: 'n', spread: 130, squads: [{ type: 'zai_juggernaut', tag: 'w3' }] } },
         say('zero', 'APC coming down the street! Rockets, split your fire!', 4)] },
       // The twist: Mama Volt cuts the power to the whole Neon Belt. The crews know the dark.
@@ -6550,8 +6550,11 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         say('takeda', 'Night vision. NIGHT VISION. Why is everything off?', 3.5)] },
       { id: 'power', when: { after: 'twist' }, delay: 16, do: [
         { banner: { text: 'POWER RESTORED', sub: 'Helix is on backup power', tone: 'bad' } },
-        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w4' }] } },
         say('takeda', 'Backup power. Find them. And find that woman.', 4)] },
+      { id: 'volts', when: { after: 'power' }, delay: 10, do: [ // N11: Mama Volt's own crew comes up out of the Vault tunnels
+        { spawn: { side: 0, edge: 's', spread: 140, squads: [{ type: 'run_bruiser', tag: 'volt' }, { type: 'run_rocket', tag: 'volt' }, { type: 'run_blade', tag: 'volt' }, { type: 'run_rocket', tag: 'volt' }, { type: 'run_ronin', tag: 'volt' }] } },
+        { banner: { text: 'THE VAULT OPENS', sub: "Mama Volt's own crew joins the fight", tone: 'good' } },
+        say('volt', 'Fine. My people too. Nobody touches the door.', 4)] },
       { id: 'melt', when: { bossHp: { tag: 'kaiju', below: .33 } }, do: [say('takeda', 'Reactor venting? Override it. I did not come here to lose a mascot.', 4),
         say('zero', 'Its back is open and it is going for the door. Stop it at the Vault!', 4)] },
       { id: 'wave5', when: { frac: .76 }, do: [
@@ -7553,7 +7556,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     }
   }
 
-  function dmg(b, a, d, face, shot) {
+  function dmgBase(b, a, d, face, shot) {
     if (!d) return 1;
     if (!d._stBoss && !(a && a._stBoss)) return 1;
     const r = d._stBoss;
@@ -7588,6 +7591,62 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     }
     return 1;
   }
+
+  const ST_GATES_MATRIARCH = [.6, .3];
+  const ST_GATES_DEFAULT = [.66, .33];
+
+  function stGate(b, d) {
+    const r = d && d._stBoss;
+    if (!b || !r || r.slain || !(d.maxHp > 0) || d.hp <= 0) return 1;
+
+    if (!r.gatePassed) r.gatePassed = [];
+    if (r.gateAt == null) r.gateAt = -1;
+    if (r.gateUntil == null) r.gateUntil = 0;
+
+    if (b.t < r.gateUntil) return 0.06;
+
+    if (r.gateAt >= 0 && b.t >= r.gateUntil) {
+      r.gatePassed.push(r.gateAt);
+      r.gateAt = -1;
+      return 1;
+    }
+
+    const gates = (r.def && r.def.gates) ||
+      (S7_KINDS[r.kind] && S7_KINDS[r.kind].at) ||
+      (r.kind === 'matriarch' ? ST_GATES_MATRIARCH : ST_GATES_DEFAULT);
+
+    const hpFrac = d.hp / d.maxHp;
+    let t = -1;
+
+    for (let i = 0; i < gates.length; i++) {
+      const threshold = gates[i];
+      if (threshold > 0 && threshold > t &&
+          hpFrac <= threshold + 0.004 &&
+          r.gatePassed.indexOf(threshold) < 0) {
+        t = threshold;
+      }
+    }
+
+    if (t < 0) return 1;
+
+    r.gateAt = t;
+    r.gateUntil = b.t + ((r.def && r.def.gateTime) || 6);
+
+    // Preserve current HP, including any damage beyond the threshold.
+    if (r.exposed) r.until = Math.min(r.until, b.t + 1.5);
+
+    const K = b._story && b._story.K;
+    if (K) stStory(b, K, 'gate', {tag: r.tag, until: r.gateUntil});
+
+    return 0.06;
+  }
+
+  function dmg(b, a, d, face, shot) {
+    const m = dmgBase(b, a, d, face, shot);
+    const r = d && d._stBoss;
+    return r && !r.slain ? m * stGate(b, d) : m;
+  }
+
 
   // The sim's own endings (tower hold, city) still read as the story's ending: its time text for that side.
   function stSimText(b, st) {
@@ -8782,7 +8841,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'dishes', text: 'Take the dishes: each one cracks its ward', optional: true, relays: { side: 0, of: 3 } },
       { id: 'aria', text: 'Keep ARIA-9 online', optional: true }
     ],
-    bosses: [{ tag: 'herald', kind: 'herald', name: 'Void Herald', title: 'The song at Dust Array' }],
+    bosses: [{ tag: 'herald', kind: 'herald', name: 'Void Herald', title: 'The song at Dust Array', gates: [] }],
     events: [
       { id: 'open', when: { t: 0 }, do: [{ camera: { tag: 'herald' } },
         say('nine', 'ARIA-9. A Void Herald is singing into Dust Array. Into the dishes. Into you. Destroy it.', 5.5)] },
@@ -8928,7 +8987,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   SCRIPTS.dust = DUST;
   SCRIPTS.lab7 = LAB7;
   // ==== END S7 ====
-  root.Story = { SCRIPTS, init, tick, win, ai, dmg, result };
+  root.Story = { SCRIPTS, init, tick, win, ai, dmg, dmgBase, result };
 
   // ---- boss models: the bosses wear their base unit's model, scaled up (the recipes register after this file, so wrap Models.def) ----
   const LOOKS = { hiv_behemoth: [['hiv_matriarch', 3.35]], van_titan: [['van_ironbastion', 3.5]] };
@@ -20701,7 +20760,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       const att = 1 - b.siege;
       if (b.districts && warSiegeHold(b, dt)) return; // WAR:siege
       if (!b.breaches) return;
-      b.hold[att] = min(100, b.hold[att] + dt * 0.42 * b._held[att]);
+      b.hold[att] = min(100, b.hold[att] + dt * 0.42 * b._held[att] * (b._story && b._story.script && b._story.script.keepK || 1)); // STORY: keepK slows the city hold (Kestrel Gate)
       if (b.hold[att] < 100 - EPS) return;
       b.over = true;
       b.winner = att;
@@ -28582,7 +28641,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (b._ring === last) {
       let n = 0;
       for (const j of keep.zones) if (b.relays[j].owner === att) n++;
-      b._keep = min(100, b._keep + dt * WAR_SG.keep * n);
+      b._keep = min(100, b._keep + dt * WAR_SG.keep * n * (b._story && b._story.script && b._story.script.keepK || 1)); // STORY: a story can slow the keep (Kestrel Gate)
     }
     const taken = b.districtsTaken - (keep.owner === att ? 1 : 0);
     b.hold[att] = min(100, (taken * 100 + b._keep) / b.districts.length);
@@ -29437,7 +29496,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     for (let i = 0; i < b._teams[team].length; i++) if (active(b._teams[team][i])) up++;
     return up < b._count[team] || b.t > 60;
   }
-  function r7Saving(b, team) { return team === 1 && r7Due(b, team) && b.grid[team] < reserveCost(b, team); }
+  function r7Saving(b, team) { return team === 1 && r7Due(b, team); } // MISS: a due reserve also wins the tie once the pool can pay (r7Tick buys it within 2 s); before, a strike costing less spent the pool the moment it crossed the reserve cost
 
   // The enemy's hack menu (only with opts.enemyHacks): simple, readable choices.
   function r7Ai(b, team, kind) {
@@ -31965,7 +32024,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (st.warn) return {why: 'Already casting'};
     if (!hero || !alive(hero) || hero.side !== team || hero._fixed) return {why: 'Hero is down'};
     if (hero._jam > 0) return {why: 'Jammed'};
-    if (!ready(hero) || b.over) return {why: 'Hero is down'};
+    if (!ready(hero) || b.over) return {why: b.over || !active(hero) || hero.nerve <= 0 ? 'Hero is down' : hero.stun > EPS ? 'Stunned' : 'Shut down'}; // MISS: a stunned hero is not down
     if (entry.cd > EPS) return {why: 'Recharging'};
     if (index === 2 && !st.ready) return {why: 'Charging ' + min(99, floor(st.charge)) + '%'};
     const plan = ultPlan(b, team, hero, entry.def);
@@ -32260,9 +32319,9 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
         const m = ultMachine(q);
         if (m <= .05) {
           if (kind === 'wake') {
-            stun(q, 2, true);
+            stun(q, def.fleshStun || 2, true);
             ultMod(b, q, 6, {speed: .6});
-            q._jam = max(q._jam || 0, 3);
+            q._jam = max(q._jam || 0, def.fleshJam || 3);
           } else {
             q._jam = max(q._jam || 0, def.jam * .5);
             ultMod(b, q, 6, {speed: .7});
@@ -32277,7 +32336,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       }
       if (kind === 'wake') {
         for (const q of ultUnits(b, team, false, false)) {
-          ultMod(b, q, def.time, {haste: def.haste, speed: def.haste, reload: def.haste, dmg: 1.6});
+          ultMod(b, q, def.time, {haste: def.haste, speed: def.haste, reload: def.haste, dmg: def.dmg || 1.6});
         }
       } else {
         dur = def.dark;
@@ -32299,7 +32358,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       if (!hero || !alive(hero) || !active(hero) || hero.state === 'rout' || hero.side !== team) why = 'dead';
       else if (hero._jam > 0) why = 'jam';
       else if (hero._net > 0 || (w.clearStun && hero.stun > .05)) why = 'stun';
-      else if (w.hp - hero.hp > hero.maxHp * (def.kind === 'call' ? .4 : .25)) why = 'hit'; // a quarter of its health (the Queen: 40%)
+      else if (w.hp - hero.hp > hero.maxHp * (def.tough || (def.kind === 'call' ? .4 : .25))) why = 'hit'; // a quarter of its health (the Queen: 40%)
       if (hero && !(hero.stun > .05)) w.clearStun = true;
     }
     if (!why && b.t + EPS < w.at) return;
@@ -34752,77 +34811,199 @@ const FS = `
     m.on('fx').flash(0xb8f4ff, 1.5, 6);
   } });
 
-  M.def('cho_oak', { scale: 2.6, pace: .52, plan: () => biped({ hold: 'fists', slow: 1, wide: 1.5, hunch: .12, muzzle: [5, 0, 0], D: { hip: 8.2, ank: 1.5, thigh: 3.6, shin: 3.6, legZ: 2.8, shoZ: 5.4, sho: 7.6, neck: 9, neckX: .5, arm: 4.8, fore: 5.2 }, extra: [['canopy', 'chest', -1.2, 10, 0], ['song', 'chest', 3.7, 4.2, 0], ['bellL', 'canopy', .6, 3.4, -8.2], ['bellR', 'canopy', .6, 3.4, 8.2], ['bellC', 'canopy', -4.8, 3.8, 0]], more(P, c, t, w) {
-    const hit = c[0] === 'a' ? K.key(t, [[0, 0], [.25, -.12], [.43, .22], [.65, -.08], [1, 0]]) : 0, sing = c === 'fire' || c[0] === 'a' ? Math.sin(t * PI) : 0;
-    P.r('canopy', Math.sin(w * .7) * .045 + hit, Math.sin(w * .45) * .055, Math.cos(w * .8) * .04);
-    P.r('bellL', Math.sin(w * 1.3) * .18 - hit * 2, 0, -.12).r('bellR', Math.sin(w * 1.3 + 1) * .18 - hit * 2, 0, .12).r('bellC', Math.sin(w * 1.3 + 2) * .22 - hit * 2);
-    P.s('song', .9 + Math.sin(w * 2) * .09 + sing * .28);
-  } }), build(m, D) {
-    const BARK = 0x493548, HEART = 0x302336, RIDGE = 0x73536b, ROOT = 0x59405b;
-    legs(m, D, { thigh: BARK, shin: ROOT, boot: HEART, knee: RIDGE, r: 2.15, flare: 1.4, foot: 1.65, toe: BARK });
-    both((s, z) => {
-      m.on('foot' + s).ink(ROOT, 0, .35);
-      m.spike([-.4, .2, z * .7], [4.8, -1.3, z * 2.6], 1.25, 5).spike([.4, .1, 0], [5.6, -1.35, -.3 * z], 1.35, 5).spike([0, .1, -z], [3.4, -1.25, -z * 2.6], 1.05, 5).spike([-.6, .1, 0], [-3.4, -1.3, z * 1.4], 1.15, 5);
-      m.ink(ROBE, .15, .7).bar([.3, .4, z * .7], [3.5, -.8, z * 2.1], .32, .12, 4);
-    });
-    m.on('root').ink(HEART, 0, .4).lathe([[3.2, -2], [4.3, -.6], [3.8, 1.4], [3.4, 2.6]], 8, { sz: 1.28 });
-    both((s, z) => {
-      m.ink(BARK, 0, .4).bar([0, 1.6, z * 2], [-1.6, -2.8, z * 4], 1.9, 1.05, 6);
-      m.ink(RIDGE, 0, .45).spike([1.3, .8, z * 2.2], [2.6, -3.4, z * 3.7], 1.05, 5);
-    });
-    m.on('chest').ink(BARK, 0, .45).lathe([[3.8, -.5], [4.3, 2.1, -.2], [4.6, 5.6], [4.1, 8.2, -.5], [3.1, 11.8, -1.4], [2.4, 13.4, -1.8]], 9, { sx: .92, sz: 1.12 });
-    m.ink(HEART, 0, .35).lathe([[4.35, 1.4], [4.45, 2.1], [4.32, 2.5]], 9, { sx: .94, sz: 1.14, open: true });
-    m.ink(RIDGE, 0, .5).lathe([[4.26, 7.6, -.4], [4.14, 8.3, -.5]], 9, { sx: .94, sz: 1.15, open: true });
-    both((s, z) => {
-      m.ink(RIDGE, 0, .4).bar([2.4, -.5, z * 2.8], [3.15, 6.4, z * 2.9], .85, .62, 5).bar([3.15, 6.4, z * 2.9], [.5, 10.8, z * 3.5], .68, .4, 5);
-      m.ink(HEART, 0, .35).bar([-2.4, .4, z * 3.2], [-3.4, 8.6, z * 3.1], .8, .64, 5);
-      m.ink(ROSE, .65).bar([3.2, 1.4, z * 2.5], [3.8, 4.8, z * 2.35], .17, .24, 4);
-      m.team(.8).bar([-.7, 3.1, z * 4.8], [-1.2, 7.3, z * 4.65], .42, .5, 5);
-    });
-    m.ink(HEART, 0, .25).plate([[-2.2, 4.7], [-1.4, 6.2], [0, 6.6], [1.4, 6.2], [2.2, 4.7], [1.3, 2.2], [0, 1.6], [-1.3, 2.2]], 1.15, { x: 3.65, ry: PI / 2, edge: .18 });
-    m.on('song').ink(CYAN, 1).lathe([[.3, -2], [1.15, -1], [1.45, .3], [1, 1.5], [.2, 1.9]], 7, { x: .55, sx: .48 });
-    m.ink(WHITE, 1).gem(.85, 1.45, 5, { x: 1.05, sy: 1.2 }).ink(ROSE, .95).ring(1.55, .16, 10, 3, { x: .8, rz: PI / 2, sx: 1.28 });
-    m.on('chest');
-    both((s, z) => {
-      m.ink(HEART, 0, .4).bar([3.45, 6.4, z * .5], [2.8, 7.5, z * 3.1], .65, .9, 5);
-      m.ink(CYAN, 1).gem(.67, 1.32, 4, { x: 3.7, y: 6.7, z: z * 1.65, rx: z * .95 });
-      m.ink(RIDGE, 0, .5).bar([3.5, 7, z * .4], [2.2, 8.5, z * 3.8], .48, .7, 5);
-      shard(m, [1.8, 7.5, z * 3.2], [1.4, 11.6, z * 5.6], 1.05, ROSE, .35);
-    });
-    arms(m, D, { upper: BARK, fore: ROOT, hand: HEART, r: 1.7, flare: 1.35, shine: .4 });
-    both((s, z) => {
-      m.on('arm' + s).ink(BARK, 0, .4).bar([0, .5, 0], [-.8, -2.7, z * .7], 2.15, 1.5, 6);
-      m.ink(RIDGE, 0, .4).spike([-.6, -1.5, z * .7], [-2.6, .8, z * 2.8], 1, 5);
-      m.team(.85).ring(1.9, .32, 7, 3, { y: -1.6, x: -.35, z: z * .3 });
-      m.on('fore' + s).ink(RIDGE, 0, .4).bar([.8, .2, z * .8], [.8, -4.8, z * 1.1], .68, 1, 5);
-      shard(m, [-.5, -2.8, z * 1.3], [-2.6, .5, z * 2.8], .85, ROSE, .45);
-      m.on(z > 0 ? 'weapon' : 'off').ink(BARK, 0, .45).ball(2.15, { sx: 1.25, sy: .85, n: 6, k: 3 });
-      for (let i = -1; i < 2; i++) {
-        const a = [1, .35, i * 1.2], b = [3.4 - Math.abs(i) * .4, .7, i * 2.1];
-        m.ink(ROOT, 0, .45).bar(a, b, .86, .58, 5).ink(RIDGE, .05, .55).spike(b, [4.8 - Math.abs(i) * .5, -1.7, i * 1.7], .62, 5);
+  // LOOK
+M.def('cho_oak', { scale: 2.88, pace: .52, plan: () => biped({ hold: 'fists', slow: 1, wide: 1.5, hunch: .12, muzzle: [5, 0, 0], D: { hip: 8.2, ank: 1.5, thigh: 3.6, shin: 3.6, legZ: 2.8, shoZ: 5.4, sho: 7.6, neck: 9, neckX: .5, arm: 4.8, fore: 5.2 }, extra: [['canopy', 'chest', -1.2, 10, 0], ['song', 'chest', 3.7, 4.2, 0], ['bellL', 'canopy', .6, 3.4, -8.2], ['bellR', 'canopy', .6, 3.4, 8.2], ['bellC', 'canopy', -4.8, 3.8, 0]], more(P, c, t, w) {
+  const hit = c[0] === 'a' ? K.key(t, [[0, 0], [.25, -.12], [.43, .22], [.65, -.08], [1, 0]]) : 0, sing = c === 'fire' || c[0] === 'a' ? Math.sin(t * PI) : 0;
+  P.r('canopy', Math.sin(w * .7) * .045 + hit, Math.sin(w * .45) * .055, Math.cos(w * .8) * .04);
+  P.r('bellL', Math.sin(w * 1.3) * .18 - hit * 2, 0, -.12).r('bellR', Math.sin(w * 1.3 + 1) * .18 - hit * 2, 0, .12).r('bellC', Math.sin(w * 1.3 + 2) * .22 - hit * 2);
+  P.s('song', .9 + Math.sin(w * 2) * .09 + sing * .28);
+} }), build(m, D) {
+  const BARK = 0x493052, HEART = 0x281936;
+  const RIDGE = 0x85517e, ROOT = 0x58345f;
+  const AMETHYST = 0xa051ed;
+
+  legs(m, D, {
+    thigh: BARK, shin: ROOT, boot: HEART, knee: RIDGE,
+    r: 2.3, flare: 1.45, foot: 1.7, toe: BARK
+  });
+
+  // Forked roots with luminous growing tips.
+  both((s, z) => {
+    m.on('shin' + s).ink(BARK, 0, .35)
+      .bar([-.8, .3, z * .8], [.65, -3.8, z * 1.1], 1.65, 1.3, 5);
+    m.ink(RIDGE, .08, .4)
+      .bar([1.25, .6, z * .4], [.2, -3.6, z * 1.6], .9, .55, 4);
+
+    m.on('foot' + s);
+    const root = (a, b, c, r) => {
+      m.ink(ROOT, .03, .4).bar(a, b, r, r * .55, 5);
+      m.ink(CYAN, .95).spike(b, c, r * .59, 5);
+    };
+    root([0, .45, z * .7], [3.8, -.65, z * 2.9],
+      [6.5, -1.3, z * 4.1], 1.6);
+    root([.3, .55, 0], [4.5, -.8, -.35 * z],
+      [7.4, -1.3, -.8 * z], 1.65);
+    root([-.45, .55, z * .5], [-3.3, -.65, z * 2.25],
+      [-5.3, -1.25, z * 3.8], 1.4);
+    m.ink(BARK, 0, .35)
+      .spike([0, .4, -.5 * z], [3.7, -1.3, -2.5 * z], 1.4, 5);
+  });
+
+  m.on('root').ink(HEART, 0, .35).lathe([
+    [3.5, -2.2], [4.65, -.55], [3.45, 2.8, -.6]
+  ], 7, { sz: 1.34 });
+  both((s, z) => {
+    m.ink(BARK, .02, .4)
+      .bar([-.7, 2, z * 1.6], [-2.1, -3.1, z * 4.2], 2.4, 1.15, 5);
+    m.ink(RIDGE, .07, .5)
+      .spike([1.7, 1.2, z * 1.8], [3.4, -3.9, z * 4.1], 1.35, 5);
+  });
+
+  // Offset rings and interwoven buttresses break up the trunk.
+  m.on('chest').ink(BARK, .04, .4).lathe([
+    [4.25, -.8, -.35], [3.65, 2.8, .55],
+    [3.85, 5.9, .1], [3.15, 8.5, -1],
+    [2.85, 12, -1.5]
+  ], 7, { sz: 1.17 });
+  both((s, z) => {
+    m.ink(ROOT, .03, .4)
+      .bar([2.4, -.8, z * 3.2], [3, 4.7, z * 1.9], 1.55, 1.05, 5)
+      .bar([3, 4.7, z * 1.9], [-.9, 10.9, z * 2.9], 1.12, .7, 5);
+    m.ink(RIDGE, .12, .45)
+      .bar([-2.6, -.4, z * 3.4], [-3.5, 5.2, z * 1.45], 1.2, .82, 5)
+      .bar([-3.5, 5.2, z * 1.45], [-1.4, 9.9, z * 3], .88, .55, 5);
+    m.ink(ROBE, .65)
+      .bar([2.9, .5, z * 2.75], [3.45, 4.8, z * 1.8], .38, .27, 4);
+    m.team(.9)
+      .bar([-.9, 2.1, z * 4.35], [-1.8, 7.5, z * 3.8], .65, .52, 4);
+  });
+
+  // A singing heart suspended inside a dark split in the bark.
+  m.ink(HEART, 0, .3)
+    .gem(2.65, 3.55, 5, { x: 3.45, y: 4.45, sx: .52 });
+  m.on('song').ink(CYAN, 1)
+    .gem(1.95, 2.85, 6, { x: .75, sx: .65 });
+  m.ink(WHITE, 1)
+    .gem(.88, 1.85, 4, { x: 1.65, sx: .65 });
+  m.ink(ROSE, .9)
+    .ring(2.25, .31, 8, 3, { x: .8, rz: PI / 2, sx: 1.3 });
+
+  // Arm branches retain the existing fist animation.
+  both((s, z) => {
+    m.on('chest').ink(BARK, .02, .4)
+      .bar([-.8, 6.1, z * 1.4], [0, 7.6, z * 5.6], 2.1, 1.85, 5);
+    m.ink(RIDGE, .1, .5)
+      .spike([-.4, 7, z * 3.8], [-3.5, 10.4, z * 6.7], 1.35, 5);
+
+    m.on('arm' + s).ink(BARK, .03, .4)
+      .bar([0, .8, 0], [-.75, -2.6, z * .8], 2.35, 1.85, 5)
+      .bar([-.75, -2.6, z * .8], [0, -D.arm, 0], 1.9, 1.65, 5);
+    m.ink(RIDGE, .08, .5)
+      .spike([-.6, -2.8, z * .7], [-3.7, .8, z * 3.9], 1.15, 5);
+    m.team(.95)
+      .bar([.9, -.5, z * 1.45], [.4, -3.3, z * 2.1], .64, .48, 4);
+
+    m.on('fore' + s).ink(ROOT, .03, .4)
+      .bar([0, .4, 0], [0, -D.fore, 0], 1.65, 2.15, 6);
+    m.ink(RIDGE, .1, .5)
+      .bar([.85, .2, z * 1], [.8, -4.8, z * 1.55], .8, 1.05, 4);
+    m.ink(ROSE, .65)
+      .spike([-.4, -3.8, z * 1.2], [-3.4, .85, z * 3.8], 1.25, 5);
+
+    m.on(z > 0 ? 'weapon' : 'off').ink(BARK, .03, .4)
+      .lathe([[1.35, -1.6], [2.4, 0], [1.6, 1.6]], 5, { sx: 1.25 });
+    for (let i = -1; i <= 1; i++) {
+      const b = [3.6 - Math.abs(i) * .55, .7, i * 2.2];
+      m.ink(ROOT, .03, .4)
+        .bar([.7, .15, i * 1.1], b, 1, .65, 4);
+      m.ink(i ? RIDGE : CYAN, i ? .12 : .95)
+        .spike(b, [5 - Math.abs(i) * .65, -2, i * 1.8], .76, 4);
+    }
+  });
+
+  // A forked skeleton supports a broad, asymmetric crystal crown.
+  m.on('canopy').ink(BARK, .04, .45).lathe([
+    [3.1, -1.5], [2.6, 2.5, -.6], [1.3, 7, -1.6]
+  ], 6);
+  both((s, z) => {
+    m.ink(BARK, .04, .45)
+      .bar([0, .2, z], [-1.8, 2.7, z * 6.2], 2.15, 1.55, 6)
+      .bar([-1.8, 2.7, z * 6.2], [.8, 3.8, z * 11.8], 1.62, .78, 5);
+    m.ink(RIDGE, .12, .5)
+      .bar([-1.8, 2.7, z * 6.2], [-6.2, 5.2, z * 9.1], 1.4, .6, 5)
+      .bar([-.4, 3.1, z * 7.8], [4.55, 5.1, z * 9.45], 1.15, .55, 5);
+    m.ink(ROBE, .6)
+      .bar([-.9, 3.8, z * 5.3], [.8, 4.5, z * 11.6], .45, .25, 4);
+  });
+  m.ink(BARK, .04, .4)
+    .bar([-.5, 1, 0], [-7.3, 4.3, 0], 1.85, .95, 5)
+    .bar([0, 1.5, 0], [4.9, 4.5, 0], 1.65, .7, 5);
+
+  // Each leaf is a single faceted crystal with a long radial point.
+  const leaf = (a, b, r, colour, glow) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const h = Math.sqrt(dx * dx + dz * dz) || 1;
+    const u = [-dz / h, 0, dx / h];
+    const v = [dy * dx / (l * h), -h / l, dy * dz / (l * h)];
+    const p = [a[0] + dx * .43, a[1] + dy * .43, a[2] + dz * .43];
+    const ring = [];
+    for (let i = 0; i < 5; i++) {
+      const t = i * PI * 2 / 5;
+      const c = Math.cos(t) * r, d = Math.sin(t) * r * .72;
+      ring.push([
+        p[0] + c * u[0] + d * v[0],
+        p[1] + c * u[1] + d * v[1],
+        p[2] + c * u[2] + d * v[2]
+      ]);
+    }
+    if (colour === null) m.team(.95);
+    else m.ink(colour, glow, .9);
+    m.part(() => {
+      for (let i = 0; i < 5; i++) {
+        const j = (i + 1) % 5;
+        m.poly([a, ring[j], ring[i]], .72);
+        m.poly([ring[i], ring[j], b], i % 2 ? .82 : 1);
       }
-      m.ink(BARK, 0, .4).spike([.6, -.6, -z * .8], [3.1, -2.5, -z * 1.8], .95, 5);
-      m.ink(CYAN, .85).gem(.72, 1.3, 4, { x: 1.1, y: 1.65, rz: -PI / 2 });
     });
-    m.on('canopy').ink(BARK, 0, .45).lathe([[2.8, -1], [2.5, 2], [1.8, 5, -.6], [.7, 8, -1.4]], 7);
-    both((s, z) => {
-      m.ink(BARK, 0, .4).bar([0, 0, z], [-.4, 2.4, z * 5.5], 1.8, 1.25, 6).bar([-.4, 2.4, z * 5.5], [.8, 3.7, z * 8.9], 1.3, .65, 5);
-      m.ink(RIDGE, 0, .5).bar([-.4, 2.4, z * 5.5], [-3.6, 5.5, z * 6.8], .95, .38, 5).spike([.4, 3.5, z * 7.7], [2.8, 6.3, z * 10.6], .7, 5);
-    });
-    m.ink(ROOT, 0, .4).bar([-1, 1, 0], [-5.2, 4.3, 0], 1.4, .8, 6);
-    const leaves = [[-1.6, 7.2, 0, 4.6], [2.2, 5.1, 0, 3.6], [-5.3, 4.8, 0, 3.8], [-2.8, 5.6, -5.1, 3.9], [-2.8, 5.6, 5.1, 3.9], [1.4, 4.3, -7.9, 3.5], [1.4, 4.3, 7.9, 3.5], [2.6, 4.6, -3.7, 3.1], [2.6, 4.6, 3.7, 3.1]];
-    leaves.forEach((q, i) => {
-      const x = q[0], y = q[1], z = q[2], r = q[3];
-      m.ink(i % 3 === 1 ? DEEP : ROBE, .2, .9).lathe([[r * .38, -r * .64], [r, -.2], [r * .78, r * .55, -.3], [r * .18, r * 1.05, -.8]], 6, { x, y, z, sx: 1.08, sz: 1.05 });
-      m.ink(i % 2 ? ROSE : 0xb36aef, .55, 1).gem(r * .69, r * 1.18, 5, { x: x + .5, y: y + r * .44, z, rx: z * .045, rz: .22 });
-      m.ink(i % 3 ? PALE : CYAN, .8, 1).spike([x + r * .36, y + .3, z], [x + r * .7, y + r * 1.55, z * 1.16], r * .4, 5);
-    });
-    ['bellL', 'bellR', 'bellC'].forEach((b, i) => {
-      const l = i === 2 ? 3.8 : 3.1;
-      m.on(b).ink(PALE, .35, .8).bar([0, 0, 0], [0, -l, 0], .14, .14, 4);
-      chime(m, 0, -l - .7, 0, i === 2 ? 1.3 : 1.05);
-    });
-  } });
+  };
+
+  both((s, z) => {
+    leaf([-.9, 2, z * 2], [-7.6, 8.8, z * 9.8], 4.25, DEEP, .32);
+    leaf([-.5, 2.8, z * 3], [.8, 7.5, z * 15.7], 4.35, ROBE, .42);
+    leaf([.2, 2.9, z * 3.9], [7.7, 7.1, z * 10.8], 3.95, AMETHYST, .45);
+    leaf([-2.2, 3.3, z * 5.6], [-8.4, 9.2, z * 12.6], 2.9, ROSE, .65);
+    leaf([-.6, 4.1, z * 6.2], [2.4, 10.5, z * 13.9], 2.8, ROSE, .7);
+    leaf([1.2, 3.1, z * 3], [8.6, 9, z * 4.9], 3.45, ROBE, .48);
+    leaf([-.8, 4, z * 2], [-3.8, 12.7, z * 7.6], 3.5, AMETHYST, .5);
+    leaf([-.5, 5.2, z * 3.6], [.85, 12.3, z * 8.8], 2.05, null, .95);
+    leaf([.3, 4, z * 9.2], [4.7, 7.7, z * 15.6], 1.65, CYAN, 1);
+    leaf([-3, 4.8, z * 6.1], [-7.8, 8.3, z * 8.4], 1.5, PALE, .85);
+  });
+  leaf([-1, 2.1, 0], [-11.2, 8.6, .3], 4.35, ROBE, .4);
+  leaf([-.4, 2.7, 0], [8.5, 8.4, -.4], 3.9, AMETHYST, .45);
+  leaf([-1.1, 3.45, 0], [-3.8, 14.6, .5], 4.1, ROSE, .58);
+  leaf([-.6, 5.1, 0], [2.8, 13.5, -.45], 2.4, PALE, .8);
+  leaf([-4.4, 4.5, 0], [-10.7, 10.2, -.6], 1.85, CYAN, .95);
+
+  // Large swinging crystal bells remain visible below the canopy rim.
+  ['bellL', 'bellR', 'bellC'].forEach((b, i) => {
+    const z = i === 0 ? -1 : i === 1 ? 1 : 0;
+    const x = i === 2 ? -2.5 : 1.15;
+    const l = i === 2 ? 5.4 : 4.7;
+    const d = z * 3.4;
+    m.on(b).ink(PALE, .55, .8)
+      .bar([0, .35, 0], [x, -l, d], .32, .25, 4);
+    m.ink(ROSE, .65, .9)
+      .lathe([[1.95, -1], [1.35, .85], [.45, 1.7]], 6,
+        { x, y: -l - .6, z: d });
+    m.ink(CYAN, 1)
+      .lathe([[2.05, -1.35], [1.95, -.65]], 6,
+        { x, y: -l - .6, z: d });
+    m.ink(CYAN, 1)
+      .gem(1.15, 2.1, 5, { x, y: -l - 2.45, z: d });
+  });
+} });
 });
 // ==== END UB models ====
 // 39a-models-fusion.js: the legends. Human, machine and alien parts in one body, trimmed in gold.
@@ -35027,46 +35208,98 @@ const FS = `
     m.on('fx').flash(SAC, 2.1, 7.5);
   } });
 
-  M.def('hiv_bloater', { scale: 1.14, pace: .62, plan: () => K.cloud({
-    h: 12.8, size: .85, spin: .12, lunge: 1.5, muzzle: [2, 6, 0],
-    bits: [['sporeA', -2.6, 7.4, .4, 1, .6], ['sporeB', 1.7, 7, 2.2, -1, .8], ['sporeC', 1.2, 8.2, -2, 1, .5]],
-    extra: [['bladder', 'root', 0, 0, 0], ['frillL', 'root', 0, -4, -2], ['frillR', 'root', 0, -4, 2], ['frillC', 'root', -1.4, -4.4, 0]],
-    more(P, c, t, w) {
-      const puff = c === 'sp' || c === 'fire' ? K.key(t, [[0, 0], [.32, .14], [.52, -.12], [1, 0]]) : 0;
-      P.s('bladder', 1 + .045 * Math.sin(w) + puff);
-      P.r('frillL', -.18 + .22 * Math.sin(w), -.17, 0);
-      P.r('frillR', -.18 + .22 * Math.sin(w + 2.1), .17, 0);
-      P.r('frillC', -.26 + .24 * Math.sin(w + 4.2), 0, .1 * Math.cos(w));
-    }
-  }), build(m) {
-    m.on('bladder').ink(0x6a9a2c, .16, .9).lathe([[0, -5.8], [3.5, -4.8], [5.4, -2.4], [5.9, .6], [5.2, 3.5], [3.4, 5.2], [0, 5.8]], 10, { smooth: true, open: true });
-    m.ink(FLESH, .08, .8).lathe([[1.7, -6], [3.6, -4.8], [4.2, -3.9]], 8, { open: true });
-    for (let i = 0; i < 5; i++) {
-      const a = i * PI * 2 / 5 + .31;
-      const p = (r, y, d) => [Math.cos(a + d) * r, y, Math.sin(a + d) * r];
-      const v = [p(3.55, -4.65, 0), p(5.58, -2.2, .08), p(5.98, .65, -.04), p(5.32, 3.4, .05), p(3.35, 5.25, 0)];
-      m.ink(0xe4ff69, .95, .95);
-      for (let j = 1; j < v.length; j++) m.bar(v[j - 1], v[j], j === 1 ? .16 : .26, j === 4 ? .17 : .26, 3, { open: true });
-      m.bar(v[2], p(5.63, 2.1, -.35), .22, .08, 3, { open: true });
-    }
-    m.ink(FLESH, .08, .85).dome(3.65, { y: 4.5, n: 8, k: 2, sy: .53, sx: 1.08 });
-    m.ink(PLUM, 0, .7).plate([[-3.4, 4.8], [-4.6, 7.4], [-1.4, 6.6], [1.4, 5.3]], 1.5, { edge: .3 });
-    [[1.8, 0], [-.8, 1.85], [-.8, -1.85]].forEach(q => {
-      const o = { x: q[0], y: 5.25, z: q[1], rx: q[1] * .13, rz: -q[0] * .13, open: true };
-      m.ink(BARK, 0, .7).lathe([[1.1, -.35], [.7, .8], [1.18, 1.65]], 6, o);
-      m.ink(SAC, 1, 1).lathe([[1.18, 1.65], [.72, 1.58], [0, .95]], 6, o);
-    });
-    both((s, z) => {
-      m.on('bladder').team(.8).gem(1.2, 2.3, 5, { x: 1.2, y: 3.65, z: z * 4.6, rz: -PI / 2, sx: .7 });
-      m.on('frill' + s).ink(FLESH, 0, .8).bar([0, 0, 0], [.65, -2.8, z * 1.1], .75, .48, 4, { open: true }).ink(PLUM, 0, .65).bar([.65, -2.8, z * 1.1], [-.6, -5.2, z * .6], .5, .18, 4, { open: true });
-      m.ink(SAC, .9).gem(.58, .9, 4, { x: -.6, y: -5.2, z: z * .6 });
-    });
-    m.on('frillC').ink(PLUM, 0, .7).bar([0, 0, 0], [-1.4, -3, 0], .9, .55, 4, { open: true }).ink(FLESH, 0, .8).spike([-1.4, -3, 0], [.2, -6.5, 0], .6, 4);
-    ['sporeA', 'sporeB', 'sporeC'].forEach((s, i) => m.on(s).ink(i === 1 ? LIME : 0xe4ff69, 1).gem(i === 2 ? .48 : .65, .72, 4));
-    m.on('fx').ink(SAC, 1).gem(2.8, 4, 6, { y: 1.6 });
-  } });
+  // LOOK
+M.def('hiv_bloater', { scale: 1.14, pace: .62, plan: () => K.cloud({
+  h: 12.8, size: .85, spin: .12, lunge: 1.5, muzzle: [2, 6, 0],
+  bits: [['sporeA', -2.6, 7.4, .4, 1, .6], ['sporeB', 1.7, 7, 2.2, -1, .8], ['sporeC', 1.2, 8.2, -2, 1, .5]],
+  extra: [['bladder', 'root', 0, 0, 0], ['frillL', 'root', 0, -4, -2], ['frillR', 'root', 0, -4, 2], ['frillC', 'root', -1.4, -4.4, 0]],
+  more(P, c, t, w) {
+    const puff = c === 'sp' || c === 'fire' ? K.key(t, [[0, 0], [.32, .14], [.52, -.12], [1, 0]]) : 0;
+    P.s('bladder', 1 + .045 * Math.sin(w) + puff);
+    P.r('frillL', -.18 + .22 * Math.sin(w), -.17, 0);
+    P.r('frillR', -.18 + .22 * Math.sin(w + 2.1), .17, 0);
+    P.r('frillC', -.26 + .24 * Math.sin(w + 4.2), 0, .1 * Math.cos(w));
+  }
+}), build(m) {
+  // Distended luminous sac, pinched at the tendril roots.
+  m.on('bladder').ink(SAC, .68, .85).lathe([
+    [0, -6.25], [3.85, -5.2], [6.25, -2.65],
+    [6.85, .65], [6.05, 3.75], [3.75, 5.65], [0, 6.35]
+  ], 10, { smooth: true, open: true });
 
-  // Counter-rotating tooth drums inside a fixed, armoured cutting collar.
+  // Five dark meridional ribs divide the glowing membrane into lobes.
+  for (let i = 0; i < 5; i++) {
+    const a = i * PI * 2 / 5 + .31;
+    const p = (r, y, d) => [
+      Math.cos(a + d) * r, y, Math.sin(a + d) * r
+    ];
+    const v = [
+      p(3.97, -5.05, 0),
+      p(6.38, -2.5, .05),
+      p(6.97, .65, -.035),
+      p(6.17, 3.75, .045),
+      p(3.85, 5.75, 0)
+    ];
+
+    m.ink(MOSS, .04, .7);
+    for (let j = 1; j < v.length; j++) {
+      m.bar(v[j - 1], v[j],
+        j === 1 ? .35 : .52, j === 4 ? .35 : .52,
+        4, { open: true });
+    }
+
+    // Recessed plum sockets and swollen pink reproductive sacs.
+    const q = p(3.55, 5.25, .57);
+    const o = {
+      x: q[0], y: q[1], z: q[2],
+      rx: Math.sin(a + .57) * .42,
+      rz: -Math.cos(a + .57) * .42
+    };
+
+    m.ink(BARK, .02, .65).lathe(
+      [[1.65, -.42], [1.52, .45]], 5,
+      Object.assign({ open: true }, o));
+
+    m.ink(PINK, .88, .95).dome(1.38, {
+      x: q[0], y: q[1] + .38, z: q[2],
+      rx: o.rx, rz: o.rz, n: 5, k: 2, sy: 1.2
+    });
+  }
+
+  both((s, z) => {
+    // Large side markings remain exposed as the bladder inflates.
+    m.on('bladder').team(.95).gem(1.65, 2.85, 4,
+      { x: 1.25, y: 4.15, z: z * 5.15, rz: -PI / 2, sx: .78 });
+
+    // Splayed legs break the circular silhouette beyond the sac.
+    m.on('frill' + s).ink(FLESH, .04, .75).bar(
+      [0, 0, 0], [1.45, -2.2, z * 4.65], .78, .43, 4,
+      { open: true });
+
+    m.ink(PLUM, .08, .75).bar(
+      [1.45, -2.2, z * 4.65], [-1.65, -4.25, z * 6.25],
+      .48, .16, 4, { open: true });
+
+    m.ink(PINK, .95).gem(.65, 1.05, 4,
+      { x: -1.65, y: -4.25, z: z * 6.25 });
+  });
+
+  m.on('frillC').ink(FLESH, .04, .75).bar(
+    [0, 0, 0], [-4.25, -2.1, 0], .92, .48, 4,
+    { open: true });
+  m.ink(PLUM, .08, .75).bar(
+    [-4.25, -2.1, 0], [-7.3, -4.2, 0], .5, .16, 4,
+    { open: true });
+  m.ink(PINK, .95).gem(.72, 1.15, 4,
+    { x: -7.3, y: -4.2, rz: .65 });
+
+  ['sporeA', 'sporeB', 'sporeC'].forEach((s, i) => {
+    m.on(s).ink(i === 1 ? BONE : PINK, 1).gem(
+      i === 2 ? .72 : .92, 1.05, 4);
+  });
+
+  m.on('fx').ink(SAC, 1).gem(2.8, 4, 6, { y: 1.6 });
+} });
   M.def('hiv_deepwyrm', { scale: 2.4, pace: .54, plan: () => serpent({
     n: 8, len: 4.8, x: 9, h: 8.6, lie: 5.5, neck: 2.6, jaw: [2, -2.6], muzzle: [8.4, 0, 0],
     bite: 7.5, drop: 2.4, size: 1.2, wave: .075, wavez: .085, nod: .08,
@@ -35281,45 +35514,109 @@ const FS = `
     wheels(m, 3.2, 5.1, 1.35, PINK);
   } });
 
-  M.def('run_tag', { scale: 1.1, pace: 1.05, plan: () => biped({
-    hold: 'pistols', muzzle: [.85, 2.1, 0], hunch: .08, wide: 1.05,
-    D: { shoZ: 3.4, legZ: 1.85 },
-    extra: [['aerial', 'chest', -3.4, 7.4, -1.4]],
-    more(P, c, t, w) { P.r('aerial', .18 + Math.sin(w * 2) * (c === 'run' ? .22 : .07), 0, .12); }
-  }), build(m, D) {
-    legs(m, D, { thigh: DENIM, shin: DENIM, boot: INK, r: 1.5, flare: 1.12, foot: 1.12, toe: PINK });
-    chest(m, D, { c: JACKET, low: INK, hips: DENIM, belt: ORANGE, w: 1.12, shine: .3 });
-    arms(m, D, { upper: JACKET, fore: JACKET, hand: SK[2], r: 1.08, cuff: CYAN, cuffGlow: .9 });
-    m.on('armL').team(.9).lathe([[1.23, -2.4], [1.23, -1.1]], 7, { open: true });
-    m.on('armR').ink(PINK, .8).lathe([[1.2, -2.4], [1.2, -1.6]], 7, { open: true });
+  // LOOK
+M.def('run_tag', { scale: 1.1, pace: 1.05, plan: () => biped({
+  hold: 'pistols', muzzle: [.85, 2.1, 0], hunch: .08, wide: 1.05,
+  D: { shoZ: 3.4, legZ: 1.85 },
+  extra: [['aerial', 'chest', -3.4, 7.4, -1.4]],
+  more(P, c, t, w) { P.r('aerial', .18 + Math.sin(w * 2) * (c === 'run' ? .22 : .07), 0, .12); }
+}), build(m, D) {
+  legs(m, D, { thigh: DENIM, shin: DENIM, boot: INK, r: 1.5, flare: 1.12, foot: 1.12, toe: PINK });
+  chest(m, D, { c: JACKET, low: INK, hips: DENIM, belt: ORANGE, w: 1.12, shine: .3 });
+  arms(m, D, { upper: JACKET, fore: JACKET, hand: SK[2], r: 1.08, cuff: CYAN, cuffGlow: .9 });
 
-    m.on('head').ink(JACKET, 0, .35).lathe([[2.3, -1], [2.7, .8], [2.6, 3.3], [1.7, 4.8, -.5], [.5, 5.3, -1.4]], 8, { sx: 1.08 });
-    m.ink(INK, 0, .4).box(1.2, 3.2, 3.6, { x: 2, y: 1.5, bv: .4 });
-    m.ink(CYAN, 1).box(.8, 1.15, 3.9, { x: 2.55, y: 2.1, bv: .16 });
-    m.ink(HOT, 1).box(.3, .3, 2.4, { x: 3, y: 2.3, z: -.4 });
-    m.ink(PINK, .75).lathe([[2.4, -.8], [2.6, -.2]], 8, { sx: 1.07, open: true });
-    m.on('chest').ink(PINK, .95).plate([[-2, 6.4], [1.8, 6.8], [.4, 4.7], [2.2, 5], [-1.4, 2], [-.3, 4.2], [-2, 4]], .26, { x: 2.65, ry: PI / 2 });
-    m.ink(CYAN, 1).plate([[-2, 2.2], [1.8, 3.1], [2.2, 2.6], [-1.3, 1.8]], .3, { x: 2.7, ry: PI / 2 });
-    m.ink(INK, 0, .5).box(2.8, 5.6, 5, { x: -3.15, y: 4.4, bv: .6 });
-    m.ink(DENIM, 0, .5).box(1.2, 3.6, 4.4, { x: -4.5, y: 4, bv: .35 });
-    m.team(.85).box(.4, 1, 4.5, { x: -5.15, y: 4.8 });
-    m.ink(PINK, 1).box(.4, .5, 3, { x: -5.15, y: 3.5 });
-    both((s, z) => {
-      m.ink(CHROME, 0, 1).lathe([[.65, 0], [.65, 2.8], [.45, 3.2]], 6, { x: -3.2, y: 2.2, z: z * 2.8 });
-      m.ink(z > 0 ? ORANGE : CYAN, .8).lathe([[.69, .6], [.69, 2.2]], 6, { x: -3.2, y: 2.2, z: z * 2.8, open: true });
-    });
-    m.on('aerial').ink(CHROME, 0, 1).bar([0, -.6, 0], [0, 5.4, 0], .22, .12, 4);
-    m.ink(CYAN, 1).ball(.48, { y: 5.4, n: 5, k: 3 });
+  m.on('armL').team(.95).lathe(
+    [[1.38, -2.75], [1.38, -.8]], 6, { open: true });
+  m.on('armR').ink(PINK, .9).lathe(
+    [[1.35, -2.7], [1.35, -1.05]], 6, { open: true });
 
-    m.on('weapon').ink(CHROME, 0, 1).lathe([[.75, -1.6], [.88, -1.4], [.88, 1.35], [.58, 1.7]], 7);
-    m.ink(PINK, .6, .5).lathe([[.91, -.9], [.91, 1.1]], 7, { open: true });
-    m.ink(INK).lathe([[.55, 1.65], [.55, 2.15]], 6);
-    m.ink(CYAN, 1).box(.9, .55, .55, { x: .48, y: 2.1 });
-    m.ink(HOT, 1).ball(.32, { x: .9, y: 2.1, n: 5, k: 3 });
-    m.on('off').ink(INK, 0, .7).box(1.4, 2.6, .7, { y: .5, bv: .18 });
-    m.ink(CYAN, 1).box(1.1, 1.8, .2, { y: .6, z: -.4 });
-    m.on('fx').flash(0xff7cc2, 1.1, 5.4);
-  } });
+  // Oversized hood with two luminous racing stripes.
+  m.on('head').ink(JACKET, .02, .4).lathe([
+    [2.45, -1], [3.02, .95], [2.85, 3.55],
+    [1.8, 5.15, -.75], [.55, 5.55, -1.65]
+  ], 6, { sx: 1.12 });
+
+  both((s, z) => {
+    m.ink(PINK, .92).box(4.25, .52, .72,
+      { x: -.55, y: 4.87, z: z * 1.04, rz: -.22, tx: .85 });
+  });
+
+  // Dark visor with a luminous circular sight and crosshair.
+  m.ink(INK, 0, .85).box(1.35, 3.35, 4.75,
+    { x: 2.4, y: 2.25, tx: .88, tz: 1.05 });
+
+  m.ink(HOT, 1).ring(1.18, .24, 8, 3,
+    { x: 3.17, y: 2.42, rz: -PI / 2 });
+
+  m.ink(ORANGE, 1).box(.38, .31, 4.35,
+    { x: 3.22, y: 2.42 })
+    .box(.38, 2.95, .31, { x: 3.22, y: 2.42 });
+
+  m.ink(PINK, .8).lathe([[2.58, -.92], [2.82, -.14]], 6,
+    { sx: 1.09, open: true });
+
+  // Hot-pink shoulder seams carry the hoodie colour into the overhead view.
+  both((s, z) => {
+    m.on('chest').ink(PINK, .95).box(4.6, .82, 1.15,
+      { x: -.15, y: 6.95, z: z * 3.05, rx: z * .25, rz: .08 });
+  });
+
+  // Exposed paint rack, with the three caps visible from above.
+  m.on('chest').ink(INK, 0, .6).box(3.25, 5.85, 7.65,
+    { x: -3.65, y: 4.45, tx: .9, tz: .95 });
+
+  m.team(.95).box(.65, 1.55, 7.35,
+    { x: -5.28, y: 4.9, tz: .94 });
+
+  [ORANGE, PINK, CYAN].forEach((colour, i) => {
+    const z = (i - 1) * 2.55;
+    const o = { x: -4.15, y: 3.25, z };
+
+    m.ink(CHROME, .03, 1).lathe(
+      [[1.12, 0], [1.16, 4.8], [.8, 5.35]], 6, o);
+
+    m.ink(colour, .8, .85).lathe(
+      [[1.2, .75], [1.2, 4.15]], 6,
+      { x: -4.15, y: 3.25, z, open: true });
+
+    m.ink(colour, 1).lathe(
+      [[.8, 5.3], [.68, 6.05]], 5, o);
+  });
+
+  // Flexible paint-feed aerial with a luminous marker.
+  m.on('aerial').ink(CHROME, 0, 1).bar(
+    [0, -.6, 0], [0, 5.65, 0], .28, .18, 4);
+  m.ink(HOT, 1).gem(.78, 1.05, 4, { y: 5.65 });
+
+  // Giant graffiti canister with a bright pressure band and laser nozzle.
+  m.on('weapon').ink(CHROME, .03, 1).lathe([
+    [1.25, -2.65], [1.56, -2.3],
+    [1.56, 1.15], [.87, 1.72]
+  ], 6);
+
+  m.ink(PINK, .95, .8).lathe(
+    [[1.61, -1.95], [1.61, .85]], 6, { open: true });
+
+  m.ink(ORANGE, 1).lathe(
+    [[1.65, -.15], [1.65, .55]], 6, { open: true });
+
+  m.ink(INK, 0, .8).lathe(
+    [[.92, 1.6], [.88, 2.55]], 5);
+
+  m.ink(ORANGE, 1).box(2.05, .95, 1.05,
+    { x: .68, y: 2.1, tz: .8 });
+
+  m.ink(HOT, 1).gem(.82, 1.05, 4,
+    { x: 1.72, y: 2.1, rz: -PI / 2 });
+
+  // Handheld targeting display.
+  m.on('off').ink(INK, 0, .75).box(1.85, 3.15, .85,
+    { y: .5, tx: .9 });
+  m.team(.9).box(1.52, 2.35, .32,
+    { y: .6, z: -.48 });
+
+  m.on('fx').flash(0xff7cc2, 1.1, 5.4);
+} });
 
   M.def('run_ninja', { scale: 1.1, pace: 1.15, plan: () => biped({
     hold: 'dual', muzzle: [7.6, 0, 0], hunch: .2, wide: 1.12,
@@ -35363,89 +35660,172 @@ const FS = `
     });
   } });
 
-  M.def('run_wall', { scale: 2.4, pace: .6, plan: () => hull({
-    h: 5.4, muzzle: [12.6, 10.6, 0], ram: 5, stride: [40, 62], tip: .45,
-    extra: axles([9, 0, -9], -1.4).concat([
-      ['subL', 'root', 7.9, 7.8, -4.6], ['subR', 'root', 7.9, 7.8, 4.6],
-      ['dj', 'root', -.8, 19.8, 0], ['banner', 'root', -9, 20, 0]
-    ]),
-    more(P, c, t, w) {
-      const hit = c === 'fire' || c === 'a1';
-      const beat = hit ? Math.pow(Math.abs(Math.sin(t * PI * 4)), 2) : Math.pow(Math.abs(Math.sin(w * 1.5)), 4) * .18;
-      P.s('subL', 1 + beat * .17).s('subR', 1 + beat * .17);
-      P.o('subL', beat * .65, 0, 0).o('subR', beat * .65, 0, 0);
-      P.r('dj', -.14 + Math.sin(w * 2) * .12, 0, Math.sin(w) * .12).o('dj', 0, beat * .5, 0);
-      P.r('banner', -.08 + Math.sin(w * 1.5) * .08, 0, Math.sin(w * 1.2) * .16);
-    }
-  }), build(m) {
-    const hullRing = (y, nose, stern, width) => [
-      [nose, y, 0], [nose - 5, y, -width], [stern + 2, y, -width],
-      [stern, y, -width * .65], [stern, y, width * .65], [stern + 2, y, width], [nose - 5, y, width]
-    ];
-    m.on('root').ink(INK, 0, .6).loft([hullRing(-3.2, 13, -12, 6.4), hullRing(-.4, 16, -14, 8.6), hullRing(3.4, 18, -15, 10)], {});
-    m.ink(PINK, .85).loft([hullRing(1.6, 17.3, -14.7, 9.6), hullRing(2.6, 17.9, -15, 10)], { open: true });
-    m.ink(CHROME, 0, 1).loft([hullRing(3.2, 18.2, -15.2, 10.2), hullRing(4, 18.2, -15.2, 10.2)], {});
-    m.ink(JACKET, 0, .5).box(23, 1.2, 18.8, { x: -1.2, y: 4.2, bv: .4 });
-    m.ink(CYAN, 1).box(24, .6, 16.4, { x: -.6, y: -2.2 });
-    both((s, z) => {
-      m.ink(STEEL, 0, .8).bar([12.8, 3.8, z * 9.8], [17.8, 3.8, 0], .5, .5, 5);
-      m.ink(CYAN, 1).bar([12.8, 2.8, z * 9.8], [17.8, 2.8, 0], .32, .32, 4);
-      m.team(.85).box(19, .9, .5, { x: -1.5, y: 3, z: z * 10.1 });
-      m.ink(ORANGE, 1).box(1.8, 1, 1, { x: -13.6, y: 3.8, z: z * 8.6 });
-    });
-    wheels(m, 4, 9, 1.65, CYAN);
+  // LOOK
+M.def('run_wall', { scale: 2.64, pace: .6, plan: () => hull({
+  h: 5.4, muzzle: [12.6, 10.6, 0], ram: 5, stride: [40, 62], tip: .45,
+  extra: axles([9, 0, -9], -1.4).concat([
+    ['subL', 'root', 7.9, 7.8, -4.6], ['subR', 'root', 7.9, 7.8, 4.6],
+    ['dj', 'root', -.8, 19.8, 0], ['banner', 'root', -9, 20, 0]
+  ]),
+  more(P, c, t, w) {
+    const hit = c === 'fire' || c === 'a1';
+    const beat = hit ? Math.pow(Math.abs(Math.sin(t * PI * 4)), 2) : Math.pow(Math.abs(Math.sin(w * 1.5)), 4) * .18;
+    P.s('subL', 1 + beat * .17).s('subR', 1 + beat * .17);
+    P.o('subL', beat * .65, 0, 0).o('subR', beat * .65, 0, 0);
+    P.r('dj', -.14 + Math.sin(w * 2) * .12, 0, Math.sin(w) * .12).o('dj', 0, beat * .5, 0);
+    P.r('banner', -.08 + Math.sin(w * 1.5) * .08, 0, Math.sin(w * 1.2) * .16);
+  }
+}), build(m) {
+  const BLACK = 0x100b20;
+  const deck = (y, a, b, d) => [
+    [a, y, d * .48], [a, y, -d * .48],
+    [a - 4.5, y, -d], [b + 3, y, -d],
+    [b, y, -d * .72], [b, y, d * .72],
+    [b + 3, y, d], [a - 4.5, y, d]
+  ];
 
-    m.on('root').ink(INK, 0, .5).box(10.4, 15.4, 19.6, { x: 2.2, y: 11.8, bv: .8 });
-    m.ink(JACKET, 0, .6).box(8.4, 13.8, 17.8, { x: -6.4, y: 11, bv: .7 });
-    m.ink(CHROME, 0, 1).box(11, .8, 20.4, { x: 2.2, y: 19.4 });
-    m.ink(PINK, 1).box(11.4, .65, 20.8, { x: 2.2, y: 18.8 });
-    m.ink(CYAN, 1).box(.6, .65, 19.8, { x: 7.6, y: 12.1 });
-    m.team(.85).box(1, 14.6, 1, { x: 7.5, y: 11.8 });
-    both((s, z) => {
-      m.ink(STEEL, 0, .8).box(1, 15.6, 1, { x: 7.4, y: 11.8, z: z * 9.6 });
-      m.ink(PINK, 1).box(.6, 14.2, .6, { x: 8, y: 11.8, z: z * 9.6 });
-      m.ink(CYAN, 1).box(9, .65, .7, { x: -6, y: 17.6, z: z * 9 });
-      m.team(.85).box(1.2, 13.2, .6, { x: -10, y: 11, z: z * 9 });
-    });
+  m.on('root').ink(INK, 0, .65).loft([
+    deck(-3.1, 13, -12, 8.5),
+    deck(-.3, 16, -14, 11.6),
+    deck(4.1, 18, -15.5, 13)
+  ], {});
+  m.ink(PINK, .95).loft([
+    deck(1.7, 17.2, -15.1, 12.5),
+    deck(3.1, 18, -15.6, 13.2)
+  ], { open: true });
+  m.ink(CHROME, .08, 1).loft([
+    deck(3.2, 18.1, -15.6, 13.15),
+    deck(4.4, 18.1, -15.6, 13.15)
+  ], {});
+  m.ink(JACKET, .08, .5).loft([
+    deck(4.35, 17.8, -15.3, 12.9),
+    deck(5, 17.2, -15, 12.5)
+  ], { open: 0 });
 
-    const speaker = (bone, x, y, z, r, col, side) => {
-      const o = side ? { x, y, z, rx: side * PI / 2 } : { x, y, z, rz: -PI / 2 };
-      m.on(bone).ink(0x120d1e, 0, .55).lathe([[r, -.5], [r, .25], [r * .82, .5], [r * .36, -.12]], 10, o);
-      m.ink(col, 1).ring(r * .9, r * .095, 10, 3, Object.assign({}, o, side ? { z: z + side * .47 } : { x: x + .47 }));
-      m.ink(JACKET, 0, .8).lathe([[r * .77, .39], [r * .35, .05], [r * .28, .35]], 9, o);
-      m.ink(CHROME, .15, 1).ball(r * .31, Object.assign({}, o, { sy: .65, n: 7, k: 3 }));
-      m.ink(col, .95).ball(r * .18, Object.assign({}, o, side ? { z: z + side * .55, n: 6, k: 3 } : { x: x + .55, n: 6, k: 3 }));
+  wheels(m, 4, 9, 1.65, CYAN);
+
+  both((s, z) => {
+    m.on('root').ink(INK, 0, .7)
+      .box(25, 3.3, 3.3, { x: -.8, y: 4.1, z: z * 11.6, tx: .94 });
+    m.ink(PINK, .9)
+      .box(23.8, .75, 2.3, { x: -.8, y: 5.95, z: z * 11.7 });
+    m.ink(ORANGE, .95)
+      .box(9.2, .85, 1.25, { x: 6.7, y: 6, z: z * 10.25 });
+    m.team(.95)
+      .box(18, 1.65, .65, { x: -.8, y: 4.4, z: z * 13.35 });
+
+    m.ink(CHROME, .1, 1)
+      .bar([12.3, 4.8, z * 12], [17.6, 4.8, z * 5.5], .75, .75, 5);
+    m.ink(ORANGE, 1)
+      .bar([12.3, 5.5, z * 11.6], [17.3, 5.5, z * 5.2], .56, .56, 4);
+    m.ink(PINK, .95)
+      .box(5.8, .6, 2.1, { x: 14.2, y: 5.35, z: z * 3.4, ry: z * .26 });
+
+    // Swept chrome exhausts and orange-hot openings.
+    const pipe = (x, h) => {
+      const a = [x, 5, z * 11.4];
+      const b = [x - 1.8, h, z * 13.7];
+      m.ink(CHROME, .1, 1).bar(a, b, 1.18, .92, 6);
+      m.ink(ORANGE, 1)
+        .bar(b, [x - 2, h + .85, z * 13.95], .94, .94, 6);
+      m.ink(BLACK, 0, .4)
+        .bar([x - 2, h + .85, z * 13.95],
+          [x - 2.05, h + .96, z * 14], .61, .61, 6);
     };
-    both((s, z) => {
-      speaker('sub' + s, 0, 0, 0, 3.95, PINK, 0);
-      speaker('root', 7.6, 15.5, z * 4.7, 3.15, CYAN, 0);
-      speaker('root', -6, 8, z * 9, 3.35, CYAN, z);
-      speaker('root', -6, 14.4, z * 9, 2.85, PINK, z);
-    });
+    pipe(-8.8, 14.5);
+    pipe(-12, 12);
+    m.ink(CHROME, .15, 1)
+      .spike([2, 5.9, z * 11.8], [-.5, 10.6, z * 15.1], 1.15, 5);
+  });
 
-    m.on('root').ink(INK, 0, .5).box(5.2, 2.6, 10.4, { x: 2.6, y: 21, bv: .4 });
-    m.ink(PINK, 1).box(.5, .7, 9.8, { x: 5.25, y: 21.3 });
-    both((s, z) => {
-      m.ink(CHROME, 0, 1).lathe([[1.65, 0], [1.65, .3]], 8, { x: 2.5, y: 22.3, z: z * 2.6 });
-      m.ink(z > 0 ? CYAN : PINK, 1).ring(1.15, .2, 8, 3, { x: 2.5, y: 22.7, z: z * 2.6 });
-    });
-    m.on('dj').ink(PINK, .35, .5).lathe([[1.4, 0], [1.9, 2.8], [1.2, 4]], 6, { sz: 1.3 });
-    m.ink(SK[1], 0, .15).ball(1.55, { x: .2, y: 5, n: 7, k: 4 });
-    m.ink(CYAN, 1).box(.7, .7, 2.6, { x: 1.45, y: 5.2 });
-    m.ink(ORANGE, .8).plate([[1.6, 5.8], [-.7, 6], [-2.4, 8.6], [.6, 7.5]], .7, { edge: .18 });
-    both((s, z) => {
-      m.ink(INK, 0, .5).ball(.8, { y: 5, z: z * 1.45, n: 6, k: 3 });
-      m.ink(CHROME, 0, 1).bar([0, 3.2, z * 1.6], [2.6, 2.8, z * 2.8], .65, .48, 5);
-    });
+  // Terraced cabinets leave the cone faces exposed from above.
+  both((s, z) => {
+    m.on('root').ink(BLACK, 0, .55)
+      .box(11.8, 3.7, 10.9, { x: 8.1, y: 6.4, z: z * 5.75, tx: .94, tz: .96 })
+      .box(10.3, 6.4, 10.1, { x: -1.9, y: 8, z: z * 7.15, tx: .95 })
+      .box(9.5, 9.2, 9.6, { x: -10.4, y: 9.4, z: z * 6.1, tx: .9, tz: .94 });
+    m.ink(PINK, .85)
+      .box(9, 1.3, .65, { x: -1.9, y: 10.7, z: z * 12.15 });
+    m.ink(ORANGE, .9)
+      .box(8.6, 1.4, .65, { x: -10.4, y: 13.1, z: z * 10.85 });
+  });
 
-    m.on('root').ink(CHROME, 0, 1).bar([-9, 17, -6], [-9, 26, -6], .35, .3, 5)
-      .bar([-9, 17, 6], [-9, 26, 6], .35, .3, 5)
-      .bar([-9, 25.8, -6.6], [-9, 25.8, 6.6], .3, .3, 5);
-    m.on('banner').team(.85).plate([[-5.8, 5.6], [5.8, 5.6], [5.8, .2], [3.2, 1.2], [0, -.6], [-3.2, 1.2], [-5.8, .2]], .35, { ry: PI / 2 });
-    m.ink(INK, 0, .5).plate([[-2.8, 4.8], [1.8, 4.8], [.4, 3.3], [2.8, 3.3], [-1.4, .5], [-.4, 2.6], [-2.8, 2.6]], .45, { ry: PI / 2 });
-    m.ink(HOT, 1).box(.55, .4, 11.8, { y: 5.5 });
-    m.on('fx').flash(0xff9ed6, 3.4, 11);
-  } });
+  // Broad emissive annuli surround deeply recessed graphite cones.
+  const woofer = (bone, x, y, z, r, side, tilt, colour, centre) => {
+    const o = { x, y, z, rx: side * tilt, rz: -.16, open: true };
+    const f = m.place(o);
+    const at = h => {
+      const p = f([0, h, 0]);
+      return { x: p[0], y: p[1], z: p[2], rx: side * tilt, rz: -.16 };
+    };
+    m.on(bone).ink(BLACK, 0, .65).lathe([
+      [r * .84, -2.15], [r, -.42], [r, .48]
+    ], 12, o);
+    m.ink(CHROME, .12, 1).lathe([
+      [r, .48], [r * .94, .78]
+    ], 12, o);
+    m.ink(colour, 1).lathe([
+      [r * .94, .78], [r * .72, .82]
+    ], 12, o);
+    m.ink(0x291937, .04, .8).lathe([
+      [r * .72, .82], [r * .59, .25], [r * .25, -.44]
+    ], 12, o);
+    m.ink(centre, 1).lathe([
+      [r * .31, -.38], [r * .29, .38], [0, .95]
+    ], 8, Object.assign(at(0), { open: true }));
+  };
+
+  both((s, z) => {
+    woofer('sub' + s, .65, 1.65, z * 1.1, 5.05, z, .24, PINK, CYAN);
+    woofer('root', -1.75, 12.15, z * 7.35, 4.75, z, .33, CYAN, HOT);
+    woofer('root', -10.3, 14.95, z * 6.15, 4.45, z, .28, PINK, ORANGE);
+  });
+
+  // Raised central DJ bridge.
+  m.on('root').ink(INK, 0, .65)
+    .box(6.6, 14.9, 5.1, { x: -2, y: 12.2, tx: .78, tz: .86 });
+  m.ink(PINK, .9)
+    .box(6.5, 1.25, 8.5, { x: -.6, y: 19.25, tx: 1.12 });
+  m.ink(BLACK, 0, .8)
+    .box(4.8, 2.25, 10.3, { x: 2.7, y: 20.95, tx: .88 });
+  m.ink(ORANGE, .95)
+    .box(.65, 1, 10.5, { x: 5, y: 21 });
+  both((s, z) => {
+    m.ink(CHROME, .1, 1)
+      .lathe([[1.82, 0], [1.82, .42]], 8, { x: 2.7, y: 22.05, z: z * 2.65 });
+    m.ink(z > 0 ? CYAN : PINK, 1)
+      .lathe([[1.5, 0], [.76, .12]], 8,
+        { x: 2.7, y: 22.5, z: z * 2.65, open: true });
+  });
+
+  m.on('dj').ink(PINK, .4, .65)
+    .lathe([[1.35, 0], [2, 2.9], [1.25, 4]], 6, { sz: 1.3 });
+  m.ink(SK[1], 0, .2).ball(1.65, { x: .2, y: 5, n: 6, k: 3 });
+  m.ink(CYAN, 1).box(.8, .9, 3, { x: 1.5, y: 5.15 });
+  m.ink(ORANGE, .95)
+    .plate([[1.65, 5.8], [-1, 5.9], [-3, 9.2], [.65, 7.9]], 1.2, {});
+  both((s, z) => {
+    m.ink(INK, 0, .7).box(1.7, 1.95, .85, { y: 5, z: z * 1.55 });
+    m.ink(CHROME, .12, 1)
+      .bar([0, 3.2, z * 1.65], [2.8, 2.75, z * 2.6], .75, .55, 4);
+  });
+
+  // The banner leans back so its team field survives a steep camera.
+  both((s, z) => {
+    m.on('root').ink(CHROME, .1, 1)
+      .bar([-8.5, 12, z * 5.9], [-11.6, 25.8, z * 5.9], .48, .4, 5);
+  });
+  m.on('banner').team(1)
+    .plate([[-6.3, 5.8], [6.3, 5.8], [6.3, -.4],
+      [3, .65], [0, -1.15], [-3, .65], [-6.3, -.4]],
+      .5, { ry: PI / 2, rx: .48 });
+  m.ink(INK, .05, .6)
+    .plate([[-2.3, 4.9], [2, 4.9], [.35, 3.1],
+      [2.4, 3.1], [-1.4, .15], [-.35, 2.25], [-2.5, 2.25]],
+      .65, { ry: PI / 2, rx: .48 });
+  m.ink(HOT, 1).box(.85, .7, 13, { x: -2.65, y: 5.15 });
+  m.on('fx').flash(0xff9ed6, 3.4, 11);
+} });
 });
 // ==== END UB models ====
 // 39a-models-synth.js: pale smooth machines with blue-white light in the seams.
@@ -35566,26 +35946,73 @@ const FS = `
     });
   } });
 
-  M.def('syn_mirror', { scale: 1.12, pace: 1.2, far: 270, plan: () => flyer({ size: .8, tilt: .06, dive: .65, crash: 1.4, muzzle: [5.1, .1, 0], extra: [['mirrors', 'root', 0, 0, 0], ['spark', 'root', 3.9, .1, 0]], more(P, c, t, w) {
-    const k = c === 'leap' || c[0] === 'a' ? Math.sin(PI * t) : 0;
-    P.r('mirrors', .18 * Math.sin(w), w, .12 * Math.cos(w)); P.s('mirrors', 1 + .22 * k); P.s('spark', 1 + .12 * Math.sin(w * 2) + .3 * k);
-  } }), build(m) {
-    m.on('root').ink(ASH, .03, 1).lathe([[0, -6.6], [3.9, -.55], [4.1, .15]], 6, { ph: 0, open: true });
-    m.ink(HOT, .08, 1).lathe([[4.1, .15], [3.1, 2.55], [0, 6.9]], 6, { ph: 0, open: true });
-    m.ink(SHELL, .03, 1).gem(3.55, 6.3, 4, { y: .4, ph: 0, sz: 1.19 });
-    m.team(.8).lathe([[4.15, -.55], [4.25, .15], [3.98, .65]], 6, { ph: 0, open: true });
-    m.ink(JOINT, 0, .9).lathe([[1.65, -.7], [1.8, .1], [1.25, .8]], 6, { x: 3.5, y: .1, rz: -PI / 2 });
-    m.on('spark').ink(GLOW, 1).gem(1.35, 1.4, 6, { rz: -PI / 2 }).ink(HOT, 1).gem(.65, .8, 4, { x: .9, rz: -PI / 2 });
-    m.on('mirrors');
-    for (let i = 0; i < 8; i++) {
-      const a = i * PI / 4, x = Math.cos(a) * 6.15, z = Math.sin(a) * 6.15, y = i % 2 ? -.65 : .65;
-      const o = { x, y, z, ry: -a, rz: i % 2 ? -.32 : .32 };
-      m.ink(i % 2 ? SHELL : HOT, .06, 1).box(.65, 3.7, 2.9, Object.assign({ tx: .5, tz: .55, sh: .55 }, o));
-      m.ink(ASH, 0, 1).box(.8, .65, 3, { x, y: y - 1.5, z, ry: -a });
-      if (i % 4 === 1) m.team(.9).box(.85, 1.05, 2.8, { x, y: y + .25, z, ry: -a });
+  // LOOK
+M.def('syn_mirror', { scale: 1.12, pace: 1.2, far: 270, plan: () => flyer({ size: .8, tilt: .06, dive: .65, crash: 1.4, muzzle: [5.1, .1, 0], extra: [['mirrors', 'root', 0, 0, 0], ['spark', 'root', 3.9, .1, 0]], more(P, c, t, w) {
+  const k = c === 'leap' || c[0] === 'a' ? Math.sin(PI * t) : 0;
+  P.r('mirrors', .18 * Math.sin(w), w, .12 * Math.cos(w)); P.s('mirrors', 1 + .22 * k); P.s('spark', 1 + .12 * Math.sin(w * 2) + .3 * k);
+} }), build(m) {
+  // Suspended diamond with a luminous equatorial seam.
+  m.on('root').ink(DUSK, .08, 1).lathe(
+    [[0, -3.45], [3.95, -.45]], 4,
+    { ph: 0, sz: 1.08, open: true });
+
+  m.ink(GLOW, 1, 1).lathe(
+    [[3.95, -.45], [4.18, .15], [3.9, .75]], 4,
+    { ph: 0, sz: 1.08, open: true });
+
+  m.ink(SHELL, .12, 1).lathe(
+    [[3.9, .75], [2.4, 1.65]], 4,
+    { ph: 0, sz: 1.08, open: true });
+
+  m.team(.95).lathe(
+    [[2.45, 1.6], [2.05, 2.05]], 4,
+    { ph: 0, sz: 1.08, open: true });
+
+  m.ink(GLOW, 1).gem(1.95, 2.15, 4,
+    { y: 1.95, ph: 0, sz: 1.08 });
+  m.ink(HOT, 1, 1).gem(.85, 1.15, 4,
+    { y: 3.22, ph: 0 });
+
+  m.on('spark').ink(GLOW, 1).gem(1.3, 1.5, 5,
+    { rz: -PI / 2 });
+  m.ink(HOT, 1).gem(.7, .95, 4,
+    { x: 1, rz: -PI / 2 });
+
+  // Six broad, shallow mirror diamonds with exposed luminous rims.
+  m.on('mirrors');
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3;
+    const large = i % 2 === 0;
+    const radius = large ? 6.55 : 6.15;
+    const x = Math.cos(a) * radius;
+    const z = Math.sin(a) * radius;
+    const y = large ? .85 : -.45;
+    const sx = large ? 1.42 : 1.24;
+    const sz = large ? .93 : .81;
+    const o = {
+      x, y, z, ry: -a, rz: large ? .29 : -.24,
+      sx, sz, ph: 0, open: true
+    };
+
+    // Dark underside gives the floating edges a distinct outline.
+    m.ink(ASH, .08, 1).lathe(
+      [[0, -.62], [2.25, -.18]], 4, o);
+
+    m.ink(GLOW, 1, 1).lathe(
+      [[2.25, -.18], [2.32, .15], [1.96, .31]], 4, o);
+
+    // Low pyramidal faces catch light independently as the rig spins.
+    m.ink(large ? HOT : SHELL, .16, 1).lathe(
+      [[1.96, .31], [0, .79]], 4, o);
+
+    if (i === 1 || i === 4) {
+      m.team(.95).lathe(
+        [[2.34, .16], [1.96, .34]], 4, o);
     }
-    m.on('fx').flash(GLOW, 1.1, 5);
-  } });
+  }
+
+  m.on('fx').flash(GLOW, 1.1, 5);
+} });
 
   M.def('syn_pylon', { scale: 1.54, pace: .65, plan: () => biped({ hold: 'shield', slow: .9, wide: 1.25, muzzle: [4, 0, 0], D: { hip: 5.8, ank: 1.2, thigh: 2.5, shin: 2.6, legZ: 2.25, sho: 5.6, shoZ: 2.6, neck: 13.5, arm: 2.8, fore: 3 }, extra: [['crown', 'chest', 0, 15.4, 0], ['finL', 'chest', 0, 5.2, -2.6], ['finR', 'chest', 0, 5.2, 2.6], ['wall', 'chest', 5.8, 4.5, 0]], more(P, c, t, w) {
     const k = c === 'brace' ? 1 : c[0] === 'a' ? Math.sin(PI * t) : .15;
@@ -35643,69 +36070,211 @@ const FS = `
     m.ink(GLOW, 1).lathe([[r * .5, h + .5], [r * .42, h + 1.05]], 6, o);
   };
 
-  M.def('syn_gridtitan', { scale: 2.5, pace: .58, plan: () => biped({ hold: 'cast', slow: 1, wide: 1.35, hunch: .05, muzzle: [6.9, .3, 0], D: { hip: 8.4, ank: 1.6, thigh: 3.6, shin: 3.8, legZ: 3.5, sho: 7.2, shoZ: 7.1, neck: 9.2, neckX: 2.1, arm: 4.6, fore: 4.8 }, extra: [['arc', 'chest', -1.4, 15.7, 0], ['reactor', 'chest', 4.55, 5.1, 0], ['charge', 'weapon', 6.2, .3, 0]], more(P, c, t, w) {
-    const k = c === 'fire' || c[0] === 'a' ? Math.sin(PI * t) : 0;
-    P.r('arc', 0, 0, .035 * Math.sin(w * 3) + .1 * k);
-    P.s('reactor', 1 + .08 * Math.sin(w * 2) + .2 * k);
-    P.s('charge', .75 + .15 * Math.sin(w * 3) + .65 * k);
-  } }), build(m, D) {
-    legs(m, D, { thigh: JOINT, shin: ASH, boot: DUSK, knee: SHELL, r: 2.35, flare: 1.18, foot: 1.75 });
-    both((s, z) => {
-      m.on('shin' + s).ink(SHELL, 0, .85).box(2.2, 3.9, 4.5, { x: 1.35, y: -1.8, tx: .85, tz: .85, sh: -.35, bv: .4 });
-      m.ink(JOINT, 0, .5).box(.45, 1.35, 4.1, { x: 2.5, y: -2.2 });
-      m.ink(0xffc447, .22, .6); for (let i = -1; i <= 1; i++) m.box(.25, 1.35, .65, { x: 2.8, y: -2.2, z: i * 1.25, rx: .4 });
-      m.on('foot' + s).ink(SHELL, 0, .8).box(3.2, 1.6, 4.1, { x: 2.25, y: -.6, tx: .65, sh: -.55 });
-    });
-    m.on('root').ink(JOINT, 0, .5).box(6.8, 3.6, 10.8, { y: -.15, tx: .85, tz: .9, bv: .65 });
-    m.ink(ASH, 0, .8).lathe([[3.5, .4], [3.9, 1.6], [3.3, 2.6]], 8, { sz: 1.3 });
-    m.on('chest').ink(DUSK, 0, .6).box(8.7, 8.9, 13.4, { y: 5.1, bv: .8 });
-    m.ink(SHELL, 0, .85).box(9.4, 1.65, 15.2, { y: 1.6, tx: .96, tz: .94, bv: .35 }).box(9.6, 1.7, 16.4, { y: 9.1, tx: .95, tz: .94, bv: .4 });
-    m.ink(JOINT, 0, .6).box(3.4, 7.4, 12.8, { x: -4.6, y: 5.3 });
-    for (let i = 0; i < 7; i++) m.ink(i % 2 ? ASH : SHELL, 0, .8).box(2.6, 6.9, .7, { x: -6, y: 5.35, z: -5.4 + i * 1.8, tx: .85 });
-    m.ink(GLOW, .95).box(.5, 1, 11.8, { x: -7.25, y: 5.6 });
-    both((s, z) => {
-      m.on('chest').ink(SHELL, 0, .85).box(2.4, 6.8, 3.1, { x: 3.65, y: 5.2, z: z * 5.05, tx: .92, bv: .4 });
-      m.ink(JOINT, 0, .6).box(.65, 5.2, 2.3, { x: 4.9, y: 5.3, z: z * 5.1 });
-      m.ink(0xffc447, .25, .55); for (let i = 0; i < 3; i++) m.box(.38, .85, 2.45, { x: 5.27, y: 3.7 + i * 1.55, z: z * 5.1, rx: z * .38 });
-      m.ink(ASH, 0, .8).box(7.6, 2.1, 5.5, { x: -.4, y: 8.8, z: z * 7.1, tx: .87, tz: .9, bv: .45 });
-      m.team(.85).box(6.8, 1.15, 1.3, { x: -.4, y: 9.5, z: z * 9.35 });
-      m.ink(JOINT, 0, .6).lathe([[2.65, 9.6], [2.4, 10.5]], 7, { x: -1.4, z: z * 6.8 });
-      uaStack(m, -1.4, 10.3, z * 6.8, 2.35, 4, 1.1);
-      uaStack(m, 2.25, 9.65, z * 7.55, 1.55, 3, 1.05, z * .38);
-      m.ink(HOT, .1, .95).spike([2.25, 13.15, z * 8.95], [2.25, 16.8, z * 10.8], 1.05, 5);
-      m.ink(GLOW, 1).bar([2.25, 13.55, z * 9.1], [2.25, 14.15, z * 9.4], .93, .77, 5);
-      m.ink(JOINT, 0, .7).bar([-1.4, 15.4, z * 6.8], [-3.8, 12.8, z * 4.3], .45, .45, 5).bar([-3.8, 12.8, z * 4.3], [-4.6, 9.5, z * 3.6], .45, .45, 5);
-    });
-    m.ink(JOINT, 0, .85).box(1.3, 6.2, 6.8, { x: 4.05, y: 5.1, bv: .45 });
-    m.ink(GLOW, .9, .95).box(.45, 4.9, 5.5, { x: 4.8, y: 5.1 });
-    m.ink(DUSK, 0, .8); for (let i = -1; i <= 1; i += 2) m.box(.55, 5.1, .5, { x: 5, y: 5.1, z: i * 1.75 });
-    m.on('reactor').ink(HOT, 1).gem(1.7, 2.3, 4, { x: .65, sx: .55 });
-    m.on('chest').ink(ASH, 0, .8).box(4.8, 2.4, 5.2, { x: .65, y: 10.55, tx: .8, tz: .8, bv: .45 });
-    m.ink(JOINT, 0, .7).box(1.4, 1.6, 4.5, { x: 3, y: 10.65 });
-    m.team(.95).box(.55, .85, 3.8, { x: 3.8, y: 10.7 });
-    m.on('arc').ink(GLOW, 1);
-    const uaCable = [[0, 0, -6.8], [.3, 1.8, -4.4], [-.3, 1.1, -2.2], [.4, 3.3, .2], [0, 1.35, 2.6], [.3, 2.1, 4.6], [0, 0, 6.8]];
-    for (let i = 1; i < uaCable.length; i++) m.bar(uaCable[i - 1], uaCable[i], .24, .24, 4);
-    m.ink(HOT, 1).bar([0, 0, -6.8], [-1.2, -1.8, -3.2], .16, .16, 3).bar([-1.2, -1.8, -3.2], [-1.5, -2.2, 0], .16, .16, 3).bar([-1.5, -2.2, 0], [-1.2, -1.8, 3.2], .16, .16, 3).bar([-1.2, -1.8, 3.2], [0, 0, 6.8], .16, .16, 3);
-    both((s, z) => {
-      m.on('arm' + s).ink(JOINT, 0, .55).bar([0, .5, 0], [0, -D.arm, 0], 1.9, 1.65, 6);
-      m.ink(ASH, 0, .8).box(3.9, 3.6, 4.2, { y: -1.5, tx: 1.1, tz: 1.15, bv: .45 });
-      m.on('fore' + s).ink(DUSK, 0, .65).bar([0, .35, 0], [0, -D.fore, 0], 1.7, 2.15, 6);
-      m.ink(SHELL, 0, .9).box(4.1, 3.8, 4.1, { y: -2.1, tx: .8, tz: .8, bv: .4 });
-      m.ink(GLOW, .95).lathe([[2.25, -4.5], [2.25, -3.8]], 6);
-    });
-    m.on('off').ink(ASH, 0, .85).box(4.4, 4.6, 4.4, { x: .6, bv: .65 });
-    m.ink(JOINT, 0, .7).box(1.4, 4, 4.7, { x: 2.45 }).ink(GLOW, 1).box(.55, 2.8, 2.8, { x: 3.25 });
-    m.on('weapon').ink(JOINT, 0, .7).lathe([[2.1, -1.3], [2.45, .5], [1.2, 1.6], [.8, 6.2]], 7, { y: .3, rz: -PI / 2 });
-    for (let i = 0; i < 4; i++) {
-      const x = 1 + i * 1.25, r = 2.55 - i * .27;
-      m.ink(i % 2 ? HOT : SHELL, .04, .95).lathe([[r * .65, x], [r, x + .2], [r * .9, x + .6], [r * .5, x + .85]], 6, { y: .3, rz: -PI / 2 });
+  // LOOK
+M.def('syn_gridtitan', { scale: 2.78, pace: .58, plan: () => biped({ hold: 'cast', slow: 1, wide: 1.35, hunch: .05, muzzle: [6.9, .3, 0], D: { hip: 8.4, ank: 1.6, thigh: 3.6, shin: 3.8, legZ: 3.5, sho: 7.2, shoZ: 7.1, neck: 9.2, neckX: 2.1, arm: 4.6, fore: 4.8 }, extra: [['arc', 'chest', -1.4, 15.7, 0], ['reactor', 'chest', 4.55, 5.1, 0], ['charge', 'weapon', 6.2, .3, 0]], more(P, c, t, w) {
+  const k = c === 'fire' || c[0] === 'a' ? Math.sin(PI * t) : 0;
+  P.r('arc', 0, 0, .035 * Math.sin(w * 3) + .1 * k);
+  P.s('reactor', 1 + .08 * Math.sin(w * 2) + .2 * k);
+  P.s('charge', .75 + .15 * Math.sin(w * 3) + .65 * k);
+} }), build(m, D) {
+  const WHITE = 0xf1f6ff, VOID = 0x101d32;
+
+  legs(m, D, {
+    thigh: JOINT, shin: DUSK, boot: JOINT, knee: SHELL,
+    r: 2.5, flare: 1.24, foot: 1.85
+  });
+  both((s, z) => {
+    m.on('shin' + s).ink(SHELL, .04, .85)
+      .box(2.65, 4.15, 4.8, { x: 1.45, y: -1.65, tx: .78, tz: .84, sh: -.45 });
+    m.ink(VOID, 0, .6)
+      .box(.55, 2.65, 2, { x: 2.75, y: -1.95 });
+    m.ink(GLOW, 1)
+      .box(.5, 2.4, .85, { x: 3.05, y: -1.85 });
+    m.on('foot' + s).ink(WHITE, .04, .85)
+      .box(3.8, 1.95, 4.55, { x: 2.35, y: -.45, tx: .65, sh: -.65 });
+  });
+
+  m.on('root').ink(JOINT, 0, .6)
+    .box(7.7, 3.8, 11.8, { y: -.25, tx: .8, tz: .88 });
+  m.ink(ASH, .03, .8)
+    .lathe([[3.5, .15], [4.2, 1.4], [3.5, 2.7]], 6, { sz: 1.35 });
+
+  // Deep central chassis and flared white breastplates.
+  m.on('chest').ink(VOID, 0, .55)
+    .box(8.8, 9.5, 12.7, { y: 5, tx: 1.05, tz: 1.18 });
+  m.ink(SHELL, .05, .85)
+    .box(9.3, 1.65, 13.7, { y: 1.45, tx: .88, tz: .9 });
+  m.ink(JOINT, 0, .65)
+    .box(3.6, 8, 12.8, { x: -4.85, y: 5.5, tx: 1.12 });
+  m.ink(GLOW, .95)
+    .box(1, 1.35, 12.4, { x: -6.55, y: 6.15 });
+
+  both((s, z) => {
+    m.on('chest').ink(WHITE, .05, .9)
+      .box(3.7, 7.75, 3.9, {
+        x: 3.35, y: 5.5, z: z * 5.35, tx: 1.12, tz: 1.2, sh: -.65
+      });
+    m.ink(JOINT, 0, .65)
+      .box(.75, 6.6, 2.2, { x: 5.1, y: 5.7, z: z * 5.45, sh: -.45 });
+    m.ink(GLOW, 1)
+      .box(.72, 5.5, 1.03, { x: 5.48, y: 5.8, z: z * 5.45, sh: -.45 })
+      .box(3.55, .55, 1.1, { x: 3.4, y: 9.5, z: z * 5.45 });
+    m.ink(ASH, .04, .8)
+      .box(3.5, 7.7, 3.1, { x: -5.15, y: 5.85, z: z * 4.3, tx: 1.15 });
+    m.ink(GLOW, .95)
+      .box(1.15, 6.9, 1.1, { x: -6.7, y: 6.1, z: z * 4.3 });
+
+    // Oversized wing-shaped shoulder armour.
+    const shoulder = (y, x, w, d) => [
+      [x + w, y, z * 8.35 + d * .6],
+      [x + w, y, z * 8.35 - d * .6],
+      [x + w * .46, y, z * 8.35 - d],
+      [x - w, y, z * 8.35 - d],
+      [x - w, y, z * 8.35 + d],
+      [x + w * .46, y, z * 8.35 + d]
+    ];
+    m.ink(JOINT, 0, .65).loft([
+      shoulder(6.3, -.5, 4.3, 3.8),
+      shoulder(8.5, -.65, 5.35, 4.7)
+    ], {});
+    m.ink(WHITE, .06, .9).loft([
+      shoulder(8.35, -.65, 5.45, 4.75),
+      shoulder(10.7, -.85, 4.9, 4.45),
+      shoulder(11.5, -1, 4.15, 3.95)
+    ], {});
+    m.team(.95)
+      .box(7.6, .85, 2.05, { x: -.9, y: 11.55, z: z * 11.4 });
+    m.ink(JOINT, 0, .7)
+      .box(6.8, .7, 2.05, { x: -.75, y: 11.55, z: z * 5.7 });
+    m.ink(GLOW, 1)
+      .box(6.15, .65, 1.1, { x: -.75, y: 11.95, z: z * 5.7 });
+
+    // One large readable Tesla coil per shoulder.
+    const x = -1.4, d = z * 8.65;
+    m.ink(VOID, 0, .7).lathe([
+      [3.45, 11.35], [3.15, 12.65],
+      [1.55, 13.15], [1.35, 20.15]
+    ], 8, { x, z: d });
+    m.ink(GLOW, 1).lathe([
+      [1.72, 12.85], [1.52, 19.8]
+    ], 8, { x, z: d, open: true });
+
+    for (let i = 0; i < 3; i++) {
+      const y = 13.1 + i * 2.05;
+      const r = 3.15 - i * .24;
+      m.ink(i === 1 ? SHELL : WHITE, .08, .95).lathe([
+        [r * .65, y], [r, y + .3], [r * .89, y + .95]
+      ], 8, { x, z: d });
+      m.ink(JOINT, 0, .8).lathe([
+        [r * .9, y + .95], [r * .76, y + 1.26]
+      ], 8, { x, z: d, open: true });
     }
-    m.ink(GLOW, 1).lathe([[1.2, 5.6], [.85, 6.6]], 6, { y: .3, rz: -PI / 2 });
-    m.on('charge').ink(HOT, 1).gem(1.3, 1.6, 5, { rz: -PI / 2 });
-    m.on('fx').flash(0xa7f8ff, 2.4, 12);
-  } });
-  // ==== END UA models ====
+
+    m.ink(GLOW, 1).lathe([
+      [1.7, 18.9], [2.65, 19.55], [2.45, 20.55], [1.2, 21.3]
+    ], 8, { x, z: d });
+    m.ink(HOT, 1)
+      .gem(1.6, 2.35, 6, { x, y: 20.75, z: d });
+    m.ink(JOINT, .02, .7)
+      .bar([-4.6, 10.4, z * 9.6], [-4.85, 15.4, z * 11.9], 1.15, .68, 5);
+    m.ink(GLOW, 1)
+      .spike([-4.85, 15.1, z * 11.8], [-5.3, 20.1, z * 13.7], .88, 5);
+  });
+
+  // Recessed reactor ring tilted toward the overhead camera.
+  m.on('chest').ink(VOID, 0, .75)
+    .lathe([[3.95, -.9], [4.05, .55], [3.55, 1.1]], 8,
+      { x: 4.15, y: 5.35, rz: -1.16 });
+  m.ink(SHELL, .08, .9)
+    .lathe([[3.6, 0], [3.15, .5]], 8,
+      { x: 5.1, y: 5.75, rz: -1.16, open: true });
+  m.on('reactor').ink(GLOW, 1)
+    .ring(2.48, .55, 10, 3, { x: 1.2, y: .65, rz: -1.16 });
+  m.ink(GLOW, 1)
+    .gem(2.2, 2.4, 6, { x: 1.4, y: .7, rz: -1.16 });
+  m.ink(HOT, 1)
+    .gem(1.3, 1.65, 5, { x: 2.65, y: 1.25, rz: -1.16 });
+
+  // Small recessed helmet framed by the shoulders.
+  m.on('chest').ink(JOINT, 0, .7)
+    .box(5.8, 3.7, 6.4, { x: .95, y: 10.65, tx: .85, tz: .85 });
+  m.ink(WHITE, .05, .9)
+    .box(5.35, 2.55, 5.8, { x: .9, y: 12.25, tx: .77, tz: .78, sh: -.5 });
+  m.ink(VOID, 0, .7)
+    .box(1.4, 1.9, 5.1, { x: 3.35, y: 11.7 });
+  m.team(1)
+    .box(.75, 1.1, 4.75, { x: 4.05, y: 11.9 })
+    .box(3.8, .55, 2.4, { x: .6, y: 13.65 });
+
+  // The crown zigzags in height and depth for a visible overhead bolt.
+  m.on('arc');
+  const bolt = (points, r, colour) => {
+    m.ink(colour, 1);
+    for (let i = 1; i < points.length; i++) {
+      m.bar(points[i - 1], points[i], r, r, 4);
+    }
+  };
+  bolt([
+    [0, 4.9, -8.65], [2.4, 6.8, -5.5],
+    [-1.15, 6.2, -3.5], [2.8, 8.2, -.65],
+    [-1.9, 6.5, 2.15], [1.25, 7.3, 4.9],
+    [0, 4.9, 8.65]
+  ], .68, GLOW);
+  bolt([
+    [0, 4.8, -8.65], [-3.3, 3.3, -5.3],
+    [-2.3, 4.45, -2.5], [-5.1, 3.2, .65],
+    [-2.4, 4.7, 4.15], [0, 4.8, 8.65]
+  ], .39, HOT);
+  bolt([
+    [2.8, 8.2, -.65], [4.9, 6.75, .25],
+    [4.15, 6.3, 2.5], [7, 5.1, 3.7]
+  ], .42, HOT);
+
+  // Heavy gauntlets with continuous luminous cuffs.
+  both((s, z) => {
+    m.on('arm' + s).ink(JOINT, 0, .6)
+      .bar([0, .7, 0], [0, -D.arm, 0], 2.3, 1.95, 6);
+    m.ink(SHELL, .04, .85)
+      .box(4.65, 3.85, 5.1, { y: -1.65, tx: 1.12, tz: 1.18 });
+    m.ink(GLOW, .95)
+      .box(3.8, 1.05, .75, { y: -1.6, z: z * 2.55 });
+
+    m.on('fore' + s).ink(VOID, 0, .7)
+      .bar([0, .5, 0], [0, -D.fore, 0], 2, 2.65, 6);
+    m.ink(WHITE, .05, .9)
+      .box(5, 3.95, 5, { y: -2.05, tx: .78, tz: .8 });
+    m.ink(JOINT, 0, .7)
+      .box(1.85, 3.7, .7, { y: -2, z: z * 2.4 });
+    m.ink(GLOW, 1)
+      .box(.95, 3.7, .72, { y: -2, z: z * 2.75 })
+      .lathe([[2.8, -4.85], [2.7, -3.85]], 6);
+  });
+
+  m.on('off').ink(SHELL, .04, .9)
+    .box(5.15, 4.95, 5.15, { x: .6, tx: .84, tz: .9 });
+  m.ink(JOINT, 0, .75)
+    .box(1.55, 4.4, 5.3, { x: 2.75 });
+  m.ink(GLOW, 1)
+    .box(.75, 3.05, 3.6, { x: 3.6 });
+
+  m.on('weapon').ink(VOID, 0, .75)
+    .lathe([[2.45, -1.4], [2.8, .55], [1.4, 1.7], [1.1, 6.2]],
+      6, { y: .3, rz: -PI / 2 });
+  for (let i = 0; i < 3; i++) {
+    const x = .8 + i * 1.65, r = 2.95 - i * .38;
+    m.ink(WHITE, .06, .95).lathe([
+      [r * .65, x], [r, x + .32], [r * .82, x + 1]
+    ], 6, { y: .3, rz: -PI / 2 });
+    m.ink(GLOW, 1).lathe([
+      [r * .76, x + 1], [r * .72, x + 1.5]
+    ], 6, { y: .3, rz: -PI / 2, open: true });
+  }
+  m.on('charge').ink(GLOW, 1)
+    .gem(2, 2.25, 6, { rz: -PI / 2 });
+  m.ink(HOT, 1)
+    .gem(1.15, 1.9, 5, { x: 1, rz: -PI / 2 });
+  m.on('fx').flash(0xa7f8ff, 2.4, 12);
+} });
 });
 // 39a-models-vanguard.js: blue-white power armour, drilled and heavy.
 (window.MODEL_DEFS = window.MODEL_DEFS || []).push((M, K) => {
@@ -35823,41 +36392,76 @@ const FS = `
     });
   }
 
-  M.def('van_shock', { scale: 1.24, pace: .94, plan: () => biped({ hold: 'sword', hunch: .16, wide: 1.12, D: { shoZ: 4.2, legZ: 1.9, neckX: .9, neck: 7.1 },
-    extra: [['arc', 'weapon', 7.1, 0, 0]], more(P, clip, t, w) {
-      const strike = clip[0] === 'a' ? Math.sin(t * PI) : 0;
-      P.s('arc', .85 + .15 * Math.sin(w * 5) + .42 * strike); P.r('arc', 0, 0, w * 2);
-    } }), build(m, D) {
-    uaFrame(m, D, { c: DEEP, shin: BLUE, knee: WHITE, fore: STEEL, r: 1.55, w: 1.3 });
-    // Forward-set breach mask and overlapping shoulder armour.
-    m.on('chest').ink(WHITE, 0, .7).box(1.7, 3.8, 5.6, { x: 2.45, y: 4.65, tz: 1.12, rz: .14 });
-    m.ink(AMBER, .6).box(.5, .65, 2.2, { x: 3.35, y: 4.6 });
-    both((s, z) => {
-      m.on('chest').ink(BLUE, 0, .7).box(5.5, 3.4, 3.8, { x: .3, y: 6.8, z: z * 4.45, rx: z * .34, tx: .72, tz: .8 });
-      m.team(.7).box(4.5, .65, 3.2, { x: .3, y: 8.15, z: z * 4.93, rx: z * .34 });
-    });
-    m.on('head').ink(DEEP, 0, .75).lathe([[2.15, -.4], [2.85, 1.4], [2.7, 3.6], [1.8, 4.4]], 6, { sx: 1.12 });
-    m.ink(WHITE, 0, .65).box(1.65, 3.8, 4.35, { x: 2.05, y: 1.85, tx: .85, tz: 1.1, sh: .25 });
-    m.ink(INK).box(.65, 1.15, 4.6, { x: 2.87, y: 2.35 });
-    m.ink(ICE, 1).box(.35, .43, 4.05, { x: 3.24, y: 2.4 });
-    m.ink(GUN).box(.7, 1.2, 2.6, { x: 2.9, y: .65, tz: 1.2 });
-    // Short, clipped riot buckler fixed to the left forearm.
-    m.on('foreL').ink(WHITE, 0, .7).plate([[-2.5, .8], [1.8, .8], [2.7, -.3], [2.25, -5.3], [0, -6.2], [-2.5, -4.8]], 1.05, { z: -1.65 });
-    m.ink(DEEP, 0, .6).box(3.9, 4.7, .45, { y: -2.15, z: -2.23, tx: 1.15 });
-    m.team(.8).box(4.6, .95, .55, { y: -.65, z: -2.48 });
-    // Insulated grip, capacitor and oversized live electrodes.
-    m.on('weapon').ink(INK).bar([-1.5, 0, 0], [4.8, 0, 0], .58, .68, 5);
-    m.ink(STEEL, 0, .8).bar([3.5, 0, 0], [5.4, 0, 0], 1.15, 1.45, 6);
-    m.ink(AMBER, .65).box(.7, 2.45, 2.45, { x: 4.25 });
-    m.ink(ICE, 1).bar([5.2, 0, 0], [9.4, 0, 0], 1.48, 1.18, 6);
-    m.ink(DEEP, 0, .7).bar([9.15, 0, 0], [9.8, 0, 0], 1.42, 1.25, 6);
-    m.on('arc').ink(0xeaffff, 1);
-    both((s, z) => {
-      m.bar([-1.9, z * 1.1, 0], [-.35, z * 2.2, .4], .24, .16, 3)
-        .bar([-.35, z * 2.2, .4], [.35, z * 1.55, -.3], .16, .23, 3)
-        .bar([.35, z * 1.55, -.3], [2.2, z * .95, 0], .23, .1, 3);
-    });
-  } });
+  // LOOK
+M.def('van_shock', { scale: 1.24, pace: .94, plan: () => biped({ hold: 'sword', hunch: .16, wide: 1.12, D: { shoZ: 4.2, legZ: 1.9, neckX: .9, neck: 7.1 },
+  extra: [['arc', 'weapon', 7.1, 0, 0]], more(P, clip, t, w) {
+    const strike = clip[0] === 'a' ? Math.sin(t * PI) : 0;
+    P.s('arc', .85 + .15 * Math.sin(w * 5) + .42 * strike); P.r('arc', 0, 0, w * 2);
+  } }), build(m, D) {
+  uaFrame(m, D, { c: DEEP, shin: BLUE, knee: WHITE, fore: STEEL, r: 1.55, w: 1.3 });
+
+  // Heavy forward breastplate and overlapping riot pauldrons.
+  m.on('chest').ink(WHITE, 0, .8).box(2.35, 4.65, 6.65,
+    { x: 2.45, y: 4.65, tz: 1.14, tx: .78, rz: .14 });
+
+  both((s, z) => {
+    m.on('chest').ink(BLUE, .04, .8).box(6.45, 4.15, 4.75,
+      { x: .3, y: 6.9, z: z * 4.8, rx: z * .31, tx: .78, tz: .84 });
+    m.team(.9).box(5.05, .72, 3.65,
+      { x: .15, y: 8.67, z: z * 5.38, rx: z * .31, tx: .86 });
+    m.ink(WHITE, .04, .8).box(1.05, 1.1, 4.15,
+      { x: 2.72, y: 8.05, z: z * 5.15, rx: z * .31, rz: -.22 });
+  });
+
+  // Enclosed breach helmet with a single luminous eye slit.
+  m.on('head').ink(DEEP, 0, .8).lathe(
+    [[2.4, -.4], [3.05, 1.65], [2.25, 4.55]], 6,
+    { sx: 1.1 });
+
+  m.ink(WHITE, .03, .75).box(1.85, 4.05, 4.85,
+    { x: 2.1, y: 1.95, tx: .85, tz: 1.08, sh: .22 });
+  m.ink(INK).box(.78, 1.65, 5,
+    { x: 2.98, y: 2.55, tz: .9 });
+  m.ink(ICE, 1).box(.4, .65, 4.4,
+    { x: 3.42, y: 2.65 });
+
+  // Full-height, clipped riot shield with a projecting upper lip.
+  m.on('foreL').ink(WHITE, .03, .8).plate([
+    [-3.75, 1.75], [2.75, 1.75], [3.85, .35],
+    [3.35, -6.5], [0, -7.65], [-3.75, -6.1]
+  ], 1.4, { z: -2.25 });
+
+  m.ink(DEEP, 0, .75).box(6.3, 6.75, .65,
+    { y: -2.4, z: -3.05, tx: 1.04 });
+  m.team(.95).box(6.65, 1.4, .78,
+    { y: .35, z: -3.32 });
+
+  m.ink(AMBER, .85).box(1.2, 3.65, .4,
+    { x: -1.15, y: -3.3, z: -3.52, rz: -.48 })
+    .box(1.2, 3.65, .4,
+      { x: 1.15, y: -3.3, z: -3.52, rz: -.48 });
+
+  // Oversized insulated capacitor and a long live stun rod.
+  m.on('weapon').ink(INK).bar(
+    [-1.65, 0, 0], [4.4, 0, 0], .72, .8, 4);
+  m.ink(GUN, 0, .9).bar(
+    [3.05, 0, 0], [5.05, 0, 0], 1.55, 1.72, 4);
+  m.ink(AMBER, .9).box(.85, 2.65, 2.65,
+    { x: 4.25 });
+
+  m.ink(ICE, 1).bar(
+    [4.85, 0, 0], [11.25, 0, 0], 1.82, 1.42, 5);
+  m.ink(DEEP, 0, .85).bar(
+    [10.95, 0, 0], [11.65, 0, 0], 1.65, 1.38, 4);
+
+  m.on('arc').ink(0xeaffff, 1);
+  both((s, z) => {
+    m.bar([-2.05, z * 1.05, 0], [.15, z * 2.75, .35],
+      .38, .25, 3, { open: true })
+      .bar([.15, z * 2.75, .35], [3.6, z * 1.05, -.15],
+        .27, .16, 3, { open: true });
+  });
+} });
 
   M.def('van_droppod', { scale: 1.19, pace: 1.04, plan: () => biped({ hold: 'rifle', hunch: .09, muzzle: [6.8, .45, 0], D: { shoZ: 4 },
     extra: [['heat', 'chest', -4.45, 4.5, 0]], more(P, clip, t, w) {
@@ -36164,32 +36768,103 @@ const FS = `
     m.on('fx').flash(LAMP, 1.2, 4.5);
   } });
 
-  M.def('zai_adjuster', { scale: 1, plan: () => flyer({ h: 10, tilt: .1, dive: .2, size: .7, rotors: [['ro1', -.6, 1.4, 5, 'y', 5], ['ro2', -.6, 1.4, -5, 'y', 5]], extra: [['screen', 'root', 4.8, .3, -2.8], ['arm', 'root', .6, -2, 0], ['tool', 'arm', 1.8, -2.2, 0]], muzzle: [6, -4, 0], crash: 1.2, more(P, c, t, w) {
-    const a = c[0] === 'a' ? K.key(t, [[0, 0], [.24, -.35], [.44, .6], [.72, .35], [1, 0]]) : 0;
-    P.o('screen', Math.cos(w) * .25, Math.sin(w * 1.5) * .4, 0).r('screen', 0, 0, .3 + Math.sin(w) * .08);
-    P.r('arm', -.15 + Math.sin(w * 1.4) * .1 + a).r('tool', .15 - a * .6 + Math.sin(w * 1.4 + .8) * .1);
-  } }), build(m) {
-    m.on('root').ink(BLACK, 0, 1).lathe([[1.2, -4.4], [2.3, -2.6], [2.6, .8], [2, 3], [.8, 4.2]], 8, { rz: -PI / 2, sx: .88 });
-    m.ink(GOLD, .35, 1).lathe([[2.42, -1.8], [2.55, -1]], 8, { rz: -PI / 2, sx: .9, open: true }).box(5.6, .55, 4.8, { y: -.35, x: -.4, tx: .85 });
-    m.ink(COAL, 0, .8).box(2.4, 1.65, 3.6, { x: 3, y: .2, bv: .4 }).ink(LAMP, 1).box(.5, .7, 2.8, { x: 4.25, y: .3, tz: .8 });
-    m.ink(SLATE, 0, .8).box(3.8, .85, 2.8, { x: -.6, y: 2, tx: .75, bv: .25 });
-    m.team(.85).box(3.1, .4, 1.3, { x: -.6, y: 2.5 });
-    m.ink(GOLD, .3, 1).bar([-2.8, 1.2, 0], [-3.6, 3.6, 0], .22, .14, 4).ink(AMBER, 1).ball(.48, { x: -3.6, y: 3.6, n: 5, k: 3 });
-    both((s, z) => {
-      m.on('root').ink(COAL, 0, .8).bar([-.6, .5, z * 1.8], [-.6, 1.2, z * 4.8], .68, .45, 5);
-      m.ink(BLACK, 0, 1).ring(2.65, .5, 10, 4, { x: -.6, y: 1.1, z: z * 5 });
-      m.ink(GOLD, .4, 1).ring(2.68, .2, 10, 3, { x: -.6, y: 1.55, z: z * 5 });
-      m.team(.8).box(1.8, .65, .65, { x: -.6, y: 1.2, z: z * 7.65 });
-      m.ink(GOLD, .3, 1).lathe([[.6, -.4], [.5, .5]], 6, { x: -.6, y: 1.2, z: z * 5 });
+  // LOOK
+M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: .2, size: .7, rotors: [['ro1', -.6, 1.4, 5, 'y', 5], ['ro2', -.6, 1.4, -5, 'y', 5]], extra: [['screen', 'root', 4.8, .3, -2.8], ['arm', 'root', .6, -2, 0], ['tool', 'arm', 1.8, -2.2, 0]], muzzle: [6, -4, 0], crash: 1.2, more(P, c, t, w) {
+  const a = c[0] === 'a' ? K.key(t, [[0, 0], [.24, -.35], [.44, .6], [.72, .35], [1, 0]]) : 0;
+  P.o('screen', Math.cos(w) * .25, Math.sin(w * 1.5) * .4, 0).r('screen', 0, 0, .3 + Math.sin(w) * .08);
+  P.r('arm', -.15 + Math.sin(w * 1.4) * .1 + a).r('tool', .15 - a * .6 + Math.sin(w * 1.4 + .8) * .1);
+} }), build(m) {
+  // Broad executive-black airframe with a gold waist and roof rails.
+  m.on('root').ink(BLACK, 0, 1).lathe([
+    [1.8, -5.1], [3.15, -3.1], [3.25, 1.6], [1.85, 4.7]
+  ], 8, { rz: -PI / 2, sx: .87 });
+
+  m.ink(GOLD, .38, 1).lathe([[3.23, -2.9], [3.3, -1.95]], 8,
+    { rz: -PI / 2, sx: .89, open: true });
+
+  m.ink(COAL, 0, .9).box(2.6, 2.15, 4.25,
+    { x: 3.25, y: .25, tx: .82, tz: .8 });
+  m.ink(AMBER, .95).box(.55, .8, 3.5,
+    { x: 4.55, y: .65, tz: .82 });
+
+  m.ink(COAL, 0, 1).box(5.8, 1.05, 4.1,
+    { x: -.65, y: 2.65, tx: .78, tz: .8 });
+  m.team(.95).box(3.9, .42, 2.05,
+    { x: -.6, y: 3.24, tx: .82 });
+
+  both((s, z) => {
+    m.on('root').ink(GOLD, .48, 1).box(5.4, .45, .55,
+      { x: -.65, y: 2.98, z: z * 1.75, tx: .8 });
+
+    m.ink(COAL, 0, .85).box(2.05, 1.05, 3.7,
+      { x: -.6, y: .7, z: z * 3.55, rx: -z * .19, tx: .7 });
+
+    // Dark duct, continuous illuminated lip and exposed motor.
+    m.ink(BLACK, .02, 1).ring(3.02, .54, 12, 4,
+      { x: -.6, y: 1.05, z: z * 5 });
+    m.ink(GOLD, .68, 1).ring(3.04, .25, 12, 3,
+      { x: -.6, y: 1.58, z: z * 5 });
+
+    m.team(.9).box(2.25, .65, .85,
+      { x: -.6, y: 1.55, z: z * 8.02, tx: .8 });
+    m.ink(COAL, 0, 1).lathe([[.9, -.65], [.7, .45]], 5,
+      { x: -.6, y: 1.2, z: z * 5 });
+  });
+
+  ['ro1', 'ro2'].forEach(r => {
+    m.on(r).ink(STEEL, .2, 1).box(5.05, .26, .85)
+      .box(.85, .26, 5.05);
+    m.ink(AMBER, .95).dome(.76,
+      { n: 5, k: 2, y: .16, sy: .75, thin: true });
+  });
+
+  // Tilt the contract toward the overhead camera.
+  m.on('screen');
+  const angle = .76;
+  const panel = (w, h, d, x, y, z) => {
+    m.box(w, h, d, {
+      x: 1.15 + x * Math.cos(angle) - y * Math.sin(angle),
+      y: 1.65 + x * Math.sin(angle) + y * Math.cos(angle),
+      z, rz: angle
     });
-    ['ro1', 'ro2'].forEach(r => m.on(r).ink(STEEL, .2, .8).box(4.45, .22, .65).box(.65, .22, 4.45).ink(AMBER, .8).dome(.46, { n: 5, k: 2, y: .12 }));
-    m.on('screen').ink(LAMP, .75).box(.2, 5.4, 4, { bv: .08 });
-    m.ink(GOLD, 1).box(.35, .4, 4.3, { y: 2.7 }).box(.4, .85, 1.9, { y: 2.95 }).box(.32, .3, 3, { y: 1.35 });
-    for (let i = 0; i < 3; i++) m.ink(AMBER, .95).box(.32, .26, 2.1 - i * .3, { x: .08, y: .45 - i * .9, z: .4 }).box(.36, .44, .44, { x: .08, y: .45 - i * .9, z: -1.3 });
-    m.on('arm').ink(COAL, 0, .8).ball(.85, { n: 6, k: 3 }).ink(GOLD, .3, 1).bar([0, 0, 0], [1.8, -2.2, 0], .65, .48, 6).ink(BLACK, 0, .9).ball(.72, { x: 1.8, y: -2.2, n: 6, k: 3 });
-    m.on('tool').ink(GOLD, .3, 1).bar([0, 0, 0], [3, -.5, 0], .54, .38, 6).ink(COAL, 0, .8).bar([2.5, -.42, 0], [3.3, -.55, 0], .65, .54, 6).ink(LAMP, 1).gem(.68, 1.1, 5, { x: 3.65, y: -.6, rz: -PI / 2 - .16 });
-    both((s, z) => m.ink(GOLD, .4, 1).spike([2.7, -.45, z * .45], [4, -.7, z * .7], .28, 4));
-  } });
+  };
+
+  m.ink(0x9a550e, .58, .85);
+  panel(.26, 6.15, 4.75, 0, 0, 0);
+  m.ink(GOLD, 1);
+  panel(.44, .58, 5.05, .05, 2.82, 0);
+  panel(.44, .4, 5.05, .05, -2.88, 0);
+  panel(.42, 5.85, .32, .05, 0, -2.28);
+  panel(.42, 5.85, .32, .05, 0, 2.28);
+
+  m.ink(LAMP, 1);
+  panel(.24, .65, 3.25, .24, 1.65, 0);
+  panel(.24, .36, 3.15, .24, .48, 0);
+  panel(.24, .36, 2.35, .24, -.38, -.4);
+
+  // Bright corporate approval seal.
+  m.ink(AMBER, 1);
+  panel(.29, 1.18, 1.18, .24, -1.65, 1.02);
+
+  // Articulated repair boom and forked welding head.
+  m.on('arm').ink(COAL, 0, 1).lathe(
+    [[1.05, -.68], [1.05, .68]], 5, { rx: PI / 2 });
+  m.ink(GOLD, .3, 1).bar([0, 0, 0], [1.8, -2.2, 0], .86, .65, 5);
+  m.ink(BLACK, 0, 1).lathe([[.98, -.8], [.98, .8]], 5,
+    { x: 1.8, y: -2.2, rx: PI / 2 });
+
+  m.on('tool').ink(GOLD, .4, 1).bar(
+    [0, 0, 0], [4.1, -.55, 0], .72, .58, 5);
+  m.ink(COAL, 0, 1).bar(
+    [3.3, -.44, 0], [4.55, -.62, 0], .98, .83, 5);
+  m.ink(LAMP, 1).gem(1.05, 1.65, 5,
+    { x: 5.05, y: -.7, rz: -PI / 2 - .14 });
+
+  both((s, z) => {
+    m.ink(GOLD, .5, 1).bar(
+      [3.65, -.5, z * .58], [5.55, -.78, z * 1.15], .39, .18, 4);
+  });
+} });
 
   M.def('zai_tether', { scale: 2.4, pace: .55, plan: () => crawler({ h: 14, heavy: true, l1: 9.2, l2: 12, arch: 1.45, out: .95, step: 4.2, bite: 5, legs: [[7.2, 0, 4.6, 11.6, 10.4, 0], [-7.2, 0, 4.6, -11.6, 10.4, .5]], gun: [9.6, 1.6, 0], muzzle: [16.4, 0, 0], extra: [['drum', 'root', -2, 8.6, 0], ['guide', 'root', 5.8, 6.4, 0]], more(P, c, t, w) {
     const a = c[0] === 'a' ? K.key(t, [[0, 0], [.25, -.3], [.44, 1.6], [.7, 1], [1, 0]]) : 0;
@@ -37459,6 +38134,14 @@ const FS = `
     const mem = (root.navigator && root.navigator.deviceMemory) || 4;
     return cores >= 6 && mem >= 4 ? 2 : cores >= 4 ? 1 : 0;
   }
+  // PERF: low graphics draws the ground without wet reflections (the ground is most of the GPU work in a battle).
+  function groundLow() {
+    if (!groundMat) return;
+    const low = gfxLevel === 0;
+    if (!!groundMat.defines.GFX_LOW === low) return;
+    if (low) groundMat.defines.GFX_LOW = 1; else delete groundMat.defines.GFX_LOW;
+    groundMat.needsUpdate = true;
+  }
   // gfx(): current level; gfx(0|1|2) fixes it; gfx('auto') lets the game choose again.
   function gfx(q) {
     if (q === undefined) return gfxLevel;
@@ -37468,6 +38151,7 @@ const FS = `
     if (save !== null) { try { root.localStorage.setItem(GFX_KEY, save); } catch (e) { /* private mode */ } }
     gfxSlow = gfxFrames = 0;
     if (post) post.setQuality(gfxLevel);
+    groundLow(); // PERF
     resize();
     return gfxLevel;
   }
@@ -37481,6 +38165,7 @@ const FS = `
       gfxLevel--;
       try { root.localStorage.setItem(GFX_KEY, 'auto:' + gfxLevel); } catch (e) { /* private mode */ }
       if (post) post.setQuality(gfxLevel);
+      groundLow(); // PERF
       resize();
     }
     gfxSlow = gfxFrames = 0;
@@ -37504,6 +38189,7 @@ const FS = `
   let badgeCache = Object.create(null);
   let smallFont = '', largeFont = '', markFont = '';
   let detailTexture = null;
+  let groundMat = null; // PERF: the ground material, so low graphics can switch off the wet reflections (5 of its 8 texture reads)
   let rangeSquad = null, blockedFrom = null, blockedTo = null;
   let previewFrom = null, previewTo = null, previewAt = -1;
   let previewBlocked = false;
@@ -39455,6 +40141,9 @@ const FS = `
           vec3 c = base * factor * vLight * .86;
           vec2 lu = (vW.xz - uLightRect.xy) * uLightRect.zw;
           vec3 L = texture2D(uLight, lu).rgb * 4.0;
+          #ifdef GFX_LOW
+          c = c * .975 + (base + vec3(.03, .032, .036)) * L * .85; // PERF: low graphics, dry ground (3 texture reads, no sin)
+          #else
           // Wet patches: darker, and they mirror the neon and the fires around them.
           float w = texture2D(wetMap, vW.xz / 620.0).r * .75 + texture2D(wetMap, vW.xz / 170.0 + .37).r * .35;
           float wet = smoothstep(.42, .72, w) * uWet * clamp(1.35 - (d - .45) * 2.2, 0.0, 1.0);
@@ -39465,12 +40154,14 @@ const FS = `
           c *= .8 + big * .35;
           c = c * (1.0 - wet * .45) + (base + vec3(.03, .032, .036)) * L * (.85 - wet * .3);
           c += (R * R * .2 + R * .14) * (wet * ripple + .06) + vec3(.01, .02, .04) * wet;
+          #endif
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
       depthTest: true, depthWrite: true, side: T.FrontSide
     });
+    groundMat = mat; groundLow(); // PERF
 
     const W = map.w, H = map.h;
     const cx = Math.max(1, Math.ceil(W / 600));
@@ -41347,7 +42038,7 @@ const FS = `
     badgeCache = Object.create(null);
     battle = map = deploy = null;
     bannerClear();
-    groundFX = glowFX = airFX = detailTexture = null;
+    groundFX = glowFX = airFX = detailTexture = null; groundMat = null; // PERF
     lightBase = lightNow = lightBytes = lightTex = null;
     lamps.length = 0;
     buildingColors = tankMesh = tankMatrix = null;
@@ -45675,7 +46366,7 @@ const FS = `
     if (root.Models && root.Models.eye) root.Models.eye(camera); // R2:imesh per-man culling
     for (let i = 0; i < groups.length; i++) {
       const g = groups[i];
-      if (g.model) { g.lean(sn, cs, seat); g.detail(zoom > 1.25); }
+      if (g.model) { g.lean(sn, cs, seat); g.detail(zoom > 1.25 && gfxLevel > 0); } // PERF: low graphics keeps the light models even close up
       g.finish(updateAttribute);
     }
     groundFX.finish();
@@ -46590,6 +47281,7 @@ const FS = `
       ultBlackout = 0;
       ultDim = 0;
       ultBattle = b;
+      lookWake = null; // LOOK
     }
   }
 
@@ -46623,7 +47315,8 @@ const FS = `
 
   function ultStep(dt, b) {
     ultSync(b);
-    const dimOn = b && b._story && b._story.vars && b._story.vars.blackout > b.t ? 1 : 0; // STORY: blackout dim
+    let dimOn = b && b._story && b._story.vars && b._story.vars.blackout > b.t ? 1 : 0; // STORY: blackout dim
+    if (!dimOn && b && b._ult && b._ult.dark && Math.max(b._ult.dark[0] || 0, b._ult.dark[1] || 0) > b.t) dimOn = .3; // LOOK: Kill Code keeps the city dim while the enemy is dark
     ultDim += (dimOn - ultDim) * Math.min(1, (dt || 0) * (dimOn ? 2.4 : .8));
     if (!b || !vfx) return;
     if (ultBlackout > 0) {
@@ -46650,6 +47343,37 @@ const FS = `
         }
       }
     }
+    lookAfter(dt, b); // LOOK
+  }
+
+  // LOOK: after-effects that stay on the squads while an ultimate lasts (throttled to 2.5 pulses/s, capped)
+  let lookWait = 0, lookWake = null;
+  function lookAlive(s) { return !!s && s.hp > 0 && s.state !== 'dead' && s.state !== 'gone' && s.state !== 'down' && s.state !== 'waiting'; }
+  function lookEach(b, side, cap, fn) { // up to cap live squads of a side that are on screen (hidden enemies stay hidden)
+    const t = b._teams && b._teams[side]; if (!t) return;
+    for (let i = 0, n = 0; i < t.length && n < cap; ++i) {
+      const s = t[i];
+      if (!lookAlive(s) || (s.hidden && s.side !== 0) || !onScreen(s.x, s.y, 50)) continue;
+      n++; fn(s, elevation(s.x, s.y));
+    }
+  }
+  function lookAfter(dt, b) {
+    if (tactical || !b._ult) return;
+    lookWait -= dt; if (lookWait > 0) return; lookWait = .4;
+    const u = b._ult, now = b.t;
+    if (u.flips) for (let i = 0, n = 0; i < u.flips.length && n < 6; ++i) { // Hostile Takeover: bought squads wear a gold ring and a coin glint
+      const s = u.flips[i]; if (!s._ultFlip || !lookAlive(s) || !onScreen(s.x, s.y, 50)) continue;
+      n++; const h = elevation(s.x, s.y);
+      vfx.ring(s.x, s.y, h + 3, 27, 0xffc94a, .42, 4); vfx.ring(s.x, s.y, h + 4, 33, TEAM[s.side], .42, 1.5);
+      vfx.flare(s.x, s.y, h + 42, 15, 0xffe39a, .36);
+    }
+    if (u.dark) for (let side = 0; side < 2; ++side) if (u.dark[side] > now) lookEach(b, side, 8, (s, h) => { // Kill Code: the dark side glitches
+      vfx.ring(s.x, s.y, h + 3, 19 + rand() * 12, 0xff3fd0, .28, 2.5);
+      if (rand() < .45) vfx.sparks(s.x, s.y, h + 14, 0xff3fd0, 4, 70);
+    });
+    if (lookWake && lookWake.until > now) lookEach(b, lookWake.side, 8, (s, h) => { // Wake: the woken side runs hot
+      vfx.ring(s.x, s.y, h + 3, 31, 0x29eaff, .38, 5); vfx.flare(s.x, s.y, h + 30, 13, 0x29eaff, .3);
+    });
   }
 
   function ultFx(ev, b) {
@@ -46765,6 +47489,9 @@ const FS = `
         flashScreen(.5, 0xd8fbff);
         shockAt(x, y, 1);
         shakeFor(x, y, 4);
+        lookWake = {side, until: b.t + Math.max(3, ev.dur || 8)}; // LOOK: every woken squad lights up, every enemy is struck
+        lookEach(b, side, 10, (s, sh) => { vfx.flare(s.x, s.y, sh + 34, 26, 0xd6fcff, .5); vfx.ring(s.x, s.y, sh + 3, 32, c, .6, 4); });
+        lookEach(b, 1 - side, 10, (s, sh) => { vfx.tracer(s.x + 20, s.y - 30, sh + 160, s.x, s.y, sh + 8, c, 2.2, 2600); vfx.sparks(s.x, s.y, sh + 12, c, 7, 110); vfx.ring(s.x, s.y, sh + 3, 24, 0xd6fcff, .4, 3); });
         if (!visible) break;
         [120, 260, 420, 600].forEach((radius, i) => {
           vfx.ring(x, y, h + 4 + i, radius, c, .55 + i * .3, 7);
@@ -46781,6 +47508,16 @@ const FS = `
           vfx.ring(x, y, h + 3 + i, r * i / 3, c, .45 + i * .32, 6);
         }
         lamp(x, y, 280, c, 2.5, 1.5);
+        if (b._ult && b._ult.flips) for (let i = 0, n = 0; i < b._ult.flips.length && n < 5; ++i) { // LOOK: a gold contract line snaps to each bought squad, which flashes over to our colour
+          const q = b._ult.flips[i]; if (!q._ultFlip || q.side !== side || !lookAlive(q)) continue; n++;
+          const qh = elevation(q.x, q.y);
+          vfx.tracer(x, y, h + 30, q.x, q.y, qh + 20, c, 3, 1800);
+          if (!onScreen(q.x, q.y, 60)) continue;
+          vfx.magic(q.x, q.y, qh + 4, 34, c, 'pillar');
+          vfx.sparks(q.x, q.y, qh + 18, 0xffe39a, 10, 120);
+          vfx.ring(q.x, q.y, qh + 3, 40, TEAM[side], .7, 4);
+          lamp(q.x, q.y, 90, c, 2, .7);
+        }
         break;
       case 'verse':
         flashScreen(.4, c);
@@ -46798,6 +47535,10 @@ const FS = `
         ultBlackout = .13;
         shockAt(x, y, 1);
         shakeFor(x, y, 3.5);
+        lookEach(b, 1 - side, 10, (s, sh) => { // LOOK: every enemy squad on screen is hit by the code at once
+          vfx.tracer(s.x - 25, s.y - 25, sh + 150, s.x, s.y, sh + 8, c, 2.4, 2800);
+          vfx.sparks(s.x, s.y, sh + 14, c, 8, 130); vfx.ring(s.x, s.y, sh + 3, 30, c, .6, 4); vfx.flare(s.x, s.y, sh + 26, 22, 0xffd6f4, .3);
+        });
         if (!visible) break;
         vfx.magic(x, y, h + 4, 145, c, 'storm');
         for (let i = 0; i < 4; ++i) {
@@ -56474,7 +57215,10 @@ const R8_CSS = `
       const turrets = warList(b.turrets);
       const districts = warDistricts();
 
-      const width = root.clientWidth;
+      // PERF: reading clientWidth every frame forced a layout each frame; widths are re-read twice a second (or when text changes, below).
+      const nowMs = performance.now();
+      if (!(war.widthAt > nowMs - 500) || war.widthAt > nowMs) { war.widthAt = nowMs; war.rootW = root.clientWidth; war.nodeW = u.node.clientWidth; } // PERF
+      const width = war.rootW; // PERF
       const narrow = width < 380;
 
       const hasObjectives = !!(
@@ -56559,7 +57303,7 @@ const R8_CSS = `
 
       const signature = [
         width,
-        u.node.clientWidth,
+        war.nodeW, // PERF
         waveSignature,
         gates.length,
         turrets.length,
@@ -57804,7 +58548,8 @@ const R8_CSS = `
     function prepareMap() {
       if (!mapContext || !mapOpen || !mapBase) return;
       const ratio = clamp(global.devicePixelRatio || 1, 1, 2);
-      const w = Math.max(1, Math.round(minimap.clientWidth * ratio));
+      minimap.__cssW = minimap.clientWidth; // PERF: drawMap reuses it (it read clientWidth 10 times a second, a forced layout each)
+      const w = Math.max(1, Math.round(minimap.__cssW * ratio));
       const h = Math.max(1, Math.round(minimap.clientHeight * ratio));
       if (minimap.width === w && minimap.height === h &&
           mapBase.width === w && mapBase.height === h) return;
@@ -57857,7 +58602,7 @@ const R8_CSS = `
       const h = minimap.height;
       const sx = w / map.w;
       const sy = h / map.h;
-      const ratio = w / Math.max(1, minimap.clientWidth);
+      const ratio = w / Math.max(1, minimap.__cssW || minimap.clientWidth); // PERF
       ctx.globalAlpha = 1;
       ctx.drawImage(mapBase, 0, 0);
       (b.zones || []).forEach(z => {
@@ -60191,7 +60936,7 @@ const R8_CSS = `
       const one = n === 1 && !gid && !selectMode;
       const free = fighting && !guided();
       const open = powersOpen && fighting;
-      const wasHidden = controls.hidden, before = controls.offsetHeight;
+      const wasHidden = controls.hidden; // PERF: no offsetHeight read here (it forced a layout every frame)
       const showCards = !simple && (n > 0 || selectMode);
       controls.hidden = !open && !showCards && !(simple && fighting && (n > 0 || selectMode) && (!guided() || step === 4));
       commandRow.hidden = !fighting || open || controls.hidden || (guided() && step !== 4 && !n);
@@ -60246,7 +60991,12 @@ const R8_CSS = `
         selectButton.hidden = simple && ours.length < 3;
         selectButton.setAttribute('aria-pressed', String(selectMode));
       }
-      if (wasHidden !== controls.hidden || before !== controls.offsetHeight) resize(false);
+      // PERF: measure the height only when what is shown changed, or 3 times a second (was 2 forced layouts every frame).
+      const ctlKey = [controls.hidden, commandRow.hidden, powerList.hidden, stanceRow.hidden, cardRow ? cardRow.hidden : 0, n, s ? s.id : 0, more, phase].join(), ctlNow = performance.now(), ctlPerf = updateControls.p || (updateControls.p = { key: '', at: 0, h: -1 }); // PERF
+      if (wasHidden !== controls.hidden || ctlKey !== ctlPerf.key || !(ctlNow - ctlPerf.at < 330)) { // PERF
+        ctlPerf.key = ctlKey; ctlPerf.at = ctlNow; const h = controls.offsetHeight; // PERF
+        if (wasHidden !== controls.hidden || h !== ctlPerf.h) { ctlPerf.h = h; resize(false); } // PERF
+      } // PERF
     }
 
     const near = (s, d) => enemies.some(e => !e._fixed && visible(e) && distance(e, s) < d);
@@ -61804,12 +62554,8 @@ const R8_CSS = `
     }
 
     function ultLayout(v, now) {
-        if (now < v.layoutAt && v.w === width && v.h === height && v.wide === wide) return;
-        v.layoutAt = now + 500;
-        v.w = width;
-        v.h = height;
-        v.wide = wide;
-        const hr = ultLocal(heroButton);
+        // PERF: which button to sit beside is found first (no layout reads); boxes are measured only when it, the screen
+        // or 2 s passed (was every 0.5 s: a forced layout of the whole page each time, a hitch on a phone).
         let last = null;
         const parent = heroButton.parentElement;
         if (parent) {
@@ -61835,6 +62581,13 @@ const R8_CSS = `
                 }
             }
         }
+        if (now < v.layoutAt && v.w === width && v.h === height && v.wide === wide && v.lastBtn === last && v.heroBtn === heroButton) return; // PERF
+        v.layoutAt = now + 2000; // PERF
+        v.w = width;
+        v.h = height;
+        v.wide = wide;
+        v.lastBtn = last; v.heroBtn = heroButton; // PERF
+        const hr = ultLocal(heroButton);
         const sr = last ? ultLocal(last) : hr;
         const anchor = sr.width && sr.height ? sr : hr;
         v.heroX = hr.left + hr.width / 2;
@@ -64271,6 +65024,45 @@ const R8_CSS = `
       if (!storyImages.has(storyKey)) storyImages.set(storyKey, storyMake() || '');
       return storyImages.get(storyKey);
     }
+    // STORY: boss portrait = the 3D model's portrait (its base look, enemy colours), else the old 2D art, else a drawn crest
+    function storyBossPic(storyQ, storyB, storyRetry) {
+      const storyLook = (S.TYPES[storyQ.type] || {}).look || storyQ.type;
+      const storyOk = storyC => {
+        try {
+          const storyD = storyC.getContext('2d').getImageData(0, 0, storyC.width, storyC.height).data;
+          let storyN = 0;
+          for (let storyI = 3; storyI < storyD.length; storyI += 16) if (storyD[storyI] > 40) storyN++;
+          return storyN > storyD.length / 16 * .04;
+        } catch (e) { return true; }
+      };
+      try {
+        const storyM = typeof Models !== 'undefined' ? Models : window.Models;
+        if (storyM && typeof storyM.portrait === 'function') {
+          const storyC = storyM.portrait(storyLook, 1, 96);
+          if (storyC && storyC.toDataURL && storyOk(storyC)) return storyC.toDataURL();
+        }
+      } catch (e) { /* fall through */ }
+      try {
+        const storyU = window.G.art.portrait(storyLook, 64);
+        if (storyU) {
+          const storyI = new Image(); storyI.src = storyU;
+          if (storyI.complete && storyI.width) {
+            const storyC = document.createElement('canvas'); storyC.width = storyC.height = 64;
+            storyC.getContext('2d').drawImage(storyI, 0, 0);
+            if (storyOk(storyC)) return storyU;
+          }
+        }
+      } catch (e) { /* fall through */ }
+      if (storyRetry) return '';
+      const storyC = document.createElement('canvas'); storyC.width = storyC.height = 96;
+      const storyG = storyC.getContext('2d');
+      const storyGr = storyG.createRadialGradient(48, 44, 6, 48, 48, 52);
+      storyGr.addColorStop(0, '#ff647e'); storyGr.addColorStop(1, '#2a0712');
+      storyG.fillStyle = storyGr; storyG.fillRect(0, 0, 96, 96);
+      storyG.fillStyle = '#fff4f6'; storyG.font = '900 46px sans-serif'; storyG.textAlign = 'center'; storyG.textBaseline = 'middle';
+      storyG.fillText(String((storyB && storyB.name) || '?').replace(/^the\s+/i, '').charAt(0).toUpperCase(), 48, 52);
+      return storyC.toDataURL();
+    }
     function storyFace(storyEl, storyLine) {
       const storyFaction = storyLine.faction || storyLine.who;
       const storyCmd = window.commanderOf(storyFaction) || {};
@@ -64454,7 +65246,7 @@ const R8_CSS = `
       const storyNew = storyH.bossKey !== storyKey;
       if (storyNew) {
         storyH.bossKey = storyKey;
-        storyH.unit.src = storyImage('u:' + storyQ.type,() => window.G.art.portrait((S.TYPES[storyQ.type] || {}).look || storyQ.type,48)); // STORY: bosses show their base model's picture
+        storyH.unitTries = 0; storyH.unitOk = false; // STORY: bosses show their base model's picture (retried below until the model has drawn)
         const storyKind = String(storyB.kind || '').toLowerCase();
         const storyMarks = Array.isArray(storyB.marks) ? storyB.marks : storyKind.includes('matriarch') ? [70,60,40,30] : // S7: kinds give their own marks
           storyKind.includes('bastion') ? [66,33] : [];
@@ -64462,6 +65254,10 @@ const R8_CSS = `
           storyShow(storyEl,storyI < storyMarks.length);
           if (storyI < storyMarks.length) storyPaint(storyEl,'left',storyMarks[storyI] + '%');
         });
+      }
+      if (!storyH.unitOk && storyH.unitTries < 8 && (storyH.unitTries++ % 2 === 0 || storyH.unitTries >= 8)) {
+        const storyPic = storyImages.get('u:' + storyQ.type) || storyBossPic(storyQ, storyB, storyH.unitTries < 8);
+        if (storyPic) { storyH.unit.src = storyPic; storyH.unitOk = true; storyImages.set('u:' + storyQ.type, storyPic); }
       }
       storyText(storyH.name,storyB.name);
       storyText(storyH.title,storyB.title);
@@ -64749,6 +65545,9 @@ const R8_CSS = `
     function toastFloor() {
       const layer = moments.layer;
       if (!layer || !moments.active || !moments.active.length) return 0;
+      const tfNow = performance.now(), tf = toastFloor.c || (toastFloor.c = { at: -1e9, y: 0, n: -1 }); // PERF: measured at most 8 times a second (each read forced a layout)
+      if (tfNow - tf.at < 120 && tfNow >= tf.at && tf.n === layer.children.length) return tf.y; // PERF
+      tf.at = tfNow; tf.n = layer.children.length; // PERF
       let y = 0;
       for (let i = 0; i < layer.children.length; i++) {
         const n = layer.children[i];
@@ -64756,7 +65555,7 @@ const R8_CSS = `
         const q = frameMap.box(n);
         y = Math.max(y, q.y + q.h);
       }
-      return y;
+      return (tf.y = y); // PERF
     }
 
     function topBudget() {
@@ -65530,7 +66329,7 @@ const R8_CSS = `
     "hold": "Fortify Walls: engineers pour fresh wall overnight. Let them break themselves on it.",
     "hold-the-line": "Fortify Walls: engineers pour fresh wall overnight. Let them break themselves on it.",
     "trait": "Iron Discipline: behind a wall, the Iron Spine refills its ranks every turn.",
-    "win": "Iron Peace: hold 22 cities and keep the peace for 10 turns. Kade's dream: a war nobody dares restart."
+    "win": "Iron Peace: hold 18 cities and stay at peace with every major power for 10 turns. Kade's dream: a war nobody dares restart."
    }
   },
   "hive": {
@@ -65635,7 +66434,7 @@ const R8_CSS = `
     "surge": "Brood Surge: every army with room hatches a fresh squad overnight.",
     "brood-surge": "Brood Surge: every army with room hatches a fresh squad overnight.",
     "trait": "Creep: the living carpet spreads from every nest. Neutral towns are swallowed; rival towns rot.",
-    "win": "Consume: own 14 cities and creep over 36. The Sprawl becomes one body, and it is home."
+    "win": "Consume: own 14 cities, and own or fully infest 34. The Sprawl becomes one body, and it is home."
    }
   },
   "synth": {
@@ -65743,7 +66542,7 @@ const R8_CSS = `
     "overclock": "Overclock: every machine in range runs hot. Every army marches farther today.",
     "assimilate": "Assimilate: a weakly held town's systems are rewritten in one tick. Its towers answer to the Lattice now.",
     "trait": "Network: every lab is a node, and every node thinks a little for the whole.",
-    "win": "Singularity: learn all 15 techs and hold 24 cities. Cores 1 to 8 wake fully, and the Lattice becomes the Sprawl's mind."
+    "win": "Singularity: learn all 15 techs and hold 22 cities. Cores 1 to 8 wake fully, and the Lattice becomes the Sprawl's mind."
    }
   },
   "zaibatsu": {
@@ -65941,7 +66740,7 @@ const R8_CSS = `
     "convert": "Convert: they hear the song once, and the city starts singing along.",
     "sermon": "Sermon: the Cantor's voice carries to every court at peace with the Choir. Hearts soften.",
     "trait": "Hymn: faith spreads street by street, and singing cities heal their own walls.",
-    "win": "Ascension: own 16 cities and fill 36 with the song. The Sprawl sings so softly the Null cannot hear it."
+    "win": "Ascension: own 20 cities, and own or fill 34 with the song. The Sprawl sings so softly the Null cannot hear it."
    }
   },
   "runners": {
@@ -76547,7 +77346,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T07:46"
+ "built": "2026-12-26T08:18"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -84759,7 +85558,7 @@ const R8_CSS = `
     playerPeace(ctx, rivals);
 
     // The Iron Accord wins by a long peace once it is big enough, so it seeks peace then.
-    const pax = f === 'vanguard' && C.cities(c, f).length >= 20 && !b.crisis;
+    const pax = f === 'vanguard' && C.cities(c, f).length >= 17 && !b.crisis;
     for (const t of rivals) {
       if (t.g === c.me || t.r.state !== 'war' || t.age < (pax ? 3 : 5)) continue;
       const losing = t.ratio < .72 || (wars > 1 && t.ratio < 1.05);
@@ -90779,116 +91578,348 @@ function drawBattleReticles(g, time) {
 
   // Cache skyline art independently of camera zoom. One small texture can
   // serve every city with the same development tier and faction colour.
+  function overviewGlyph(g, b, x, y, tint) {
+  try {
+    const core = b.id === (G.CAMP.core || 'hq');
+    let kind = b.overviewKind;
+
+    // Building records are private snapshots refreshed by refreshIntel().
+    if (kind === undefined) {
+      const role = String(b.role || '').toLowerCase();
+      const id = String(b.id || '').toLowerCase();
+
+      if (core) {
+        kind = 0;
+      } else if (/^(market|economy|economic|trade|industry|income|power)$/.test(role)) {
+        kind = 1;
+      } else if (/^(fortress|fort|defence|defense|defensive|security)$/.test(role)) {
+        kind = 2;
+      } else if (/^(lab|tech|technology|research|science)$/.test(role)) {
+        kind = 3;
+      } else if (/^(influence|culture|faith|diplomacy|propaganda)$/.test(role)) {
+        kind = 4;
+      } else if (/^(factory|military|army|recruit|barracks|war)$/.test(role)) {
+        kind = 5;
+      } else if (/wall|gate|fort|turret|shield|bunker|defen/.test(id)) {
+        kind = 2;
+      } else if (/lab|tech|research|chip|science|data/.test(id)) {
+        kind = 3;
+      } else if (/influence|embassy|temple|faith|media|broadcast|culture/.test(id)) {
+        kind = 4;
+      } else if (/factory|barrack|military|armory|armoury|arsenal|hangar|recruit/.test(id)) {
+        kind = 5;
+      } else if (/market|trade|bank|credit|mine|power|reactor|econom/.test(id)) {
+        kind = 1;
+      } else {
+        kind = 0;
+      }
+
+      b.overviewKind = kind;
+    }
+
+    // One small, high-resolution texture per category.
+    const cache = overviewGlyph.cache ||
+      (overviewGlyph.cache = new Map());
+    const key = kind || (core ? 'core' : tint);
+    let image = cache.get(key);
+
+    if (!image) {
+      image = surface(30, 30);
+      const p = image.getContext('2d');
+      if (!p) return;
+
+      p.setTransform(3, 0, 0, 3, 15, 15);
+      p.lineJoin = p.lineCap = 'round';
+
+      const ink = '#0d1422';
+
+      if (kind === 1) {
+        // Economy — hexagonal coin.
+        const c = '#f5c451';
+        poly(p, [0, -5, 4.5, -2.5, 4.5, 2.5,
+          0, 5, -4.5, 2.5, -4.5, -2.5], c);
+        circle(p, 0, 0, 2.3, ink);
+        line(p, -1, 0, 1, 0, c, 1.25);
+
+      } else if (kind === 2) {
+        // Defence — shield.
+        const c = '#4df0ff';
+        poly(p, [0, -5, 4.5, -3.4, 4, 1,
+          2.4, 3.3, 0, 5, -2.4, 3.3, -4, 1, -4.5, -3.4], c);
+        poly(p, [0, -3.1, 2.8, -2.1, 2.4, 0.8, 0, 3], ink);
+
+      } else if (kind === 3) {
+        // Technology — processor.
+        const c = '#56e394';
+        for (let i = -2; i <= 2; i += 2) {
+          line(p, i, -4.5, i, 4.5, c, 1);
+          line(p, -4.5, i, 4.5, i, c, 1);
+        }
+        box(p, -3.5, -3.5, 7, 7, 0.8, c);
+        box(p, -1.65, -1.65, 3.3, 3.3, 0.35, ink);
+
+      } else if (kind === 4) {
+        // Influence — four-point radiant star.
+        const c = '#b87cff';
+        poly(p, [0, -5, 1.65, -1.65, 5, 0, 1.65, 1.65,
+          0, 5, -1.65, 1.65, -5, 0, -1.65, -1.65], c);
+        circle(p, 0, 0, 1, ink);
+
+      } else if (kind === 5) {
+        // Military — paired rank chevrons.
+        const c = '#ff8a5b';
+        poly(p, [-4.6, -1.6, 0, -5, 4.6, -1.6,
+          4.6, 1.1, 0, -2.1, -4.6, 1.1], c);
+        poly(p, [-4.6, 2.4, 0, -0.8, 4.6, 2.4,
+          4.6, 5, 0, 1.9, -4.6, 5], c);
+
+      } else {
+        // Headquarters and unclassified buildings retain a city silhouette.
+        const c = core ? '#f5c451' : tint;
+        p.fillStyle = c;
+        p.fillRect(-4.5, -1, 2.2, 5);
+        p.fillRect(-1.3, -4, 2.6, 8);
+        p.fillRect(2.3, -2.5, 2.2, 6.5);
+        line(p, 0, -4.5, 0, -3, c, 1);
+        line(p, -4.5, 4.3, 4.5, 4.3, c, 1);
+      }
+
+      cachePut(cache, key, image, 24);
+    }
+
+    g.drawImage(image, x - 5, y - 5, 10, 10);
+  } catch (ignore) {
+    // Preserve the level indicators if a glyph cannot be rendered.
+  }
+}
+
   function cityArt(size, detail, tint) {
+  try {
     size = clamp(Math.floor(Number(size) || 1), 1, 4);
     const count = Math.min(6, detail ? detail.count : 0);
     const upgrades = Math.min(6, detail ? detail.upgrades : 0);
-    const key = [size, count, upgrades, tint].join('/');
-    if (cityArtCache.has(key)) return cityArtCache.get(key);
 
-    const image = surface(96, 96), g = image.getContext('2d');
-    g.translate(48, 48);
-    g.lineJoin = g.lineCap = 'round';
+    // Reuse the key on camera-only rebuilds, including pinch zoom.
+    let key;
 
-    const light = g.createLinearGradient(0, -32, 0, 27);
-    light.addColorStop(0, WHITE);
-    light.addColorStop(0.32, tint);
-    light.addColorStop(1, '#32526c');
+    if (detail && detail.artSize === size &&
+        detail.artTint === tint && detail.artCount === count &&
+        detail.artUpgrades === upgrades) {
+      key = detail.artKey;
+    } else {
+      key = size + '/' + count + '/' + upgrades + '/' + tint;
 
-    function tower(x, bottom, w, h, antenna, bright) {
-      const y = bottom - h;
-      const left = x - w / 2;
-      const right = x + w / 2;
-      const roof = Math.min(4, w * 0.28);
-
-      poly(g, [left, bottom, left, y + roof, x, y,
-        right, y + roof, right, bottom],
-        bright ? light : tint, '#061323', 2);
-
-      poly(g, [x + 1, y + 3, right - 1, y + roof + 1,
-        right - 1, bottom - 1, x + 1, bottom - 1], '#163450');
-
-      line(g, left + 1, y + roof, x, y + 0.7, '#ecfaff', 1.9);
-
-      const rows = Math.min(5, Math.floor((h - 5) / 5));
-      for (let j = 0; j < rows; j++) {
-        const yy = y + 6 + j * 5;
-        if (yy > bottom - 2) continue;
-        line(g, left + 2, yy, x - 0.5, yy,
-          j % 3 === 1 ? '#17334b' : '#f5fbff', 1.5);
-        if (upgrades > 0 && j % 2 === 0) {
-          line(g, x + 2, yy, right - 1.5, yy, GOLD, 1.2);
-        }
-      }
-
-      if (antenna) {
-        line(g, x, y, x, y - antenna, '#bcefff', 1.8);
-        circle(g, x, y - antenna, 2.2, GOLD, INK, 0.8);
+      if (detail) {
+        detail.artSize = size;
+        detail.artTint = tint;
+        detail.artCount = count;
+        detail.artUpgrades = upgrades;
+        detail.artKey = key;
       }
     }
 
-    if (size === 1) {
-      // Outpost. A clean ring and a raised beacon.
-      circle(g, 0, 0, 22, '#091b30', tint, 4.5);
-      circle(g, 0, 0, 11, tint, WHITE, 2.5);
-      circle(g, -2.5, -3, 3.5, WHITE);
-      const lights = Math.min(6, count + Math.floor(upgrades / 2));
-      for (let i = 0; i < lights; i++) {
-        const a = -Math.PI / 2 + TAU * i / 6;
-        circle(g, Math.cos(a) * 29, Math.sin(a) * 29,
-          3, i < upgrades ? GOLD : tint, INK, 1.2);
-      }
-    } else {
-      if (size === 4) {
-        glow(g, 0, -2, 44, tint, 0.7);
-        g.save();
-        g.globalAlpha = 0.5;
-        circle(g, 0, -2, 30, null, tint, 1.5);
-        g.restore();
+    if (cityArtCache.has(key)) return cityArtCache.get(key);
+
+    // Retain the 96-unit coordinate system with supersampled artwork.
+    const image = surface(192, 192);
+    const g = image.getContext('2d');
+    if (!g) return null;
+
+    g.setTransform(2, 0, 0, 2, 96, 96);
+    g.lineJoin = g.lineCap = 'round';
+
+    const face = g.createLinearGradient(0, -36, 0, 24);
+    face.addColorStop(0, '#40536b');
+    face.addColorStop(0.55, '#20354a');
+    face.addColorStop(1, '#102238');
+
+    const shadow = '#071322';
+    const edge = '#06101e';
+
+    function tower(x, bottom, w, h, antenna, main) {
+      const y = bottom - h;
+      const left = x - w / 2;
+      const right = x + w / 2;
+      const roof = Math.min(4, w * 0.25);
+
+      // Dark building faces leave room for saturated faction lighting.
+      poly(g, [left, bottom, left, y + roof, x, y,
+        right, y + roof, right, bottom], face, edge, 2.2);
+
+      poly(g, [x, y + 2, right - 1, y + roof + 1,
+        right - 1, bottom - 1, x, bottom - 1], shadow);
+
+      g.globalAlpha = main ? 0.35 : 0.22;
+      poly(g, [left + 1, bottom - 1, left + 1, y + roof,
+        x, y + 1, x, bottom - 1], tint);
+      g.globalAlpha = 1;
+
+      // Illuminated roof cap and vertical architectural trim.
+      line(g, left + 0.8, y + roof, x, y + 0.5,
+        tint, main ? 3.2 : 2.6);
+      line(g, x, y + 0.5, right - 0.8, y + roof,
+        tint, main ? 2.7 : 2.1);
+
+      g.globalAlpha = main ? 0.95 : 0.7;
+      line(g, left + 1, y + roof + 1,
+        left + 1, bottom - 2, tint, main ? 1.9 : 1.4);
+      g.globalAlpha = 1;
+
+      const rows = Math.floor((h - roof - 3) / 5.3);
+
+      for (let j = 0; j < rows; j++) {
+        const yy = y + roof + 3.7 + j * 5.3;
+        if (yy > bottom - 2) break;
+
+        g.globalAlpha = j % 3 === 2 ? 0.62 : 1;
+        line(g, left + 2.7, yy, x - 0.8, yy,
+          tint, main ? 2.25 : 1.9);
+
+        if (w >= 12 && (main || upgrades > 0 || j % 2 === 0)) {
+          g.globalAlpha = j % 2 === 0 ? 0.95 : 0.55;
+          line(g, x + 1.8, yy, right - 2, yy,
+            tint, main ? 1.9 : 1.55);
+        }
       }
 
-      // Stepped platform and back row.
+      g.globalAlpha = 1;
+
+      if (antenna) {
+        line(g, x, y, x, y - antenna, tint, 2);
+        circle(g, x, y - antenna, 2.3, tint, edge, 0.9);
+        circle(g, x, y - antenna, 0.85, WHITE);
+      }
+    }
+
+    function platform() {
       poly(g, [-32, 13, -19, 5, 21, 5, 32, 13,
         25, 23, 0, 29, -25, 23], '#132b44', tint, 2.2);
-      poly(g, [-30, 14, 0, 21, 30, 14, 24, 24,
-        0, 30, -24, 24], '#071526', '#6b9ab2', 1.4);
 
-      if (size === 2) {
-        tower(-12, 13, 19, 22 + Math.min(6, upgrades * 2), 0, false);
-        tower(9, 12, 19, 30 + Math.min(7, count * 2),
-          upgrades >= 2 ? 5 : 0, true);
-        if (count > 0) tower(0, 20, 15, 12 + Math.min(8, count * 2), 0, true);
-        if (count >= 3) tower(22, 15, 9, 15, 0, false);
-      } else if (size === 3) {
-        tower(-20, 12, 13, 26 + Math.min(7, count * 2), 0, false);
-        tower(17, 12, 15, 32 + Math.min(5, upgrades), 5, true);
-        tower(-3, 11, 18, 39 + Math.min(5, upgrades), 6, true);
-        tower(6, 21, 16, 18 + Math.min(7, count * 2), 0, false);
-        if (count >= 2) tower(-16, 20, 12, 15, 0, true);
-        if (count >= 4) tower(23, 18, 10, 19, 0, false);
-      } else {
-        tower(-25, 11, 10, 28 + Math.min(6, count), 4, false);
-        tower(-13, 10, 13, 39 + Math.min(5, upgrades), 5, true);
-        tower(22, 11, 12, 34 + Math.min(7, count), 5, true);
-        tower(11, 12, 13, 40 + Math.min(4, upgrades), 0, false);
-        tower(0, 12, 15, 45 + Math.min(4, upgrades), 6, true);
-        tower(-19, 20, 13, 21 + Math.min(6, upgrades), 0, true);
-        tower(15, 20, 15, 20 + Math.min(6, upgrades), 0, true);
-        tower(-2, 23, 17, 21 + Math.min(5, count), 0, false);
-        line(g, -24, 24, 0, 30, tint, 2.5);
-        line(g, 0, 30, 24, 24, tint, 2.5);
+      poly(g, [-30, 14, 0, 21, 30, 14, 24, 24,
+        0, 30, -24, 24], '#071526', '#45647e', 1.4);
+
+      line(g, -28, 15, 0, 22, tint, 2);
+      line(g, 0, 22, 28, 15, tint, 2);
+    }
+
+    if (size === 1) {
+      // Low, broad outpost with one short communications mast.
+      g.beginPath();
+      g.ellipse(0, 13, 30, 12, 0, 0, TAU);
+      paint(g, '#09182a', tint, 3);
+
+      box(g, -24, 0, 48, 16, 4, '#13283c', edge, 2);
+
+      g.beginPath();
+      g.moveTo(-23, 2);
+      g.bezierCurveTo(-22, -20, 22, -20, 23, 2);
+      g.closePath();
+      paint(g, face, tint, 3.2);
+
+      g.globalAlpha = 0.32;
+      g.beginPath();
+      g.moveTo(-20, 0);
+      g.quadraticCurveTo(-15, -12, 0, -13);
+      g.lineTo(0, 0);
+      g.closePath();
+      paint(g, tint);
+      g.globalAlpha = 1;
+
+      line(g, 0, -14, 0, -24, tint, 2.8);
+      circle(g, 0, -24, 3.5, tint, edge, 1.3);
+      circle(g, 0, -24, 1.2, WHITE);
+
+      line(g, -23, 2, 23, 2, tint, 3.1);
+
+      for (let i = -2; i <= 2; i++) {
+        const xx = i * 8;
+        line(g, xx - 2, 8, xx + 2, 8, tint, 3.2);
       }
 
-      const lights = Math.min(7, count + Math.floor(upgrades / 2));
+      const lights = Math.min(6, count + Math.floor(upgrades / 2));
       for (let i = 0; i < lights; i++) {
-        const x = (i - (lights - 1) / 2) * 5;
-        circle(g, x, 25 - Math.abs(x) * 0.2, 1.55,
-          i < upgrades ? GOLD : WHITE);
+        const xx = (i - (lights - 1) / 2) * 6;
+        circle(g, xx, 18 - Math.abs(xx) * 0.12, 1.8,
+          i < upgrades ? GOLD : tint);
+      }
+
+    } else if (size === 2) {
+      // Exactly three separated towers, even before development.
+      platform();
+
+      tower(-19, 13, 14, 26 + Math.min(5, count), 0, false);
+      tower(19, 13, 14, 29 + Math.min(5, upgrades), 0, false);
+      tower(0, 17, 17, 40 + Math.min(5, count),
+        upgrades >= 2 ? 4 : 0, true);
+
+    } else {
+      // Citadel perimeter stays inside the existing city footprint.
+      const large = size === 4;
+
+      glow(g, 0, -2, 43, tint, large ? 0.48 : 0.32);
+
+      g.globalAlpha = 0.32;
+      circle(g, 0, 0, 34, null, tint, 6);
+      g.globalAlpha = 0.95;
+      circle(g, 0, 0, 34, null, tint, large ? 2.8 : 2.3);
+      g.globalAlpha = 1;
+
+      platform();
+
+      // Short flanking bastions accentuate the central spire.
+      tower(-21, 13, 12, 23 + Math.min(6, count), 0, false);
+      tower(21, 13, 12, 25 + Math.min(6, upgrades), 0, false);
+
+      if (large) {
+        tower(-13, 10, 11, 34 + Math.min(4, upgrades), 3, false);
+        tower(13, 10, 11, 35 + Math.min(4, count), 3, false);
+      }
+
+      const keepH = large ?
+        51 + Math.min(3, upgrades) :
+        47 + Math.min(4, upgrades);
+
+      tower(0, 16, large ? 21 : 19, keepH, large ? 5 : 6, true);
+
+      // A luminous central spine makes the citadel readable at overview.
+      const roofY = 16 - keepH;
+      line(g, 0, roofY + 5, 0, 11, tint, large ? 3.1 : 2.5);
+
+      g.globalAlpha = 0.48;
+      line(g, 0, roofY + 5, 0, 7, WHITE, 0.9);
+      g.globalAlpha = 1;
+
+      poly(g, [-15, 17, -10, 9, 0, 12, 10, 9,
+        15, 17, 0, 22], '#0b1c2d', tint, 2.2);
+
+      if (large) {
+        line(g, -24, 24, 0, 30, tint, 2.5);
+        line(g, 0, 30, 24, 24, tint, 2.5);
+
+        for (let i = 0; i < 6; i++) {
+          const a = i * TAU / 6;
+          circle(g, Math.cos(a) * 34, Math.sin(a) * 34,
+            2.25, tint, edge, 0.9);
+        }
+      }
+    }
+
+    if (size >= 2) {
+      const lights = Math.min(7, count + Math.floor(upgrades / 2));
+
+      for (let i = 0; i < lights; i++) {
+        const xx = (i - (lights - 1) / 2) * 5;
+        circle(g, xx, 25 - Math.abs(xx) * 0.2, 1.65,
+          i < upgrades ? GOLD : tint);
       }
     }
 
     return cachePut(cityArtCache, key, image, 96);
+  } catch (ignore) {
+    // drawCityCore retains its existing role-glyph fallback.
+    return null;
   }
+}
 
   function drawCityCore(g, n, intel, x, y, r, tint) {
   const size = clamp(Math.floor(Number(intel.size) || 1), 1, 4);
@@ -91153,40 +92184,94 @@ function drawBattleReticles(g, time) {
   }
 
   function drawBuildings(g, l, occupied) {
-    if (zoom <= TRAY_ZOOM || !l.buildings || !l.buildings.length || l.ruin) return;
-    const list = l.buildings;
-    const icon = clamp(11.5 + (scale() - 0.38) * 5, 11, 16);
-    const pitch = icon + 3, w = list.length * pitch + 4, h = icon + 8;
-    const x = l.x, y = l.y + l.r + l.below + h / 2 + 5;
-    const bounds = { x, y, w, h };
-    if (!onScreen(x, y, w)) return;
+  if (!l.buildings || !l.buildings.length || l.ruin) return;
 
-    g.save();
+  const list = l.buildings;
+  const overview = zoom <= TRAY_ZOOM;
+  const icon = overview ? 10 :
+    clamp(11.5 + (scale() - 0.38) * 5, 11, 16);
+  const pitch = overview ? 14 : icon + 3;
+  const w = overview ? list.length * pitch + 6 :
+    list.length * pitch + 4;
+  const h = overview ? 16 : icon + 8;
+  const x = l.x, y = l.y + l.r + l.below + h / 2 + 5;
+
+  if (!onScreen(x, y, w)) return;
+
+  g.save();
+  try {
     g.globalAlpha = l.live ? 1 : 0.56;
-    box(g, x - w / 2, y - h / 2, w, h, 5, '#050e1cf5', '#49647dbb', 0.85);
+
+    if (overview) {
+      box(g, x - w / 2, y - 8, w, 16, 8,
+        'rgba(13,20,34,0.9)', '#2a3a54', 1);
+    } else {
+      box(g, x - w / 2, y - h / 2, w, h, 5,
+        '#050e1cf5', '#49647dbb', 0.85);
+    }
+
+    const core = G.CAMP.core || 'hq';
+
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
       const px = x + (i - (list.length - 1) / 2) * pitch;
-      if (i) {
-        line(g, px - pitch / 2, y - h / 2 + 3,
-          px - pitch / 2, y + h / 2 - 3, '#344b66', 0.65);
+
+      if (overview) {
+        overviewGlyph(g, b, px, y - 1.5, l.tint);
+      } else {
+        if (i) {
+          line(g, px - pitch / 2, y - h / 2 + 3,
+            px - pitch / 2, y + h / 2 - 3, '#344b66', 0.65);
+        }
+        buildingGlyph(g, b, px, y - 1.8, icon, l.tint);
       }
-      buildingGlyph(g, b, px, y - 1.8, icon, l.tint);
+
       const count = Math.max(1, b.level);
       const step = Math.min(3.1, (icon - 1) / count);
       const pip = Math.min(2.15, step * 0.74);
-      g.fillStyle = b.id === (G.CAMP.core || 'hq') ? GOLD : l.tint;
+      const pipY = overview ? y + 4.5 : y + h / 2 - 3.5;
+
+      g.fillStyle = b.id === core ? GOLD : l.tint;
+
       for (let j = 0; j < count; j++) {
         const xx = px + (j - (count - 1) / 2) * step;
-        g.fillRect(xx - pip / 2, y + h / 2 - 3.5, pip, 2);
+        g.fillRect(xx - pip / 2, pipY, pip, 2);
       }
     }
+  } catch (ignore) {
+    // A failed tray must not interrupt city or army rendering.
+    return;
+  } finally {
     g.restore();
-
-    occupied.push(bounds);
-    l.below += h + 5;
-    addHit('city', l.n.id, x, y, w, h);
   }
+
+  // Reuse layout storage across camera rebuilds.
+  const bounds = list.trayBounds ||
+    (list.trayBounds = { x: 0, y: 0, w: 0, h: 0 });
+
+  bounds.x = x;
+  bounds.y = y;
+  bounds.w = w;
+  bounds.h = h;
+  occupied.push(bounds);
+
+  l.below += h + 5;
+
+  if (onScreen(x, y, Math.max(30, w / 2))) {
+    const hit = list.trayHit || (list.trayHit = {
+      kind: 'city', id: l.n.id, x: 0, y: 0,
+      w: 44, h: 44, badge: false, visualW: 0, visualH: 0
+    });
+
+    hit.x = x;
+    hit.y = y;
+    hit.w = Math.max(44, w);
+    hit.h = Math.max(44, h);
+    hit.visualW = w;
+    hit.visualH = h;
+    hits.push(hit);
+  }
+}
 
   function drawPips(g, n, intel, x, y, r, tint) {
     if (zoom > TRAY_ZOOM || !intel) return;
@@ -91819,17 +92904,26 @@ function drawBattleReticles(g, time) {
   v.hit.y = y;
   truckHits.push(v.hit);
 
+  let faded = false;
+  for (let i = 0; i < hits.length; i++) {
+    const h = hits[i];
+    if (h.kind !== 'army') continue;
+    if (Math.abs(h.x - x) < (h.visualW || 40) / 2 + 14 && Math.abs(h.y - y) < (h.visualH || 30) / 2 + 12) { faded = true; break; }
+  }
+
   g.save();
+  const base = faded ? 0.22 : 1;
+  g.globalAlpha = base;
   try {
     g.translate(x, y);
     g.rotate(v.angle);
     g.scale(v.scale, v.scale);
 
     if (moving) {
-      g.globalAlpha = 0.38;
+      g.globalAlpha = base * 0.38;
       line(g, -17, -2, -8, -2, v.tint, 1.4);
       line(g, -14, 2, -8, 2, v.tint, 1);
-      g.globalAlpha = 1;
+      g.globalAlpha = base;
     }
 
     box(g, -11, -7, 22, 14, 3, '#101925', '#0e131e', 1 / v.scale);
@@ -92177,8 +93271,12 @@ function drawBattleReticles(g, time) {
       names = null;
     }
 
+    // A separate army canvas costs a full-screen composite every frame, so use it
+    // only when a convoy is on screen and could otherwise cover an army.
     try {
-      armies = armyLayer();
+      // Armies stay in the main layer (no extra full-screen composite per frame);
+      // convoys fade where they pass an army instead, so squad counts stay readable.
+      armies = null;
     } catch (ignore) {
       armies = null;
     }
@@ -92198,13 +93296,27 @@ function drawBattleReticles(g, time) {
     prepareAttacks(occupied);
     prepareBattleReticles(labels);
 
-    // Preserve placement, hit registration and forecast priority.
-    // Only the destination canvas changes.
     const armyPen = armies || g;
     drawArmies(armyPen, occupied);
     drawOdds(armyPen, occupied);
 
     if (armies) layer.armiesReady = true;
+
+    // Reserve the DOM button only during city and region label placement.
+    // Coordinates are CSS pixels, independent of zoom and backing-store DPR.
+    const safeIndex = occupied.length;
+    let reserved = false;
+
+    try {
+      const safe = layer.labelSafeZone ||
+        (layer.labelSafeZone = { x: 0, y: 36, w: 56, h: 56 });
+
+      safe.x = width - 36;
+      occupied.push(safe);
+      reserved = true;
+    } catch (ignore) {
+      // Preserve label rendering if the auxiliary reservation fails.
+    }
 
     const namePen = names || armyPen;
     drawNames(namePen, labels, occupied, true);
@@ -92213,6 +93325,13 @@ function drawBattleReticles(g, time) {
     if (names) layer.cityNamesReady = true;
 
     drawRegions(g, occupied);
+
+    // Remove only the temporary exclusion. Retain all accepted labels
+    // and their original order for road flows and capture notices.
+    if (reserved) {
+      occupied.copyWithin(safeIndex, safeIndex + 1);
+      occupied.pop();
+    }
 
     prepareRoadFlows(occupied);
     prepareTrucks();
@@ -109250,7 +110369,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 31';
+  var VERSION = 'War map test 32';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -109539,7 +110658,7 @@ function forecastWords(text) {
       win: {
         id: 'iron-peace',
         name: 'Iron Peace',
-        text: 'Hold at least 22 cities and stay at peace with everyone for 10 turns in a row.',
+        text: 'Hold at least 18 cities and stay at peace with every major power (4+ cities) for 10 turns in a row.',
         need: 10
       }
     },
@@ -109575,8 +110694,8 @@ function forecastWords(text) {
       win: {
         id: 'consume',
         name: 'Consume',
-        text: 'Own 14 cities and own or fully infest 36. Each city counts once.',
-        need: 36
+        text: 'Own 14 cities and own or fully infest 34. Each city counts once.',
+        need: 34
       }
     },
 
@@ -109611,7 +110730,7 @@ function forecastWords(text) {
       win: {
         id: 'singularity',
         name: 'Singularity',
-        text: 'Finish all 15 technologies you can learn and hold at least 24 cities.',
+        text: 'Finish all 15 technologies you can learn and hold at least 22 cities.',
         need: 15
       }
     },
@@ -109683,8 +110802,8 @@ function forecastWords(text) {
       win: {
         id: 'ascension',
         name: 'Ascension',
-        text: 'Own 20 cities and own or fill 38 cities with faith (6, the most). Each city counts once.',
-        need: 38
+        text: 'Own 20 cities and own or fill 34 cities with faith (6, the most). Each city counts once.',
+        need: 34
       }
     },
 
@@ -110490,8 +111609,9 @@ function forecastWords(text) {
     const s = c.powers[f];
 
     if (f === 'vanguard') {
-      const peaceful = living(c).every(g => g === f || !atWar(c, f, g));
-      s.peace = cities(c, f).length >= 22 && peaceful ? s.peace + 1 : 0;
+      // Only major powers (4+ cities) can break the Iron Peace; dying remnants and the Null cannot.
+      const peaceful = living(c).every(g => g === f || g === 'null' || cities(c, g).length < 4 || !atWar(c, f, g));
+      s.peace = cities(c, f).length >= 18 && peaceful ? s.peace + 1 : 0;
     }
 
     if (f === 'zaibatsu') {
@@ -110640,8 +111760,8 @@ function forecastWords(text) {
     switch (f) {
       case 'vanguard':
         have = s.peace;
-        eligible = owned >= 22 && living(c).every(g => g === f || !atWar(c, f, g));
-        extra = ' Cities held: ' + owned + '/22.';
+        eligible = owned >= 18 && living(c).every(g => g === f || g === 'null' || cities(c, g).length < 4 || !atWar(c, f, g));
+        extra = ' Cities held: ' + owned + '/18.';
         break;
 
       case 'hive':
@@ -110655,8 +111775,8 @@ function forecastWords(text) {
 
       case 'synth':
         have = array(c && c.tech && c.tech[f] && c.tech[f].done).length;
-        eligible = owned >= 24;
-        extra = ' Cities held: ' + owned + '/24.';
+        eligible = owned >= 22;
+        extra = ' Cities held: ' + owned + '/22.';
         break;
 
       case 'zaibatsu':
@@ -110694,7 +111814,7 @@ function forecastWords(text) {
   function fraction(c, f, pr) {
     let value = Math.min(1, pr.have / Math.max(1, pr.need));
 
-    if (f === 'synth') value = Math.min(value, cities(c, f).length / 24);
+    if (f === 'synth') value = Math.min(value, cities(c, f).length / 22);
     if (f === 'runners') value = Math.min(value, cities(c, f).length / 16);
 
     return Math.max(0, pr.done ? 1 : Math.min(0.99, value));
@@ -110708,11 +111828,11 @@ function forecastWords(text) {
       .concat(alive.filter(f => f !== c.me));
 
     const reasons = {
-      vanguard: 'You held 22 cities at peace for 10 turns.',
-      hive: 'You owned or fully infested 36 cities.',
-      synth: 'You finished all 15 technologies and held 24 cities.',
+      vanguard: 'You held 18 cities at peace for 10 turns.',
+      hive: 'You owned or fully infested 34 cities.',
+      synth: 'You finished all 15 technologies and held 22 cities.',
       zaibatsu: 'You held 10,000 credits and 20 cities for 8 turns.',
-      choir: 'You owned or spread your faith to 38 cities.',
+      choir: 'You owned or spread your faith to 34 cities.',
       runners: 'You stole 8,000 credits and held 16 cities.'
     };
 
