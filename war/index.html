@@ -88587,100 +88587,528 @@ const R8_CSS = `
     g.restore();
   }
 
-  function rebuildTerritory() {
-    if (!territoryPen) return;
-    const g = territoryPen;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, territory.width, territory.height);
-    g.save();
-    g.scale(territory.width / W, territory.height / H);
-    g.lineCap = g.lineJoin = 'round';
-    nullLand = [];
+  function landPattern(g, owner, tint) {
+  if (!owner || owner === 'neutral' || owner === 'ruin') return null;
 
-    cells.forEach(c => {
-      const id = c.n.id, owner = landOwners[id] || 'neutral';
-      const lit = !!visible[id], tint = landColor(owner);
-      g.globalAlpha = landAlpha(owner);
-      g.fillStyle = tint;
-      g.fill(c.path, 'evenodd');
-      strokePath(g, c.path, tint, 0.85, 0.09);
+  try {
+    // Private to this renderer. Patterns survive territory rebuilds.
+    const cache = landPattern.cache || (landPattern.cache = new Map());
+    const key = owner + '/' + tint;
+    if (cache.has(key)) return cache.get(key);
 
-      if (owner === 'null') {
-        const rnd = random(c.seed);
-        g.save();
-        g.clip(c.path, 'evenodd');
-        for (let i = 0; i < 13; i++) {
-          const x = mix(c.minX, c.maxX, rnd());
-          const y = mix(c.minY, c.maxY, rnd());
-          g.globalAlpha = 0.07 + rnd() * 0.12;
-          g.fillStyle = i % 3 ? RED : '#ffabb6';
-          g.fillRect(x - 15, y, 9 + rnd() * 54, 1 + rnd() * 3);
+    const tile = surface(96, 96);
+    const p = tile.getContext('2d');
+    if (!p) return null;
+
+    p.lineCap = p.lineJoin = 'round';
+    p.fillStyle = p.strokeStyle = tint;
+
+    function trace(points, weight) {
+      p.beginPath();
+      p.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) {
+        p.lineTo(points[i], points[i + 1]);
+      }
+      paint(p, null, tint, weight);
+    }
+
+    function arc(x, y, r, a, b, weight) {
+      p.beginPath();
+      p.arc(x, y, r, a, b);
+      paint(p, null, tint, weight);
+    }
+
+    function chevron(x, y) {
+      trace([x - 11, y + 5, x, y - 2, x + 11, y + 5], 3.2);
+      trace([x - 11, y + 12, x, y + 5, x + 11, y + 12], 2.2);
+    }
+
+    if (owner === 'vanguard') {
+      // Interlocking armour plates with paired rank chevrons.
+      p.lineCap = 'butt';
+      for (let row = 0; row < 2; row++) {
+        const y = row * 48;
+        const shift = row * 48;
+        for (let col = -1; col <= 1; col++) {
+          const x = col * 96 + shift;
+          trace([x, y + 9, x + 9, y, x + 87, y,
+            x + 96, y + 9, x + 96, y + 39, x + 87, y + 48,
+            x + 9, y + 48, x, y + 39, x, y + 9], 1.8);
+          circle(p, x + 10, y + 10, 2, tint);
+          circle(p, x + 86, y + 38, 2, tint);
+          chevron(x + 48, y + 19);
         }
-        g.restore();
-        if (lit) nullLand.push(c);
       }
-    });
 
-    drawFog(g);
+    } else if (owner === 'hive') {
+      // Continuous branching veins with asymmetric cell membranes.
+      p.beginPath();
+      p.moveTo(0, 27);
+      p.bezierCurveTo(20, 27, 24, 53, 46, 46);
+      p.bezierCurveTo(68, 39, 73, 27, 96, 27);
+      paint(p, null, tint, 3.2);
 
-    const realms = new Map(), seams = [], regionLines = new G.Path2D();
+      p.beginPath();
+      p.moveTo(42, 0);
+      p.bezierCurveTo(42, 19, 60, 25, 46, 46);
+      p.bezierCurveTo(32, 67, 42, 78, 42, 96);
+      paint(p, null, tint, 2.5);
 
-    function addRealm(owner, lit, path) {
-      const key = owner + (lit ? '/live' : '/fog');
-      let entry = realms.get(key);
-      if (!entry) {
-        entry = { owner, lit, path: new G.Path2D() };
-        realms.set(key, entry);
+      p.beginPath();
+      p.moveTo(20, 35);
+      p.quadraticCurveTo(9, 48, 15, 65);
+      p.moveTo(46, 46);
+      p.quadraticCurveTo(67, 50, 75, 69);
+      p.moveTo(70, 32);
+      p.quadraticCurveTo(78, 20, 72, 12);
+      paint(p, null, tint, 1.8);
+
+      p.beginPath();
+      p.ellipse(20, 16, 11, 7, -0.5, 0, TAU);
+      paint(p, null, tint, 2);
+      p.beginPath();
+      p.ellipse(71, 74, 15, 10, 0.6, 0, TAU);
+      paint(p, null, tint, 2.4);
+      p.beginPath();
+      p.ellipse(19, 74, 8, 12, 0.3, 0, TAU);
+      paint(p, null, tint, 1.8);
+
+      circle(p, 46, 46, 5, tint);
+      circle(p, 73, 74, 3.8, tint);
+      circle(p, 19, 16, 2.6, tint);
+      circle(p, 16, 65, 2.5, tint);
+
+    } else if (owner === 'synth') {
+      // Orthogonal circuit traces, diagonal elbows and solder pads.
+      p.lineCap = 'butt';
+      trace([0, 20, 22, 20, 34, 32, 55, 32], 2.5);
+      trace([0, 28, 19, 28, 31, 40, 45, 40], 1.7);
+      trace([55, 32, 67, 20, 96, 20], 2.5);
+      trace([76, 28, 96, 28], 1.7);
+      trace([27, 0, 27, 10, 39, 22, 48, 22], 1.8);
+      trace([27, 96, 27, 78, 40, 65, 62, 65], 2.4);
+      trace([76, 0, 76, 14], 2);
+      trace([76, 96, 76, 78, 64, 66], 2);
+      trace([0, 76, 13, 76, 22, 67, 22, 54], 2);
+      trace([96, 76, 88, 76, 80, 68, 80, 46], 2);
+
+      circle(p, 55, 32, 4.5, null, tint, 2.2);
+      circle(p, 45, 40, 3, tint);
+      circle(p, 48, 22, 2.8, tint);
+      circle(p, 22, 54, 3.2, tint);
+      circle(p, 80, 46, 3.5, null, tint, 2);
+      circle(p, 76, 14, 2.5, tint);
+      box(p, 56, 59, 12, 12, 1.5, null, tint, 2);
+      p.fillRect(60, 63, 4, 4);
+
+    } else if (owner === 'zaibatsu') {
+      // Ordered corporate blocks and small illuminated sign panels.
+      p.lineCap = 'butt';
+      p.globalAlpha = 0.65;
+      for (let i = 8; i < 96; i += 32) {
+        line(p, i, 0, i, 96, tint, 1.7);
+        line(p, 0, i, 96, i, tint, 1.7);
       }
-      entry.path.addPath(path);
+      p.globalAlpha = 1;
+
+      box(p, 14, 14, 20, 20, 2, null, tint, 2.5);
+      line(p, 19, 20, 29, 20, tint, 2.5);
+      line(p, 24, 20, 24, 29, tint, 2.5);
+      line(p, 19, 26, 29, 26, tint, 2);
+
+      box(p, 47, 47, 18, 19, 2, null, tint, 2.3);
+      line(p, 52, 52, 60, 52, tint, 2.5);
+      line(p, 52, 57, 60, 57, tint, 1.8);
+      line(p, 52, 62, 57, 62, tint, 1.8);
+
+      p.fillRect(78, 15, 12, 3);
+      p.fillRect(78, 21, 8, 2);
+      p.fillRect(15, 79, 3, 10);
+      p.fillRect(21, 79, 3, 10);
+      p.fillRect(27, 79, 3, 6);
+      regular(p, 84, 84, 6, 4, 0, null, tint, 2);
+
+    } else if (owner === 'choir') {
+      // Repeating halos, broken outer rings and hanging bell forms.
+      for (let row = 0; row < 2; row++) {
+        const x = row ? 72 : 24;
+        const y = row ? 72 : 24;
+        circle(p, x, y, 13, null, tint, 2.2);
+        circle(p, x, y, 8, null, tint, 1.6);
+        arc(x, y, 19, Math.PI * 1.08, Math.PI * 1.92, 3);
+        arc(x, y, 19, Math.PI * 0.14, Math.PI * 0.86, 1.8);
+        line(p, x, y - 23, x, y - 16, tint, 2);
+        circle(p, x, y, 2.6, tint);
+      }
+
+      p.beginPath();
+      p.moveTo(60, 34);
+      p.quadraticCurveTo(66, 30, 66, 22);
+      p.bezierCurveTo(66, 12, 78, 12, 78, 22);
+      p.quadraticCurveTo(78, 30, 84, 34);
+      p.closePath();
+      paint(p, null, tint, 2.1);
+      circle(p, 72, 38, 2.5, tint);
+
+      arc(24, 72, 14, Math.PI, TAU, 2.5);
+      arc(24, 72, 20, Math.PI, TAU, 1.7);
+      line(p, 10, 76, 38, 76, tint, 2);
+      circle(p, 24, 82, 2.8, tint);
+
+    } else if (owner === 'runners') {
+      // Uneven spray strokes, broken slashes and paint flecks.
+      const rnd = random(2189);
+      for (let i = 0; i < 6; i++) {
+        const x = 7 + rnd() * 61;
+        const y = 18 + rnd() * 65;
+        const span = 10 + rnd() * 15;
+        const rise = 7 + rnd() * 11;
+
+        line(p, x, y, x + span, y - rise, tint, 2.6 + rnd() * 2);
+        if (i % 2 === 0) {
+          line(p, x + 4, y + 6, x + span + 1, y - rise + 7,
+            tint, 1.8);
+        }
+        circle(p, x - 3, y + 2, 1 + rnd(), tint);
+      }
+
+      trace([12, 53, 29, 41, 22, 56, 40, 43], 3.5);
+      line(p, 54, 80, 76, 80, tint, 2.8);
+      line(p, 65, 85, 84, 85, tint, 1.8);
+      p.fillRect(72, 17, 15, 3);
+      p.fillRect(67, 22, 7, 2);
+
+    } else if (owner === 'null') {
+      // Static corruption remains visible with reduced motion enabled.
+      const rnd = random(6662189);
+      for (let i = 0; i < 20; i++) {
+        const w = 5 + rnd() * 32;
+        const h = 1 + rnd() * 5;
+        const x = rnd() * (96 - w);
+        const y = rnd() * (96 - h);
+        p.fillStyle = i % 3 === 0 ? '#020107' :
+          i % 3 === 1 ? '#ff22bd' : tint;
+        p.fillRect(x, y, w, h);
+      }
+      line(p, 8, 48, 35, 48, '#ff26bd', 2);
+      line(p, 40, 52, 74, 52, '#ff26bd', 3);
+
+    } else {
+      return null;
     }
 
-    borders.forEach(e => {
-      const a = e.a.n.id, b = e.b && e.b.n.id;
-      const oa = landOwners[a] || 'neutral';
-      const ob = e.b ? landOwners[b] || 'neutral' : null;
-      if (e.b && e.a.region !== e.b.region && (e.a.region || e.b.region)) {
-        regionLines.addPath(e.path);
-      }
-      if (oa === ob) return;
-      addRealm(oa, !!visible[a], e.path);
-      if (e.b) addRealm(ob, !!visible[b], e.path);
-      seams.push({ e, lit: !!visible[a] || !!visible[b] });
-    });
-
-    realms.forEach(r => {
-      const tint = color(r.owner);
-      const strength = (r.lit ? 1 : 0.48) *
-        (r.owner === 'neutral' || r.owner === 'ruin' ? 0.55 : 1);
-      strokePath(g, r.path, tint, 17, 0.075 * strength);
-      strokePath(g, r.path, tint, 11, 0.13 * strength);
-      strokePath(g, r.path, tint, 6.5, 0.22 * strength);
-    });
-
-    seams.forEach(s => {
-      const e = s.e;
-      [e.a, e.b].forEach(c => {
-        if (!c) return;
-        const id = c.n.id, owner = landOwners[id] || 'neutral';
-        const strength = (visible[id] ? 1 : 0.51) *
-          (owner === 'neutral' || owner === 'ruin' ? 0.66 : 1);
-        g.save();
-        g.clip(c.path, 'evenodd');
-        strokePath(g, e.path, color(owner), 7, 0.78 * strength);
-        strokePath(g, e.path, color(owner), 3.8, 0.97 * strength);
-        g.restore();
-      });
-      strokePath(g, e.path, '#e2f5ff', 1.15, s.lit ? 0.76 : 0.34);
-    });
-
-    if (regions.length) {
-      g.setLineDash([8, 8]);
-      strokePath(g, regionLines, '#061325', 3.7, 0.45);
-      strokePath(g, regionLines, '#d3e6f4', 1.65, 0.48);
-      g.setLineDash([]);
-    }
-    g.restore();
+    const pattern = g.createPattern(tile, 'repeat');
+    return cachePut(cache, key, pattern, 24);
+  } catch (ignore) {
+    return null;
   }
+}
+
+function scarArt(seed, ruin) {
+  try {
+    // Eight stable variants per damage type. No zoom-dependent cache keys.
+    const cache = scarArt.cache || (scarArt.cache = new Map());
+    const variant = seed & 7;
+    const key = variant + (ruin ? 8 : 0);
+    if (cache.has(key)) return cache.get(key);
+
+    const image = surface(224, 224);
+    const g = image.getContext('2d');
+    if (!g) return null;
+
+    const rnd = random(2189 + variant * 7919 + (ruin ? 119 : 0));
+
+    // The logical city perimeter is 20 units from the centre.
+    g.setTransform(2, 0, 0, 2, 112, 112);
+    g.lineCap = g.lineJoin = 'round';
+
+    // Irregular charcoal ground with a warm scorched perimeter.
+    const burn = g.createRadialGradient(0, 0, 8, 0, 0, 43);
+    burn.addColorStop(0, '#020308fa');
+    burn.addColorStop(0.45, '#070609f5');
+    burn.addColorStop(0.68, '#24100edb');
+    burn.addColorStop(0.84, '#220f0a75');
+    burn.addColorStop(1, 'rgba(9,4,5,0)');
+    circle(g, 0, 0, 43, burn);
+
+    for (let i = 0; i < 13; i++) {
+      const a = TAU * (i + rnd() * 0.65) / 13;
+      const d = 22 + rnd() * 10;
+      const x = Math.cos(a) * d;
+      const y = Math.sin(a) * d;
+
+      g.globalAlpha = 0.35 + rnd() * 0.34;
+      g.beginPath();
+      g.ellipse(x, y, 5 + rnd() * 7, 2 + rnd() * 4,
+        a + rnd() * 0.6, 0, TAU);
+      paint(g, '#06070b');
+    }
+
+    // Fractures and short branching cracks radiating from the city edge.
+    for (let i = 0; i < 7; i++) {
+      const a = TAU * (i + rnd() * 0.6) / 7;
+      const length = 30 + rnd() * 12;
+      g.save();
+      g.rotate(a);
+      g.globalAlpha = 0.88;
+
+      g.beginPath();
+      g.moveTo(17, 0);
+      g.lineTo(24, -2);
+      g.lineTo(28, 1);
+      g.lineTo(length, -1.5);
+      paint(g, null, '#03050a', 2.8);
+
+      g.beginPath();
+      g.moveTo(25, -1);
+      g.lineTo(28, 4);
+      g.lineTo(34, 5);
+      paint(g, null, '#100b0b', 1.6);
+
+      if (!ruin && i % 2 === 0) {
+        g.globalAlpha = 0.74;
+        line(g, 22, -1.5, 26, 0, '#cc6338', 1.25);
+      }
+      g.restore();
+    }
+
+    const count = ruin ? 9 : 6;
+    for (let i = 0; i < count; i++) {
+      const a = TAU * (i + rnd() * 0.6) / count;
+      const d = 24 + rnd() * 9;
+      const x = Math.cos(a) * d;
+      const y = Math.sin(a) * d;
+      const r = 3.3 + rnd() * 3.5;
+
+      g.save();
+      g.translate(x, y);
+      g.rotate((rnd() - 0.5) * 1.2);
+      g.globalAlpha = 0.96;
+
+      g.beginPath();
+      g.ellipse(0, 0, r * 1.35, r * 0.83, 0, 0, TAU);
+      paint(g, '#05060b', ruin ? '#635b59' : '#783d2b', 1.5);
+
+      g.beginPath();
+      g.ellipse(0, -0.4, r * 1.13, r * 0.66, 0, 0.1, Math.PI);
+      paint(g, null, ruin ? '#aa9180' : '#e27a42', 1.35);
+
+      if (ruin) {
+        poly(g, [-r, 0, -r * 0.2, -r,
+          r * 0.8, -r * 0.4, r, r * 0.5,
+          -r * 0.4, r * 0.6],
+          i % 2 ? '#515260' : '#3a3b47', '#181a24', 0.85);
+      } else {
+        const ember = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.5);
+        ember.addColorStop(0, '#ff8b38bd');
+        ember.addColorStop(1, 'rgba(255,60,8,0)');
+        circle(g, 0, 0, r * 1.5, ember);
+        line(g, -r * 0.55, 0, r * 0.18, 0.6, '#ffb164', 1.6);
+        circle(g, r * 0.4, -1.2, 0.95, '#ffd398');
+      }
+      g.restore();
+    }
+
+    // Two wind-swept smoke columns made from cached soft-edged puffs.
+    for (let i = 0; i < 2; i++) {
+      const side = i ? 1 : -1;
+      const x = side * (19 + rnd() * 5);
+      const y = -10 - rnd() * 5;
+      const drift = 5 + rnd() * 5;
+      const h = 22 + rnd() * 7;
+
+      for (let j = 0; j < 5; j++) {
+        const t = j / 4;
+        const px = x + drift * t + Math.sin(t * 5) * 2.4;
+        const py = y - h * t;
+        const r = 4.8 + t * 5.2;
+
+        const smoke = g.createRadialGradient(px, py, 0, px, py, r);
+        smoke.addColorStop(0, ruin ? '#85818a' : '#c1c6cb');
+        smoke.addColorStop(0.55, ruin ? '#4d505d' : '#858e99');
+        smoke.addColorStop(1, 'rgba(72,78,89,0)');
+
+        g.globalAlpha = (ruin ? 0.46 : 0.69) * (1 - t * 0.55);
+        circle(g, px, py, r, smoke);
+      }
+
+      g.globalAlpha = ruin ? 0.25 : 0.42;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.bezierCurveTo(x - 4, y - h * 0.4,
+        x + drift + 4, y - h * 0.65,
+        x + drift - 2, y - h);
+      paint(g, null, '#d2d7dc', 2.1);
+
+      if (!ruin) {
+        g.globalAlpha = 0.95;
+        circle(g, x, y, 2.1, '#ff7536');
+        circle(g, x, y - 1, 1.1, '#ffd28b');
+      }
+    }
+
+    return cachePut(cache, key, image, 16);
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function cityNameLayer() {
+  if (!layer) return null;
+
+  try {
+    // The existing screen layer owns this auxiliary canvas, so destroy()
+    // releases both together without introducing another module variable.
+    let image = layer.cityNames;
+
+    if (!image) {
+      image = surface(layer.width, layer.height);
+      layer.cityNames = image;
+    }
+
+    if (image.width !== layer.width) image.width = layer.width;
+    if (image.height !== layer.height) image.height = layer.height;
+
+    const g = image.getContext('2d');
+    if (!g) return null;
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, image.width, image.height);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    g.imageSmoothingEnabled = true;
+
+    return g;
+  } catch (ignore) {
+    return null;
+  }
+}
+
+  function rebuildTerritory() {
+  if (!territoryPen) return;
+  const g = territoryPen;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, territory.width, territory.height);
+  g.save();
+  g.scale(territory.width / W, territory.height / H);
+  g.lineCap = g.lineJoin = 'round';
+  nullLand = [];
+
+  // Resolve each faction once per territory rebuild.
+  const patterns = dict();
+
+  cells.forEach(c => {
+    const id = c.n.id, owner = landOwners[id] || 'neutral';
+    const lit = !!visible[id], tint = landColor(owner);
+
+    g.globalAlpha = landAlpha(owner);
+    g.fillStyle = tint;
+    g.fill(c.path, 'evenodd');
+    strokePath(g, c.path, tint, 0.85, 0.09);
+
+    if (owner !== 'neutral' && owner !== 'ruin') {
+      try {
+        if (!own(patterns, owner)) {
+          patterns[owner] = landPattern(g, owner, tint);
+        }
+
+        const pattern = patterns[owner];
+        if (pattern) {
+          g.save();
+          try {
+            // World-space fills share their origin across adjacent cells.
+            g.globalAlpha = owner === 'null' ? 0.12 :
+              owner === 'zaibatsu' ? 0.09 :
+                owner === 'hive' ? 0.105 : 0.1;
+            g.fillStyle = pattern;
+            g.fill(c.path, 'evenodd');
+          } finally {
+            g.restore();
+          }
+        }
+      } catch (ignore) {
+        // The original ownership tint remains intact.
+      }
+    }
+
+    if (owner === 'null') {
+      const rnd = random(c.seed);
+      g.save();
+      g.clip(c.path, 'evenodd');
+      for (let i = 0; i < 13; i++) {
+        const x = mix(c.minX, c.maxX, rnd());
+        const y = mix(c.minY, c.maxY, rnd());
+        g.globalAlpha = 0.07 + rnd() * 0.12;
+        g.fillStyle = i % 3 ? RED : '#ffabb6';
+        g.fillRect(x - 15, y, 9 + rnd() * 54, 1 + rnd() * 3);
+      }
+      g.restore();
+      if (lit) nullLand.push(c);
+    }
+  });
+
+  // Fog attenuates the motifs along with the ownership colours.
+  drawFog(g);
+
+  const realms = new Map(), seams = [], regionLines = new G.Path2D();
+
+  function addRealm(owner, lit, path) {
+    const key = owner + (lit ? '/live' : '/fog');
+    let entry = realms.get(key);
+    if (!entry) {
+      entry = { owner, lit, path: new G.Path2D() };
+      realms.set(key, entry);
+    }
+    entry.path.addPath(path);
+  }
+
+  borders.forEach(e => {
+    const a = e.a.n.id, b = e.b && e.b.n.id;
+    const oa = landOwners[a] || 'neutral';
+    const ob = e.b ? landOwners[b] || 'neutral' : null;
+    if (e.b && e.a.region !== e.b.region && (e.a.region || e.b.region)) {
+      regionLines.addPath(e.path);
+    }
+    if (oa === ob) return;
+    addRealm(oa, !!visible[a], e.path);
+    if (e.b) addRealm(ob, !!visible[b], e.path);
+    seams.push({ e, lit: !!visible[a] || !!visible[b] });
+  });
+
+  realms.forEach(r => {
+    const tint = color(r.owner);
+    const strength = (r.lit ? 1 : 0.48) *
+      (r.owner === 'neutral' || r.owner === 'ruin' ? 0.55 : 1);
+    strokePath(g, r.path, tint, 17, 0.075 * strength);
+    strokePath(g, r.path, tint, 11, 0.13 * strength);
+    strokePath(g, r.path, tint, 6.5, 0.22 * strength);
+  });
+
+  seams.forEach(s => {
+    const e = s.e;
+    [e.a, e.b].forEach(c => {
+      if (!c) return;
+      const id = c.n.id, owner = landOwners[id] || 'neutral';
+      const strength = (visible[id] ? 1 : 0.51) *
+        (owner === 'neutral' || owner === 'ruin' ? 0.66 : 1);
+      g.save();
+      g.clip(c.path, 'evenodd');
+      strokePath(g, e.path, color(owner), 7, 0.78 * strength);
+      strokePath(g, e.path, color(owner), 3.8, 0.97 * strength);
+      g.restore();
+    });
+    strokePath(g, e.path, '#e2f5ff', 1.15, s.lit ? 0.76 : 0.34);
+  });
+
+  if (regions.length) {
+    g.setLineDash([8, 8]);
+    strokePath(g, regionLines, '#061325', 3.7, 0.45);
+    strokePath(g, regionLines, '#d3e6f4', 1.65, 0.48);
+    g.setLineDash([]);
+  }
+  g.restore();
+}
 
   // Intelligence is copied so hidden changes cannot leak into the map.
   function buildingList(city) {
@@ -89042,76 +89470,41 @@ const R8_CSS = `
   // Scorch, crater rims and smoke are baked into the screen layer.
   // Stable seeds keep the damage in the same place during camera movement.
   function drawScars(g) {
-    scars.forEach(s => {
-      const n = s.n, x = sx(n.x), y = sy(n.y);
+  for (let i = 0; i < scars.length; i++) {
+    const s = scars[i], n = s.n;
+    const x = sx(n.x), y = sy(n.y);
+    if (!onScreen(x, y, 150)) continue;
+
+    g.save();
+    try {
       const outer = metrics(n).outer;
-      const radius = outer + clamp(outer * 0.8, 9, 23);
-      if (!onScreen(x, y, radius + 24)) return;
-      const rnd = random(s.seed);
-      const strength = s.strength * (visible[n.id] ? 1 : 0.52);
 
-      g.save();
-      g.translate(x, y);
-      g.lineCap = 'round';
+      // Keep damage readable on small outposts without overwhelming cities.
+      const unit = clamp(outer / 20, 0.68, 2.6);
+      const span = 112 * unit;
+      if (!onScreen(x, y, span * 0.5)) continue;
 
-      const burn = g.createRadialGradient(0, 0, outer * 0.45, 0, 0, radius * 1.25);
-      burn.addColorStop(0, '#03050af2');
-      burn.addColorStop(0.58, '#100b10ce');
-      burn.addColorStop(1, 'rgba(12,6,9,0)');
-      g.globalAlpha = strength * 0.88;
-      circle(g, 0, 0, radius * 1.25, burn);
+      const image = scarArt(s.seed, s.ruin);
+      const strength = s.ruin ? 1 : Math.pow(s.strength, 0.72);
+      const fog = visible[n.id] ? 1 : 0.52;
 
-      const count = s.ruin ? 9 : 5;
-      for (let i = 0; i < count; i++) {
-        const a = TAU * (i + rnd() * 0.7) / count;
-        const d = outer + 2 + rnd() * Math.max(5, radius - outer);
-        const px = Math.cos(a) * d, py = Math.sin(a) * d;
-        const r = clamp(outer * 0.25, 2.5, 6) * (0.65 + rnd() * 0.8);
-
-        g.globalAlpha = strength * 0.9;
-        g.beginPath();
-        g.ellipse(px, py, r * 1.3, r * 0.76, a * 0.3, 0, TAU);
-        paint(g, '#070910', '#67443d', 1.1);
-
-        g.beginPath();
-        g.ellipse(px, py - 0.6, r, r * 0.54, a * 0.3, 0, Math.PI);
-        paint(g, null, s.ruin ? '#89756a' : '#b36542', 0.85);
-
-        if (i % 2 === 0 && !s.ruin) {
-          g.globalAlpha = strength * 0.85;
-          line(g, px - r * 0.45, py, px + r * 0.15, py + 0.7,
-            '#ff9c52', 1.1);
-        }
-
-        if (s.ruin) {
-          g.globalAlpha = strength * 0.8;
-          poly(g, [px - r, py, px - r * 0.2, py - r,
-            px + r * 0.8, py - r * 0.4, px + r, py + r * 0.5,
-            px - r * 0.4, py + r * 0.6],
-            i % 2 ? '#515260' : '#3a3b47', '#181a24', 0.8);
-        }
+      g.globalAlpha = strength * fog;
+      if (image) {
+        g.drawImage(image, x - span / 2, y - span / 2, span, span);
+      } else {
+        // Lightweight fallback if an offscreen canvas is unavailable.
+        g.globalAlpha *= 0.76;
+        circle(g, x, y, outer + 9, '#100a0d', '#75402f', 1.5);
+        circle(g, x - outer, y - 4, 4, '#070910', '#bb7047', 1.2);
+        circle(g, x + outer, y + 4, 3.5, '#070910', '#bb7047', 1.2);
       }
-
-      // Faint, wind-swept smoke. Static even on devices with motion enabled.
-      for (let i = 0; i < 2; i++) {
-        const px = (i ? 1 : -1) * (outer * 0.85 + rnd() * 5);
-        const py = -outer * (0.35 + rnd() * 0.55);
-        const h = clamp(outer * 1.3, 10, 28);
-        g.globalAlpha = strength * (s.ruin ? 0.17 : 0.3);
-        g.beginPath();
-        g.moveTo(px, py);
-        g.bezierCurveTo(px - 5, py - h * 0.42,
-          px + 10, py - h * 0.52, px + 5, py - h);
-        paint(g, null, '#a8b2bc', 2.8);
-        g.globalAlpha *= 0.6;
-        g.beginPath();
-        g.moveTo(px + 1, py);
-        g.quadraticCurveTo(px + 12, py - h * 0.55, px + 9, py - h * 1.25);
-        paint(g, null, '#87919d', 1.5);
-      }
+    } catch (ignore) {
+      // A damaged sprite cannot interrupt the rest of the map.
+    } finally {
       g.restore();
-    });
+    }
   }
+}
 
   // Resolve only actual incoming road segments. Explicit battle origins
   // take precedence over movement snapshots and observed local holdings.
@@ -89489,15 +89882,29 @@ const R8_CSS = `
   }
 
   function radius(size, major, developmentInfo) {
-    const tier = clamp(Math.floor(Number(size) || 1), 1, 4);
-    const nominal = [0, 8.5, 12, 15.5, 19][tier];
-    const detail = developmentInfo || { count: 0, upgrades: 0 };
-    const growth = Math.min(3.2, detail.count * 0.45 + detail.upgrades * 0.17);
-    const factor = Math.sqrt(scale() / 0.38);
-    const r = clamp((nominal + growth) * factor,
-      6.4 + tier * 0.9, 17 + tier * 3.8);
-    return major ? r * 1.13 : r;
-  }
+  const tier = clamp(Math.floor(Number(size) || 1), 1, 4);
+
+  // Stronger separation at overview zoom, especially for tiers 3 and 4.
+  const nominal = tier === 1 ? 8 :
+    tier === 2 ? 12.5 :
+      tier === 3 ? 17.5 : 22;
+
+  const count = developmentInfo ? developmentInfo.count : 0;
+  const upgrades = developmentInfo ? developmentInfo.upgrades : 0;
+  const growth = Math.min(3.2, count * 0.45 + upgrades * 0.17);
+  const factor = Math.sqrt(scale() / 0.38);
+
+  const minimum = tier === 1 ? 7 :
+    tier === 2 ? 9.5 :
+      tier === 3 ? 12.5 : 15;
+
+  const maximum = tier === 1 ? 20 :
+    tier === 2 ? 25 :
+      tier === 3 ? 31 : 37;
+
+  const r = clamp((nominal + growth) * factor, minimum, maximum);
+  return major ? r * 1.13 : r;
+}
 
   function metrics(n) {
     if (n.kind !== 'city') {
@@ -89516,82 +89923,165 @@ const R8_CSS = `
   // Region names use hard exclusions for every badge, city and label.
   // Search both axes, then try a smaller label before omitting it.
   function drawRegions(g, occupied) {
-    if (zoom >= 1.6 || !regions.length) return;
-    const opacity = clamp((1.6 - zoom) / 0.35, 0, 1);
-    const s = scale();
+  if (zoom >= 1.6 || !regions.length) return;
 
-    regions.forEach(r => {
-      const minX = Math.max(3, sx(r.minX)), maxX = Math.min(width - 3, sx(r.maxX));
-      const minY = Math.max(3, sy(r.minY)), maxY = Math.min(height - 3, sy(r.maxY));
-      if (!r.name || maxX - minX < 44 || maxY - minY < 20) return;
+  const opacity = clamp((1.6 - zoom) / 0.35, 0, 1);
+  const s = scale();
+  const nominal = clamp(11.5 + s * 5, 12, 18);
+
+  g.save();
+  try {
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+
+    for (let i = 0; i < regions.length; i++) {
+      const r = regions[i];
+      if (!r.name) continue;
+
+      const minX = Math.max(3, sx(r.minX));
+      const maxX = Math.min(width - 3, sx(r.maxX));
+      const minY = Math.max(3, sy(r.minY));
+      const maxY = Math.min(height - 3, sy(r.maxY));
+
+      if (maxX - minX < 44 || maxY - minY < 20) continue;
+
       const x = sx(r.x), y = sy(r.y);
-      let best = null, size = 0, label = '', limit = 0;
-      const nominal = clamp(11.5 + s * 5, 12, 18);
 
-      for (let pass = 0; pass < 3 && !best; pass++) {
+      if (!r.spacedName) {
+        r.spacedName = Array.from(r.name).join('\u2009');
+      }
+
+      let bestX = 0, bestY = 0, bestW = 0, bestH = 0;
+      let size = 0, limit = 0, label = '';
+      let found = false;
+
+      for (let pass = 0; pass < 3 && !found; pass++) {
         size = Math.max(10, nominal - pass * 1.5);
-        label = pass === 0 ? Array.from(r.name).join('\u2009') : r.name;
+        label = pass === 0 ? r.spacedName : r.name;
         g.font = '800 ' + size + 'px system-ui,sans-serif';
+
         limit = Math.min(g.measureText(label).width,
           (maxX - minX) * 0.94, pass === 2 ? 88 : 160);
-        const w = limit + 8, h = size + 7 + (r.owner ? 11 : 0);
+
+        const w = limit + 10;
+        const h = size + 9 + (r.owner ? 12 : 0);
         const left = minX + w / 2, right = maxX - w / 2;
         const top = minY + h / 2, bottom = maxY - h / 2;
+
         if (left > right || top > bottom || limit < 32) continue;
+
         const originX = clamp(x, left, right);
         const originY = clamp(y + 19, top, bottom);
-        let score = Infinity;
 
-        function consider(px, py) {
-          const p = { x: px, y: py, w, h };
-          const cost = Math.abs(px - originX) * 1.05 +
-            Math.abs(py - originY) + (py < y ? 5 : 0);
-          if (cost >= score || occupied.some(o => overlaps(p, o, 3))) return;
-          const worldX = wx(px), worldY = wy(py);
-          const inside = r.members.some(c =>
-            worldX >= c.minX && worldX <= c.maxX &&
-            worldY >= c.minY && worldY <= c.maxY &&
-            (!territoryPen || !territoryPen.isPointInPath ||
-              territoryPen.isPointInPath(c.path, worldX, worldY, 'evenodd')));
-          if (!inside) return;
-          best = p;
-          score = cost;
-        }
+        // Bounded centre-out search, at most 49 candidates per pass.
+        // No temporary objects, callbacks or full-viewport grid scans.
+        for (let candidate = 0; candidate < 49; candidate++) {
+          let px = originX, py = originY;
 
-        consider(originX, originY);
-        if (!best) {
-          for (let py = top; py <= bottom; py += 7) {
-            for (let px = left; px <= right; px += 9) consider(px, py);
-            consider(right, py);
+          if (candidate > 0) {
+            const ring = 1 + Math.floor((candidate - 1) / 8);
+            const direction = (candidate - 1) % 8;
+            const dx = ring * Math.max(12, Math.min(23, w * 0.2));
+            const dy = ring * Math.max(10, h * 0.62);
+
+            switch (direction) {
+              case 0: py += dy; break;
+              case 1: py -= dy; break;
+              case 2: px += dx; break;
+              case 3: px -= dx; break;
+              case 4: px += dx; py += dy; break;
+              case 5: px -= dx; py += dy; break;
+              case 6: px += dx; py -= dy; break;
+              default: px -= dx; py -= dy; break;
+            }
           }
-          consider(originX, bottom);
+
+          if (px < left || px > right || py < top || py > bottom) continue;
+
+          let blocked = false;
+          for (let j = 0; j < occupied.length; j++) {
+            const o = occupied[j];
+            const gap = o.cityName ? 5 : o.node != null ? 4 : 3;
+
+            if (Math.abs(px - o.x) < (w + o.w) * 0.5 + gap &&
+                Math.abs(py - o.y) < (h + o.h) * 0.5 + gap) {
+              blocked = true;
+              break;
+            }
+          }
+          if (blocked) continue;
+
+          const worldX = wx(px), worldY = wy(py);
+          let inside = false;
+
+          for (let j = 0; j < r.members.length; j++) {
+            const c = r.members[j];
+
+            if (worldX < c.minX || worldX > c.maxX ||
+                worldY < c.minY || worldY > c.maxY) continue;
+
+            if (!territoryPen || !territoryPen.isPointInPath ||
+                territoryPen.isPointInPath(c.path, worldX, worldY, 'evenodd')) {
+              inside = true;
+              break;
+            }
+          }
+          if (!inside) continue;
+
+          bestX = px;
+          bestY = py;
+          bestW = w;
+          bestH = h;
+          found = true;
+          break;
         }
       }
 
-      if (!best) return;
+      // Never force a region name through a city, icon or badge.
+      if (!found) continue;
+
       const tint = r.owner ? color(r.owner) : '#c9d9eb';
-      const py = best.y + (r.owner ? 5 : 0);
+      const py = bestY + (r.owner ? 5 : 0);
+
       g.save();
-      g.globalAlpha = opacity * (r.owner ? 0.94 : 0.68);
-      g.font = '800 ' + size + 'px system-ui,sans-serif';
-      g.textBaseline = 'middle';
-      g.textAlign = 'center';
-      g.lineJoin = 'round';
-      g.lineWidth = 3.2;
-      g.strokeStyle = '#06101e';
-      g.strokeText(label, best.x, py, limit);
-      g.fillStyle = tint;
-      g.fillText(label, best.x, py, limit);
-      if (r.owner) {
-        const yy = best.y - best.h / 2 + 5;
-        poly(g, [best.x - 12, yy - 3, best.x + 12, yy - 3,
-          best.x + 9, yy + 3, best.x, yy + 5, best.x - 9, yy + 3],
-          tint, INK, 1);
+      try {
+        g.globalAlpha = opacity * (r.owner ? 0.84 : 0.57);
+        g.font = '800 ' + size + 'px system-ui,sans-serif';
+        g.lineWidth = 3.2;
+        g.strokeStyle = '#06101e';
+        g.strokeText(label, bestX, py, limit);
+        g.fillStyle = tint;
+        g.fillText(label, bestX, py, limit);
+
+        if (r.owner) {
+          const yy = bestY - bestH / 2 + 5;
+
+          g.beginPath();
+          g.moveTo(bestX - 12, yy - 3);
+          g.lineTo(bestX + 12, yy - 3);
+          g.lineTo(bestX + 9, yy + 3);
+          g.lineTo(bestX, yy + 5);
+          g.lineTo(bestX - 9, yy + 3);
+          g.closePath();
+          paint(g, tint, INK, 1);
+        }
+
+        occupied.push({
+          x: bestX, y: bestY, w: bestW, h: bestH
+        });
+      } catch (ignore) {
+        // Skip an individual region if its artwork fails.
+      } finally {
+        g.restore();
       }
-      g.restore();
-      occupied.push(best);
-    });
+    }
+  } catch (ignore) {
+    // Region decoration is optional.
+  } finally {
+    g.restore();
   }
+}
 
   function drawRoads(g) {
     const weight = clamp(scale() * 2.8, 1.2, 3.4);
@@ -90166,27 +90656,84 @@ const R8_CSS = `
   }
 
   function drawCityCore(g, n, intel, x, y, r, tint) {
-    const size = clamp(Math.floor(Number(intel.size) || 1), 1, 4);
-    const detail = cityDetails[n.id];
-    const art = cityArt(size, detail, tint);
-    const span = r * (size === 1 ? 1.85 : 2);
-    g.drawImage(art, x - span / 2, y - span / 2, span, span);
+  const size = clamp(Math.floor(Number(intel.size) || 1), 1, 4);
+  const detail = cityDetails[n.id];
+  const art = cityArt(size, detail, tint);
 
-    // Keep the existing CampCity painter and role information available
-    // without replacing the skyline with a large generic role glyph.
-    if (intel.role && r >= 11) {
-      const list = buildingMemory[n.id] || [];
-      const building = list.find(b => b.role === intel.role);
-      const rr = clamp(r * 0.33, 4.1, 7.5);
-      const px = x - r * 0.67, py = y + r * 0.39;
-      circle(g, px, py, rr + 1, '#061120', tint, 1);
-      if (building && zoom > TRAY_ZOOM) {
-        buildingGlyph(g, building, px, py, rr * 1.75, tint);
-      } else {
-        roleIcon(g, intel.role, px, py, rr * 0.79, WHITE);
+  // Interior architectural rings stay inside the existing hit bounds.
+  if (size >= 3) {
+    g.save();
+    try {
+      const alpha = g.globalAlpha;
+      const large = size === 4;
+
+      g.globalAlpha = alpha * (large ? 0.24 : 0.16);
+      circle(g, x, y, r * 0.77, tint);
+
+      g.globalAlpha = alpha * (large ? 0.9 : 0.74);
+      circle(g, x, y, r * 0.76, null, tint, large ? 1.65 : 1.2);
+
+      // Broken illuminated perimeter distinguishes a metropolis from walls.
+      g.lineCap = 'round';
+      const count = large ? 6 : 3;
+      const step = TAU / count;
+      for (let i = 0; i < count; i++) {
+        const a = -Math.PI / 2 + i * step;
+        g.beginPath();
+        g.arc(x, y, r * 0.84, a + 0.1, a + step * 0.42);
+        paint(g, null, large ? '#d9f6ff' : tint, large ? 1.5 : 1.2);
       }
+
+      if (large) {
+        g.globalAlpha = alpha * 0.9;
+        circle(g, x - r * 0.61, y - r * 0.37, 1.45, GOLD);
+        circle(g, x + r * 0.61, y - r * 0.37, 1.45, GOLD);
+      }
+    } catch (ignore) {
+      // The cached skyline is independent of the decoration.
+    } finally {
+      g.restore();
     }
   }
+
+  // Existing art already has more towers at higher tiers.
+  // Increase its apparent height without stretching the role badge.
+  const span = r * (size === 1 ? 1.85 :
+    size === 2 ? 2 : size === 3 ? 2.08 : 2.14);
+  const tall = span * (size === 4 ? 1.09 : size === 3 ? 1.06 : 1);
+  const lift = size >= 3 ? r * 0.025 : 0;
+
+  try {
+    g.drawImage(art, x - span / 2, y - tall / 2 - lift, span, tall);
+  } catch (ignore) {
+    try {
+      roleIcon(g, intel.role, x, y, r * 0.58, WHITE);
+    } catch (unused) {}
+  }
+
+  if (intel.role && r >= 11) {
+    const list = buildingMemory[n.id];
+    let building = null;
+    if (list) {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].role === intel.role) {
+          building = list[i];
+          break;
+        }
+      }
+    }
+
+    const rr = clamp(r * 0.33, 4.1, 7.5);
+    const px = x - r * 0.67, py = y + r * 0.39;
+    circle(g, px, py, rr + 1, '#061120', tint, 1);
+
+    if (building && zoom > TRAY_ZOOM) {
+      buildingGlyph(g, building, px, py, rr * 1.75, tint);
+    } else {
+      roleIcon(g, intel.role, px, py, rr * 0.79, WHITE);
+    }
+  }
+}
 
   function drawRubble(g, x, y, r) {
     g.save();
@@ -90781,67 +91328,143 @@ const R8_CSS = `
   }
 
   function drawNames(g, labels, occupied, importantOnly) {
-    const s = scale();
-    if (s < 0.18) return;
-    labels.forEach(l => {
-      const important = l.important;
-      if (important !== importantOnly || !l.name) return;
-      if (!important && (s < 0.3 || (!l.live && s < 0.44))) return;
-      if (!important && !l.live && !known[l.n.id]) return;
-      const size = clamp(11.5 + (s - 0.36) * 4, 11, 15);
-      g.font = '650 ' + size + 'px system-ui,sans-serif';
-      const padding = important ? 12 : 6;
-      const w = Math.min(width - 4, Math.ceil(g.measureText(l.name).width) + padding);
-      if (w <= 4) return;
-      const h = size + (important ? 7 : 5), d = l.r + h / 2 + 5;
-      const lower = l.y + d + l.below, upper = l.y - d - l.top;
-      const choices = [
-        [l.x, lower], [l.x, upper],
-        [l.x + l.r + w / 2 + 5, l.y],
-        [l.x - l.r - w / 2 - 5, l.y]
-      ];
-      if (important) {
-        choices.push([l.x + w * 0.27, lower], [l.x - w * 0.27, lower],
-          [l.x + w * 0.27, upper], [l.x - w * 0.27, upper]);
-      }
-      for (const pair of choices) {
-        const p = {
-          x: clamp(pair[0], w / 2 + 2, width - w / 2 - 2),
-          y: pair[1], w, h
-        };
-        if (!fits(p, 1.9) || occupied.some(o => overlaps(p, o, 1.5))) continue;
-        occupied.push(p);
-        g.save();
-        g.globalAlpha = l.live || important ? 1 : 0.68;
-        const max = Math.max(1, w - (important ? 10 : 4));
+  const s = scale();
+  if (s < 0.18) return;
 
-        if (important) {
-          box(g, p.x - w / 2, p.y - h / 2, w, h, 5, '#060d1bea');
-          if (l.live && l.n.capital) {
-            line(g, p.x - w * 0.25, p.y + h / 2 - 1,
-              p.x + w * 0.25, p.y + h / 2 - 1, l.tint, 1);
-          }
-        } else {
-          // A narrow dark keyline and offset shadow keep plain names legible
-          // across bright faction fills without covering the terrain.
-          g.font = '650 ' + size + 'px system-ui,sans-serif';
-          g.textBaseline = 'middle';
-          g.textAlign = 'center';
-          g.lineJoin = 'round';
-          g.lineWidth = 2.8;
-          g.strokeStyle = 'rgba(3,9,19,0.88)';
-          g.strokeText(String(l.name), p.x, p.y + 0.6, max);
-          g.fillStyle = 'rgba(2,6,15,0.82)';
-          g.fillText(String(l.name), p.x, p.y + 1.4, max);
+  const size = clamp(11.5 + (s - 0.36) * 4, 11, 15);
+  const font = '650 ' + size + 'px system-ui,sans-serif';
+
+  g.save();
+  try {
+    g.font = font;
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+
+    for (let i = 0; i < labels.length; i++) {
+      const l = labels[i];
+      const important = l.important;
+
+      if (important !== importantOnly || !l.name) continue;
+      if (!important && (s < 0.3 || (!l.live && s < 0.44))) continue;
+      if (!important && !l.live && !known[l.n.id]) continue;
+
+      const name = String(l.name);
+      const padding = important ? 14 : 9;
+      const w = Math.min(width - 4, Math.ceil(g.measureText(name).width) + padding);
+      if (w <= 4) continue;
+
+      const h = size + (important ? 8 : 7);
+      const d = l.r + h / 2 + 5;
+      const lower = l.y + d + l.below;
+      const upper = l.y - d - l.top;
+      const side = l.r + w / 2 + 5;
+      const attempts = important ? 12 : 8;
+
+      let px = 0, py = 0, found = false;
+
+      // Numeric candidates avoid building temporary arrays and rectangles.
+      for (let j = 0; j < attempts; j++) {
+        switch (j) {
+          case 0:
+            px = l.x; py = lower;
+            break;
+          case 1:
+            px = l.x; py = upper;
+            break;
+          case 2:
+            px = l.x + side; py = l.y;
+            break;
+          case 3:
+            px = l.x - side; py = l.y;
+            break;
+          case 4:
+            px = l.x + w * 0.27; py = lower;
+            break;
+          case 5:
+            px = l.x - w * 0.27; py = lower;
+            break;
+          case 6:
+            px = l.x + w * 0.27; py = upper;
+            break;
+          case 7:
+            px = l.x - w * 0.27; py = upper;
+            break;
+          case 8:
+            px = l.x + side; py = l.y - h * 0.8;
+            break;
+          case 9:
+            px = l.x - side; py = l.y - h * 0.8;
+            break;
+          case 10:
+            px = l.x + side; py = l.y + h * 0.8;
+            break;
+          default:
+            px = l.x - side; py = l.y + h * 0.8;
+            break;
         }
 
-        text(g, l.name, p.x, p.y, size, l.live ? WHITE : '#b5c5dc',
-          650, max);
-        g.restore();
+        px = clamp(px, w / 2 + 2, width - w / 2 - 2);
+        if (py - h / 2 < 2 || py + h / 2 > height - 2) continue;
+
+        let blocked = false;
+        for (let k = 0; k < occupied.length; k++) {
+          const o = occupied[k];
+          if (Math.abs(px - o.x) < (w + o.w) * 0.5 + 1.5 &&
+              Math.abs(py - o.y) < (h + o.h) * 0.5 + 1.5) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) continue;
+
+        found = true;
         break;
       }
-    });
+
+      if (!found) continue;
+
+      // One retained box per accepted name, shared by every layout pass.
+      occupied.push({ x: px, y: py, w, h, cityName: true });
+
+      g.save();
+      try {
+        g.globalAlpha = l.live || important ? 1 : 0.68;
+        const max = Math.max(1, w - (important ? 12 : 7));
+
+        if (important) {
+          box(g, px - w / 2, py - h / 2, w, h, 5,
+            '#060d1bf2', '#4b657b85', 0.7);
+
+          if (l.live && l.n.capital) {
+            line(g, px - w * 0.25, py + h / 2 - 1,
+              px + w * 0.25, py + h / 2 - 1, l.tint, 1.3);
+          }
+        } else {
+          // A restrained backing protects names crossing animated tokens.
+          box(g, px - w / 2, py - h / 2, w, h, 4, '#040b17a8');
+
+          g.lineWidth = 3;
+          g.strokeStyle = '#030913ed';
+          g.strokeText(name, px, py + 0.4, max);
+          g.fillStyle = '#02060fd9';
+          g.fillText(name, px, py + 1.3, max);
+        }
+
+        g.fillStyle = l.live ? WHITE : '#b5c5dc';
+        g.fillText(name, px, py, max);
+      } catch (ignore) {
+        // Let subsequent labels render independently.
+      } finally {
+        g.restore();
+      }
+    }
+  } catch (ignore) {
+    // Other screen layers remain usable.
+  } finally {
+    g.restore();
   }
+}
 
   // Chevron locations are recalculated only when the camera or map changes.
   function prepareAttacks(occupied) {
@@ -91240,46 +91863,70 @@ const R8_CSS = `
 
   // Cached screen-space artwork stays above animated territory.
   function rebuild() {
-    const g = pen, occupied = [], labels = [];
-    hits = [];
-    truckHits = [];
-    glitches = [];
-    blackouts = [];
-    trucks = [];
-    attackMarks = [];
-    roadFlows = [];
-    routeDots = [];
-    badgeBounds = [];
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, layer.width, layer.height);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = 'source-over';
-    g.imageSmoothingEnabled = true;
+  const g = pen, occupied = [], labels = [];
 
-    if (state) {
-      drawRoads(g);
-      drawScars(g);
-      drawMarchRoutes(g);
-      drawRoute(g);
-      nodes.forEach(n => drawStop(g, n, occupied, labels));
-      labels.sort((a, b) => b.priority - a.priority);
-      labels.forEach(l => drawPowerBadges(g, l, occupied));
-      labels.forEach(l => drawBuildings(g, l, occupied));
-      drawRouteDots(g, occupied);
-      prepareAttacks(occupied);
-      drawArmies(g, occupied);
-      drawOdds(g, occupied);
-      drawNames(g, labels, occupied, true);
-      drawRegions(g, occupied);
-      drawNames(g, labels, occupied, false);
-      prepareRoadFlows(occupied);
-      prepareTrucks();
-      badgeBounds = occupied;
-      prepareCaptureBadges(g);
+  hits = [];
+  truckHits = [];
+  glitches = [];
+  blackouts = [];
+  trucks = [];
+  attackMarks = [];
+  roadFlows = [];
+  routeDots = [];
+  badgeBounds = [];
+
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, layer.width, layer.height);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  g.imageSmoothingEnabled = true;
+
+  // Clear the upper label layer even when show(null) removes the state.
+  let names = null;
+  layer.cityNamesReady = false;
+
+  if (state) {
+    try {
+      names = cityNameLayer();
+    } catch (ignore) {
+      names = null;
     }
-    dirty = false;
+
+    drawRoads(g);
+    drawScars(g);
+    drawMarchRoutes(g);
+    drawRoute(g);
+
+    nodes.forEach(n => drawStop(g, n, occupied, labels));
+    labels.sort((a, b) => b.priority - a.priority);
+
+    labels.forEach(l => drawPowerBadges(g, l, occupied));
+    labels.forEach(l => drawBuildings(g, l, occupied));
+
+    drawRouteDots(g, occupied);
+    prepareAttacks(occupied);
+    drawArmies(g, occupied);
+    drawOdds(g, occupied);
+
+    // Every eligible city gets its layout opportunity before any region.
+    // The shared occupied collection already contains city and badge boxes.
+    const namePen = names || g;
+    drawNames(namePen, labels, occupied, true);
+    drawNames(namePen, labels, occupied, false);
+
+    if (names) layer.cityNamesReady = true;
+
+    drawRegions(g, occupied);
+
+    prepareRoadFlows(occupied);
+    prepareTrucks();
+    badgeBounds = occupied;
+    prepareCaptureBadges(g);
   }
+
+  dirty = false;
+}
 
   function requestDraw() {
     if (!host || !width || !height || frame !== null || host.ownerDocument.hidden) return;
@@ -91314,110 +91961,153 @@ const R8_CSS = `
   }
 
   function render(time) {
-    frame = null;
-    if (!host || !width || !height || host.ownerDocument.hidden) return;
-    if (!Number.isFinite(time)) time = now();
-    const dt = last ? clamp(time - last, 0, 40) : 16;
-    last = time;
+  frame = null;
+  if (!host || !width || !height || host.ownerDocument.hidden) return;
+  if (!Number.isFinite(time)) time = now();
 
-    if (tween) {
-      const a = tween;
-      const t = clamp((time - a.start) / a.duration, 0, 1);
-      const u = 1 - (1 - t) ** 3;
-      zoom = mix(a.z0, a.z1, u);
-      if (a.anchor) {
-        cx = a.anchor.x - (a.anchor.px - width / 2) / scale();
-        cy = a.anchor.y - (a.anchor.py - height / 2) / scale();
-      } else {
-        cx = mix(a.x0, a.x1, u);
-        cy = mix(a.y0, a.y1, u);
-      }
-      clampCamera();
-      dirty = true;
-      if (t >= 1) tween = null;
+  const dt = last ? clamp(time - last, 0, 40) : 16;
+  last = time;
 
-    } else if (!pointers.size && (vx || vy)) {
-      cx -= vx * dt / scale();
-      cy -= vy * dt / scale();
-      const decay = Math.exp(-dt / 235);
-      vx *= decay;
-      vy *= decay;
-      if (Math.abs(vx) < 0.012) vx = 0;
-      if (Math.abs(vy) < 0.012) vy = 0;
-      clampCamera();
-      dirty = true;
+  if (tween) {
+    const a = tween;
+    const t = clamp((time - a.start) / a.duration, 0, 1);
+    const u = 1 - (1 - t) ** 3;
+    zoom = mix(a.z0, a.z1, u);
+
+    if (a.anchor) {
+      cx = a.anchor.x - (a.anchor.px - width / 2) / scale();
+      cy = a.anchor.y - (a.anchor.py - height / 2) / scale();
+    } else {
+      cx = mix(a.x0, a.x1, u);
+      cy = mix(a.y0, a.y1, u);
     }
 
-    if (playback && (reduced || time - playback.start >= playback.duration)) {
-      playback = null;
-      dirty = true;
-    }
-    if (dirty) rebuild();
+    clampCamera();
+    dirty = true;
+    if (t >= 1) tween = null;
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = INK;
-    ctx.fillRect(0, 0, width + 1, height + 1);
-    ctx.imageSmoothingEnabled = true;
-    const x = sx(0), y = sy(0), w = W * scale(), h = H * scale();
-
-    // A zoomed-out overview can be smaller than one viewport axis.
-    // Continue the terrain behind it without adding interactive map space.
-    if (w < width - 0.01 || h < height - 0.01) {
-      const cover = Math.max(width / W, height / H);
-      const bw = W * cover, bh = H * cover;
-      ctx.globalAlpha = 0.45;
-      ctx.drawImage(terrain, (width - bw) / 2, (height - bh) / 2, bw, bh);
-      ctx.globalAlpha = 1;
-    }
-
-    ctx.drawImage(terrain, x, y, w, h);
-    if (state && territory) {
-      ctx.drawImage(territory, x, y, w, h);
-      drawNullLand(ctx, time);
-      drawCaptures(ctx, time);
-    }
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(layer, 0, 0);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawRoadFlows(ctx, time);
-    drawBlackouts(ctx, time);
-    drawAttacks(ctx, time);
-    truckHits = [];
-    trucks.forEach(v => drawTruck(ctx, v, time));
-    drawPlayback(ctx, time);
-    drawEffects(ctx, time);
-
-    if (tween || playback || vx || vy || captures.length ||
-        (!reduced && (pulses.length || trucks.some(v => v.distance > 1)))) {
-      requestDraw();
-    } else if (!reduced && (attackMarks.length || glitches.length ||
-        blackouts.length || roadFlows.length ||
-        (state && nullLand.some(cellOnScreen)))) {
-      // Slow road lights use a modest idle refresh rate. Camera gestures
-      // and active playback continue to use requestAnimationFrame directly.
-      const delay = attackMarks.length ? 33 :
-        roadFlows.length ? 50 :
-          glitches.length || nullLand.some(cellOnScreen) ? 95 : 145;
-      wake = G.setTimeout(function () {
-        wake = null;
-        requestDraw();
-      }, delay);
-    } else if (reduced && pulses.length) {
-      // Reduced-motion messages remain static until their own expiry.
-      let delay = Infinity;
-      pulses.forEach(p => {
-        delay = Math.min(delay, Math.max(16, p.start + p.duration - time));
-      });
-      wake = G.setTimeout(function () {
-        wake = null;
-        requestDraw();
-      }, Math.ceil(delay));
-      last = 0;
-    } else last = 0;
+  } else if (!pointers.size && (vx || vy)) {
+    cx -= vx * dt / scale();
+    cy -= vy * dt / scale();
+    const decay = Math.exp(-dt / 235);
+    vx *= decay;
+    vy *= decay;
+    if (Math.abs(vx) < 0.012) vx = 0;
+    if (Math.abs(vy) < 0.012) vy = 0;
+    clampCamera();
+    dirty = true;
   }
+
+  if (playback && (reduced || time - playback.start >= playback.duration)) {
+    playback = null;
+    dirty = true;
+  }
+
+  if (dirty) rebuild();
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, width + 1, height + 1);
+  ctx.imageSmoothingEnabled = true;
+
+  const x = sx(0), y = sy(0);
+  const w = W * scale(), h = H * scale();
+
+  if (w < width - 0.01 || h < height - 0.01) {
+    const cover = Math.max(width / W, height / H);
+    const bw = W * cover, bh = H * cover;
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(terrain, (width - bw) / 2, (height - bh) / 2, bw, bh);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.drawImage(terrain, x, y, w, h);
+
+  if (state && territory) {
+    ctx.drawImage(territory, x, y, w, h);
+    drawNullLand(ctx, time);
+    drawCaptures(ctx, time);
+  }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(layer, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  drawRoadFlows(ctx, time);
+  drawBlackouts(ctx, time);
+  drawAttacks(ctx, time);
+
+  truckHits.length = 0;
+  for (let i = 0; i < trucks.length; i++) {
+    drawTruck(ctx, trucks[i], time);
+  }
+
+  drawPlayback(ctx, time);
+
+  // One cached bitmap composite above stationary armies, their figures,
+  // moving banners and convoys. No text measurement or layout here.
+  if (state && layer.cityNamesReady && layer.cityNames) {
+    ctx.save();
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(layer.cityNames, 0, 0);
+    } catch (ignore) {
+      // Keep the underlying map and animated tokens visible.
+    } finally {
+      ctx.restore();
+    }
+  }
+
+  // Temporary notifications retain their existing topmost priority.
+  drawEffects(ctx, time);
+
+  let movingTruck = false;
+  if (!reduced) {
+    for (let i = 0; i < trucks.length; i++) {
+      if (trucks[i].distance > 1) {
+        movingTruck = true;
+        break;
+      }
+    }
+  }
+
+  if (tween || playback || vx || vy || captures.length ||
+      (!reduced && (pulses.length || movingTruck))) {
+    requestDraw();
+
+  } else if (!reduced && (attackMarks.length || glitches.length ||
+      blackouts.length || roadFlows.length ||
+      (state && nullLand.some(cellOnScreen)))) {
+    const delay = attackMarks.length ? 33 :
+      roadFlows.length ? 50 :
+        glitches.length || nullLand.some(cellOnScreen) ? 95 : 145;
+
+    wake = G.setTimeout(function () {
+      wake = null;
+      requestDraw();
+    }, delay);
+
+  } else if (reduced && pulses.length) {
+    let delay = Infinity;
+    for (let i = 0; i < pulses.length; i++) {
+      const p = pulses[i];
+      delay = Math.min(delay, Math.max(16, p.start + p.duration - time));
+    }
+
+    wake = G.setTimeout(function () {
+      wake = null;
+      requestDraw();
+    }, Math.ceil(delay));
+    last = 0;
+
+  } else {
+    last = 0;
+  }
+}
 
   function camera(x, y, z, duration, anchor, framingZoom) {
     stopMotion();
@@ -108005,7 +108695,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 27';
+  var VERSION = 'War map test 28';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
