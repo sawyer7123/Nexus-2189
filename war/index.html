@@ -9035,7 +9035,12 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         if (raw) put(K + '-damaged', raw);
         var prev = get(K + '-prev'); s = prev && parse(prev);
         if (s) Core.note = 'prev';
-        else { var bk = get(K + '-backup'); s = bk && parse(bk); if (s) Core.note = 'backup'; else if (raw) Core.note = 'damaged'; }
+        else {
+          var bk = get(K + '-backup'); s = bk && parse(bk);
+          if (s) Core.note = 'backup';
+          // Something was saved but nothing loads: keep it and say so, never a quiet new game.
+          else if (raw || prev || bk) { if (!raw) put(K + '-damaged', prev || bk); Core.note = 'damaged'; }
+        }
       }
       Core.S = s || Rules.fresh(Date.now()); Core.S.test = test; Rules.healHeroes(Core.S, test); Core.catchUp();
     },
@@ -83483,7 +83488,7 @@ const R8_CSS = `
     const q = x && x.queue;
     if (!q) return { why: 'Nothing is being built here.', cost: { credits: 0 } };
     const l = Math.max(1, rawLevel(x, q.b) + 1);
-    const cost = { credits: Math.round(90 * num(q.left, 1) * l) };
+    const cost = { credits: Math.round(90 * Math.max(1, num(q.left, 1)) * l) };
     let why = '';
     if (underSiege(c, x) || busyCity(c, x.id)) why = 'The city is under siege.';
     else why = lack(c, x.owner, cost);
@@ -84392,9 +84397,9 @@ const R8_CSS = `
         if (y.id === home || y.free || underSiege(c, y) || busyCity(c, y.id)) return;
         const p = path(c, home, y.id, c.me, { avoidEnemies: true });
         if (!p || (best && p.cost >= best.cost)) return;
-        const clear = p.nodes.slice(1, -1).every(n => {
+        const clear = !enemyAt(c, c.me, y.id) && p.nodes.slice(1, -1).every(n => {
           const z = c.cities[n];
-          return !(z && z.owner !== c.me && atWar(c, c.me, z.owner)) && !enemyAt(c, c.me, n);
+          return !(z && z.owner !== c.me && atWar(c, c.me, z.owner)) && !enemyAt(c, c.me, n) && !busyCity(c, n);
         });
         if (!clear) return;
         a.at = y.id;
@@ -84417,9 +84422,9 @@ const R8_CSS = `
           // Use the route the move order will take, and only if nothing hostile stands on the way.
           const p = path(c, a.at, x.id, c.me, { avoidEnemies: true });
           if (!p || p.cost > a.mp) return;
-          const clear = p.nodes.slice(1, -1).every(n => {
+          const clear = !busyCity(c, x.id) && p.nodes.slice(1, -1).every(n => {
             const y = c.cities[n];
-            return !(y && y.owner !== c.me && atWar(c, c.me, y.owner)) && !enemyAt(c, c.me, n);
+            return !(y && y.owner !== c.me && atWar(c, c.me, y.owner)) && !enemyAt(c, c.me, n) && !busyCity(c, n);
           });
           if (clear && (!pick || p.cost < pick.cost)) pick = { a: a, cost: p.cost };
         });
@@ -84492,7 +84497,7 @@ const R8_CSS = `
     const armyCap = integer(obj(data().ai).maxArmies, 4, 1, 12);
     if (field.length >= 1 && field.length < Math.min(armyCap, 1 + Math.floor(cities(c, c.me).length / 4)) && filled && !lack(c, c.me, musterCost(c, c.me))) {
       const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length && node(x.id).capital) ||
-        cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
+        cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length && level(x, 'barracks'));
       if (base) return { text: 'Raise ' + (field.length === 1 ? 'a second' : 'another') + ' army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
     }
 
@@ -84524,7 +84529,8 @@ const R8_CSS = `
       if (field.length >= 1 && filled && field.length < 2 + Math.floor(cities(c, c.me).length / 2) &&
           field.length < integer(obj(data().ai).maxArmies, 4, 1, 12) &&
           !lack(c, c.me, cost) && rich >= 3 * num(cost.credits, 0) + 200) {
-        const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
+        const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length &&
+          (node(x.id).capital || level(x, 'barracks')));
         if (base) return { text: 'Raise another army at ' + base.name + ': you have credits to spare.', act: { k: 'raise', city: base.id }, at: base.id };
       }
     }
@@ -98235,7 +98241,7 @@ function forecastWords(text) {
   }
 
   const api = {
-    open, close, render, armySheet,
+    open, close, render, armySheet, citySheet,
     kit: { show, p, small, head, card, row, grid, tag, meter, button, option, toast, save, closeSheet, refresh, C, esc, colour, menu: () => menu() },
     get active() { return active; }
   };
@@ -110572,7 +110578,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 36';
+  var VERSION = 'War map test 37';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
