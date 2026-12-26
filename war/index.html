@@ -5105,7 +5105,21 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       o.shot = { dmg: gun[1], reload: gun[2], ammo: gun[3], ap: gun[4], splash: gun[5] || 0 };
       o.role = o.tags.indirect ? 'artillery' : o.tags.arc ? 'bow' : gun[0] <= 130 ? 'close' : gun[0] <= 240 ? 'rifle' : gun[0] <= 330 ? 'long' : 'sniper'; o.roleText = ROLES[o.role].text;
     }
-    Object.assign(o, more || {}); T[id] = o;
+    Object.assign(o, more || {});
+    // R6: Total War unit identity. ld = leadership (starting nerve, how hard losses bite), mass = charge weight, stand = knock resistance 0..1,
+    // shot.acc = share of a volley that still lands on a squad running past (riders close through fire). Tags: vanguard (deploy ahead),
+    // guerrilla (deploy anywhere 360+ from the enemy, ambush on either side), hide (still in rubble = hidden), siege:x (gates; others 0.35x).
+    if (o.ld === undefined) o.ld = Math.round(Math.max(40, Math.min(95, cls === 'hero' ? 95 : cls === 'big' ? 88 : o.tags.expendable ? 45 :
+      62 + 3 * tier + (cls === 'shield' ? 10 : 0) + (size === 'large' ? 4 : 0))));
+    if (o.mass === undefined) o.mass = size === 'giant' ? 1 : size === 'large' ? .8 : cls === 'jump' ? .55 : .5;
+    if (o.stand === undefined) o.stand = cls === 'shield' ? (size === 'large' ? .6 : .5) : size === 'giant' && (cls === 'big' || cls === 'hero') ? .8 : cls === 'wall' ? 1 : 0;
+    if (o.shot) { if (o.acc !== undefined) o.shot.acc = o.acc; if (o.shot.acc === undefined) o.shot.acc = { close: .7, rifle: .8, long: .85, sniper: .95, bow: .8, artillery: 1 }[o.role]; }
+    delete o.acc;
+    const tg = o.tags;
+    if (tg.vanguard === undefined && (cls === 'jump' || tg.stealth || tg.creep || (f === 'runners' && cls !== 'hero' && size === 'small'))) tg.vanguard = true;
+    if (tg.hide === undefined && size === 'small' && cls !== 'hero' && cls !== 'wall') tg.hide = true;
+    if (tg.siege === undefined && (cls === 'big' || cls === 'hero')) tg.siege = 1.7;
+    T[id] = o;
   }
   const A = (kind, name, desc, cd, dur, p) => Object.assign({ kind, name, desc, cd, dur: dur || 0 }, p || {});
 
@@ -5203,9 +5217,25 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
 
   // CITY: walls, gates and gun turrets. They fight like squads that cannot move, feel or run. Never in an army list (f is 'city').
   const fort = (id, name, one, hp, arm, desc, gun, foot) => { u('van_' + id, name, one, 'wall', 'giant', 1, hp, arm, .3, 0, 0, 1, 1, 99, 'fixed' + (gun ? ' mobile' : ''), null, desc, gun, { foot }); T[id] = T['van_' + id]; delete T['van_' + id]; T[id].id = id; T[id].f = 'city'; };
-  fort('city_gate', 'City gate', 'Gate', 260, 50, 'Break it down to get in. Big squads and shells do it fastest.', null);
-  fort('city_weak', 'Cracked wall', 'Wall', 330, 55, 'An old repair. It can be broken like a gate.', null);
+  fort('city_gate', 'City gate', 'Gate', 200, 50, 'Break it down to get in. Big squads and shells do it fastest.', null);
+  fort('city_weak', 'Cracked wall', 'Wall', 250, 55, 'An old repair. It can be broken like a gate.', null);
   fort('city_turret', 'Gun turret', 'Turret', 190, 60, 'Shoots anyone who comes near the wall.', [290, 8, 1.5, 9999, .4, 0], [44, 44]);
+
+  // R6 balance (Dec 26, after leadership, mass and accuracy came in): faction health and damage, measured with tests/factions.js 12 at budgets 18 and 38.
+  const POWER = { hive: 1.063, vanguard: .98, synth: .99, zaibatsu: 1.035, choir: 1.045, runners: 1.02 };
+  // Big-army units (cost 5+, not heroes) only show up in large battles: Choir's and Vanguard's were too strong there, Zaibatsu's and Runners' too weak.
+  const BIG = { choir: .87, zaibatsu: 1.18, runners: 1.08, vanguard: .97 };
+  Object.keys(T).forEach(k => { const t = T[k], m = (POWER[t.f] || 1) * (t.cost >= 5 && t.cls !== 'hero' && k !== 'zai_juggernaut' && k !== 'zai_barge' && BIG[t.f] || 1); if (m === 1) return; t.hp *= m; t.dps *= m; if (t.shot) t.shot.dmg *= m; });
+
+  // R6: unit identity beyond the defaults in u(). ld: chaff breaks first, elite shields hold. mass: what a charge weighs. stand: what it takes to knock them over.
+  const ID = {
+    hiv_skit: { ld: 50 }, run_blade: { ld: 56 }, cho_wisp: { ld: 56 }, zai_merc: { ld: 54 }, syn_nanite: { ld: 50 }, van_grunt: { ld: 60 }, hiv_spitter: { ld: 58 },
+    van_bulwark: { ld: 86, stand: .6 }, syn_golem: { ld: 88, stand: .7, mass: .9 }, zai_aegis: { ld: 88 }, cho_warden: { ld: 86 }, zai_riot: { ld: 80, stand: .55 }, van_engineer: { ld: 80, stand: .35, siege: 2 },
+    run_riders: { mass: .95 }, hiv_brute: { mass: .95, siege: 1.6 }, zai_juggernaut: { mass: 1.05, siege: 2.2 }, syn_bastion: { mass: 1, stand: .9 }, van_sentinel: { mass: .9 }, run_scrapmech: { mass: .9 },
+    run_bruiser: { mass: .65, stand: .4, siege: 1.5 }, van_jump: { mass: .6 }, cho_ray: { mass: .7 }, syn_hunter: { mass: .7 }, van_falcon: { mass: .7, vanguard: 0 },
+    van_sniper: { acc: .97, guerrilla: 1 }, syn_phase: { guerrilla: 1 }, zai_shadow: { guerrilla: 1 }, run_archer: { guerrilla: 1 }, cho_shade: { guerrilla: 1 }, fus_voidswarm: { guerrilla: 1 }
+  };
+  Object.keys(ID).forEach(k => { const o = ID[k], t = T[k]; ['ld', 'mass', 'stand'].forEach(f => { if (o[f] !== undefined) t[f] = o[f]; }); if (o.acc && t.shot) t.shot.acc = o.acc; ['vanguard', 'guerrilla', 'siege'].forEach(f => { if (o[f] !== undefined) t.tags[f] = o[f]; }); });
 
   // Old short names from battle tests 1 and 2, still used by saves and by other games.
   const OLD = { shield: 'van_bulwark', bruiser: 'run_bruiser', blade: 'run_blade', gun: 'van_rail', ronin: 'run_ronin', sniper: 'van_sniper', mortar: 'van_mortar', jump: 'van_jump', rider: 'run_riders', glider: 'run_gliders', medic: 'van_medic', netrunner: 'run_netrunner', dj: 'run_dj', hero: 'van_titan', dragon: 'run_dragon' };
@@ -15032,17 +15062,69 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
   // Scouts set up ahead of the army, like Total War's vanguard deployment.
   function vanguard(s) {
-    return s.cls === "jump" || !!s._tags.stealth || !!s._tags.creep || (s._f === "runners" && s.cls !== "hero" && s.size === "small");
+    return !!s._tags.vanguard;
   }
 
   function deployZone(map, side, squad) {
     if (map._warZone && map._warZone[side]) return Object.assign({}, map._warZone[side]); // WAR:siege
     const zone = baseZone(map, side);
-    if (!squad || !map.w || map.w < 900 || !vanguard(squad) || (map.forts && side === map.siege)) return zone;
+    if (!squad || !map.w || map.w < 900) return zone;
+    const guerrilla = squad._tags && squad._tags.guerrilla;
+    if (guerrilla && !map.forts) {
+      zone.y0 = side ? 0 : map.h * 0.3;
+      zone.y1 = side ? map.h * 0.7 : map.h;
+      return zone;
+    }
+    if ((!guerrilla && !vanguard(squad)) || (map.forts && side === map.siege)) return zone;
     const reach = map.forts ? map.h - map.inner - 420 : map.h * 0.42;
     if (side) zone.y1 = max(zone.y1, reach);
     else zone.y0 = min(zone.y0, map.h - reach);
     return zone;
+  }
+
+  // R6: Guerrilla deployment: anywhere 360+ from the enemy (checked again when the battle starts).
+  function guerrillaClear(b, side, x, y) {
+    const enemies = b._teams[1 - side];
+    for (let i = 0; i < enemies.length; i++) {
+      const d = enemies[i];
+      if (d._fixed || !active(d)) continue;
+      if (sq(x - d.x) + sq(y - d.y) < 360 * 360) return false;
+    }
+    return true;
+  }
+
+  function canDeploy(b, id, x, y) {
+    for (let side = 0; side < 2; side++) {
+      const team = b._teams[side];
+      for (let i = 0; i < team.length; i++) {
+        const s = team[i];
+        if (s.id !== id) continue;
+        return !s._tags.guerrilla || guerrillaClear(b, side, x, y);
+      }
+    }
+    return true;
+  }
+
+  function guerrillaPlace(b) {
+    for (let side = 0; side < 2; side++) {
+      const team = b._teams[side];
+      const dy = side ? -20 : 20;
+
+      for (let i = 0; i < team.length; i++) {
+        const s = team[i];
+        if (!alive(s) || !s._tags.guerrilla || s.state === "waiting") continue;
+
+        for (let k = 0; k < 60; k++) {
+          if (guerrillaClear(b, side, s.x, s.y)) break;
+          const q = legal(b.map, s.x, s.y + dy, PAD, s._fly);
+          s.x = q.x;
+          s.y = q.y;
+        }
+
+        s.post.x = s._guardX = s._lastX = s._gx = s.x;
+        s.post.y = s._guardY = s._lastY = s._gy = s.y;
+      }
+    }
   }
 
   function baseZone(map, side) {
@@ -15692,7 +15774,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       id: b.squads.length + 1, side: team, type, cls: T.cls, size: T.size,
       f: T.f, rank, at, x: p.x, y: p.y, a,
       men, max: T.men, hp: hp * men / T.men, maxHp: hp,
-      nerve: men ? clamp(number(v.nerve, 84 + 4 * rank), 0, 100) : 0,
+      nerve: men ? clamp(number(v.nerve, 84 + (number(T.ld, 74) - 74) * 0.6 + 4 * rank), 0, 100) : 0, // R6:ld (74 = an average army)
+      _ldK: clamp(74 / max(1, number(T.ld, 74)), 0.75, 1.4),
       vigour: clamp(number(v.vigour, 100), 0, 100),
       ammo: clamp(floor(number(v.ammo, ammoMax)), 0, ammoMax), ammoMax,
       barrier: men ? barrierMax : 0, barrierMax, shutdown: false, failing: false,
@@ -16257,6 +16340,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   function morale(s, amount, full) {
     if (s._fixed || !active(s) || !finite(amount) || (amount < 0 && s.shutdown)) return;
     if (amount > 0) {
+      amount *= s._ldK || 1; // R6:ld leadership
       if (!full) amount *= s._nerveK;
       if (s._shaken > 0) amount *= 1.3;   // just rallied or saw the general fall
       if (s._aura) amount *= 0.72;
@@ -16641,7 +16725,11 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       if (d._f === "runners" && d._moving) mult *= 0.52;
       if (!a._tags.seek && face === "front") mult *= 1 - (d._tags.block || 0);
     }
-    if (!shot && d._fixed) mult *= a.cls === "big" || a.cls === "hero" ? 1.7 : 1;
+    if (!shot && d._fixed) {
+      if (d.type === "city_gate" || d.type === "city_weak")
+        mult *= a._tags.siege || 0.35;
+      else mult *= a._tags.siege ? a._tags.siege : 1;
+    }
     if (a.side !== d.side && a._f === "runners" && (face !== "front" || ambush))
       meterGain(b, a.side, ambush ? 9 : face === "rear" ? 5 : 3.2);
     const result = damage(b, a, d, base * mult, face, mult, shock, shot, ap, false, false);
@@ -16689,6 +16777,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     const dx = d.x - x, dy = d.y - y, len = sqrt(dx * dx + dy * dy);
     const nx = len > 1 ? dx / len : a._cx, ny = len > 1 ? dy / len : a._cy;
     if (distance < 0) distance = max(distance, -max(0, len - 30));
+    distance *= 1 - standOf(d) * 0.6; // R6:stand
     d._hx = nx * distance / 0.4;
     d._hy = ny * distance / 0.4;
     d._ht = 0.4;
@@ -16697,6 +16786,15 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     stun(d, time, true);
     fx(b, { k: "throw", id: d.id, by: a.id, x: d.x + nx * distance, y: d.y + ny * distance });
     return true;
+  }
+
+  // R6:mass Charge weight and knock resistance come from the unit (Total War mass and knock-interrupt chance).
+  function massOf(s) {
+    return number(s._T.mass, s.size === "giant" ? 1 : s.size === "large" ? 0.8 : 0.5);
+  }
+
+  function standOf(d) {
+    return clamp(number(d._T.stand, 0) + (d.drilled ? 0.2 : 0), 0, 1);
   }
 
   // Beasts can't throw squads that hunt big things, squads braced in front of them or packed deep.
@@ -16777,13 +16875,13 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       return;
     }
 
-    const mass = a.size === "giant" ? 1 : a.size === "large" ? 0.8 : 0.5;
+    const mass = massOf(a), stand = standOf(d), shoveBase = 16 + (mass - 0.8) * 70; // R6:mass
     const force = clamp(power * mass * (face === "front" ? 1 : 1.2), 0, 1);
     fx(b, { k: "impact", id: d.id, by: a.id, x, y, power: Math.round(force * 100) / 100 });
 
     // Check resistance before the hit or shove breaks the formation.
     const knock = d.size === "small" && power > 0.5 &&
-      (a.size !== "small" || (a.cls === "jump" && a._T.chg >= 22)) &&
+      mass * power * (1 - stand) >= 0.27 &&
       !(a.size === "small" && standing && face === "front") &&
       !steady(a, d);
 
@@ -16805,29 +16903,29 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     }
 
     if (knock && alive(d)) {
-      const part = a.size === "small" ? 0.25 : a.size === "large" ? 0.4 : 0.6;
+      const part = clamp(mass * 0.6 - 0.05, 0.25, 0.6);
       const n = max(1, Math.round(min(d.men, d.max * part * power)));
-      d._disarm = max(d._disarm, a.size === "small" ? 0.6 : 1);
+      d._disarm = max(d._disarm, mass >= 0.75 ? 1 : 0.6);
       d._swing = max(d._swing, 0.5);
       d._rest = 0;
       d.braced = false;
       fx(b, { k: "knock", id: d.id, by: a.id, n });
-      if (a.cls === "jump" && a.size === "large") shove(b, a, d, 10 * power);
+      if (a.cls === "jump" && mass >= 0.75) shove(b, a, d, shoveBase * 0.6 * power * (1 - stand));
     }
 
-    if (a.size !== "small" && d.size === "small" && alive(d)) {
+    if (mass >= 0.75 && d.size === "small" && alive(d)) {
       // Heavy chargers punch through thin lines.
       const deep = d.form === "deep" && face === "front";
-      shove(b, a, d, (a.size === "giant" ? 30 : 16) * (0.4 + 0.6 * power) *
-        (deep ? 0.3 : d.form === "wide" ? 1.3 : 1));
+      shove(b, a, d, shoveBase * (0.4 + 0.6 * power) *
+        (deep ? 0.3 : d.form === "wide" ? 1.3 : 1) * (1 - stand));
       if (power > 0.6 && !deep) beast(b, a, d);
-    } else if (a.size !== "small" && d.size === "large" && alive(d) && !d._locked) {
+    } else if (mass >= 0.75 && d.size === "large" && alive(d) && !d._locked) {
       // Large targets give ground without being thrown.
       const dx = d.x - a.x, dy = d.y - a.y;
       const len = sqrt(dx * dx + dy * dy);
       const nx = len > EPS ? dx / len : a._cx;
       const ny = len > EPS ? dy / len : a._cy;
-      const distance = 8 * power;
+      const distance = 8 * power * (mass / 0.8) * (1 - stand);
       movePoint(b, d, nx * distance, ny * distance);
       d._rest = 0;
       d.braced = false;
@@ -17271,7 +17369,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     const cloak = running(s, "cloak") || s._blackout > 0;
     const creep = t.creep && !s.march && (!s._moving || !s.run) &&
       b.t - max(s._lastFight, s._fired) >= 6 - EPS;
-    let conceal = !!(s._ground & SMOKE) || (t.stealth && s._still >= 2 - EPS) || creep;
+    let conceal = !!(s._ground & SMOKE) || (t.stealth && s._still >= 2 - EPS) ||
+      (t.hide && s._still >= 2 - EPS && !!(s._ground & RUBBLE)) || creep;
     conceal = !!conceal && s._near > 7225 && !s.foes.length &&
       b.t - s._fired >= 3 - EPS && !s._relayVision;
     if (cloak && !s.foes.length) conceal = true;
@@ -17463,6 +17562,13 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     igniteTanks(b, p.x, p.y, a);
   }
 
+  // R6:acc Direct fire misses more against squads on the move: riders close through fire, giants and standing lines are easy.
+  function aimK(s, d) {
+    const acc = number(s._T.shot.acc, 1);
+    const still = d.size === "giant" || d._fixed || !d._moving ? 1 : d.march || d._T.speed >= 40 || d._tags.expendable ? 0 : 0.5; // a running swarm is as hard to aim at as riders
+    return acc + (1 - acc) * still;
+  }
+
   function volley(b, s, d, kill) {
     const shot = s._T.shot;
     if (!shot || !alive(d)) return;
@@ -17476,8 +17582,9 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       return;
     }
     fx(b, { k: "shot", from: s.id, to: d.id, n: s.men });
-    const base = shot.dmg * 1.2 * strength(b, s, true) * scale *
-      falloff(len, gunRange(s), s._T.role) * farBonus(s, len) * (0.91 + random(b) * 0.18);
+    let base = shot.dmg * 1.2 * strength(b, s, true) * scale *
+      falloff(len, gunRange(s), s._T.role) * farBonus(s, len) * (0.91 + random(b) * 0.18) * aimK(s, d); // R6:acc
+    if (s._fixed && b.districts) base *= WAR_SG.turret; // R6: megacity turret fire
     const shock = (s._T.shotNerve || 0) + (kill ? kill.nerve || 0 : 0);
     const x = d.x, y = d.y;
     weaponHit(b, s, d, base, true, null, shock, shot.ap, null, false, false);
@@ -18685,7 +18792,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
         // Wavering infantry gives ground faster.
         if ((s.cls === "big" || giant) && d.size === "small" && alive(d) && !d._locked) {
-          shove(b, s, d, (giant ? 3 : 2.2) * (d.waver ? 1.5 : 1));
+          shove(b, s, d, 2.75 * massOf(s) * (1 - standOf(d)) * (d.waver ? 1.5 : 1)); // R6:mass
           if (giant && d.waver && b.t - number(d._knockAt, -99) >= 6 - EPS) {
             d._knockAt = b.t;
             const n = d.men > 1 && random(b) < 0.5 ? 2 : 1;
@@ -21079,7 +21186,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     const interval = average ? 1.2 : expert ? 0.5 :
       0.65 + (1 - skill) * 0.58;
     b._think[team] = b.t + interval;
-    if (b.reinforce && b.reinforce.length) warHoldPlan(b, team); // WAR:reinforce
+    if ((b.reinforce && b.reinforce.length) || b.ambush >= 0) warHoldPlan(b, team); // WAR:reinforce
     if (b._warFlankPlan) warFlankThink(b, team); // WAR:reinforce flank
 
     let total = 0, controlled = 0, visible = 0, shooters = 0;
@@ -22207,6 +22314,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   function tick(b, manualPlayer, manualEnemy) {
     const dt = DT;
 
+    if (!b._tick) guerrillaPlace(b); // R6:guerrilla
     if (!b._tick) for (let i = 0; i < b.squads.length; i++) {
       // Where the deploy phase left them is where they stand guard.
       const s = b.squads[i];
@@ -22324,11 +22432,12 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   // ==== WAR: ambush ====
-  const WAR_AMB = Object.assign({ u0: 0.08, u1: 0.45, uc: 0.25, shock: 28, splash: 12, splashR: 160, time: 4, share: 0.2, gunPref: 2 }, typeof globalThis !== 'undefined' && globalThis.WAR_AMB);
+  const WAR_AMB = Object.assign({ u0: 0.08, u1: 0.45, uc: 0.25, shock: 28, splash: 12, splashR: 160, time: 4, share: 0.2, gunPref: 2, sprAt: 4, sprR: 650, sprRF: 850, bait: 0 }, typeof globalThis !== 'undefined' && globalThis.WAR_AMB);
 
   function canHide(b, s) {
-    return !!s && b.ambush !== -1 && s.side === b.ambush &&
-      !s._fixed && s.size !== "giant";
+    return !!s && !s._fixed && s.size !== "giant" &&
+      ((b.ambush !== -1 && s.side === b.ambush) ||
+        !!(b._warOn && s._tags.guerrilla));
   }
 
   function warEnd(b, s, struck) {
@@ -22372,9 +22481,12 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   function warLurkTick(b, s, dt) {
+    const spring = b._warSpring ? b._warSpring[s.side] : -1;
+    const sprung = spring >= 0;
+
     if (!active(s) || s.shutdown ||
-      (!s.target && !s._warSprung && s._near <= 60 * 60) ||
-      (s._warSprung && b.t - s._warSince >= 22)) {
+      (!s.target && !sprung && s._near <= 60 * 60) ||
+      (sprung && b.t - spring >= 35)) {
       warEnd(b, s, false);
       return;
     }
@@ -22396,7 +22508,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
         // Multiple observers still count the movement only once.
         s._warMoved += sqrt(moved2) * ((s._ground & SMOKE) ? 0.5 : 1);
-        if (s._warMoved >= (s.target || s._warSprung ? 260 : 120)) {
+        if (s._warMoved >= (s.target || sprung ? 420 : 120)) {
           warEnd(b, s, false);
           return;
         }
@@ -22411,8 +22523,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     s._lastHidden = b.t;
   }
 
-  function warPlaceAmbush(b, team) {
-    if (b.ambush !== team || team === -1) return;
+  function warPlaceAmbush(b, team, guerrillaOnly) {
+    if (team === -1 || (!guerrillaOnly && b.ambush !== team)) return;
 
     const own = b._teams[team];
     const enemies = b._teams[1 - team];
@@ -22424,21 +22536,21 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
     for (let i = 0; i < own.length; i++) {
       const s = own[i];
-      if (s.ambush) return;
+      if (s.ambush && !guerrillaOnly) return;
       if (s._fixed || !alive(s)) continue;
       count++;
       if (s.cls === "gun") guns++;
     }
     if (!count) return;
-    const n = clamp(round(count * WAR_AMB.share), 1, 4);
 
     for (let i = 0; i < own.length; i++) {
       const s = own[i];
-      if (s._fixed || !canHide(b, s) || !alive(s) ||
+      if (s.ambush || s._fixed || !canHide(b, s) || !alive(s) ||
         s.cls === "support" || s.cls === "hero") continue;
+      if (guerrillaOnly && !s._tags.guerrilla) continue;
 
       const gun = s.cls === "gun";
-      if (gun && guns < 3) continue;
+      if (gun && !guerrillaOnly && guns < 3) continue;
 
       const stealth = s._tags.stealth || s._tags.creep;
       let rank;
@@ -22452,6 +22564,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       pool.push({ s, rank });
     }
     if (!pool.length) return;
+    const n = guerrillaOnly ? min(2, pool.length) :
+      clamp(round(count * WAR_AMB.share), 1, 4);
     pool.sort((a, b) => b.rank - a.rank || a.s.id - b.s.id);
 
     // Select lurkers before measuring the remaining line.
@@ -22716,11 +22830,14 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   function warLurk(b, s, team) {
-    const sprung = s._warSprung;
     const gun = s.cls === "gun";
     const own = b._teams[team];
+    const enemies = b._teams[1 - team];
 
-    if (sprung && b.t - s._warSince >= 22) {
+    if (!b._warSpring) b._warSpring = [-1, -1];
+
+    if (b._warSpring[team] >= 0 &&
+      b.t - b._warSpring[team] >= 35) {
       warEnd(b, s, false);
       return false;
     }
@@ -22741,121 +22858,175 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       else if (b._warFight[team] < 0) b._warFight[team] = b.t;
     }
 
-    let d = sprung && b.squads[s._warTarget - 1];
+    const fight = b._warFight[team];
+    const fighting = fight >= 0 ? b.t - fight : 0;
+    const radius = gun ? reach(s) + 150 :
+      (s._T.speed >= 40 || s.cls === "jump" ? WAR_AMB.sprRF : WAR_AMB.sprR);
 
-    // Keep an existing commitment until the target becomes invalid.
-    if (!d || !active(d) || d.hidden || d.ambush) {
-      const enemies = b._teams[1 - team];
-      const radius = gun ? 0.9 * reach(s) :
-        (s._T.speed >= 40 || s.cls === "jump" ? 360 : 260);
+    let emergency = b._share[team] < 0.35 || b.t > 240 ||
+      b._finish || fighting >= 30;
+    let trigger = false, near = false;
+    let engaged = false;
+    let nearest = null, nearestR2 = Infinity;
 
-      const fight = b._warFight[team];
-      const longFight = fight >= 0 && b.t - fight >= 25;
-      let emergency = sprung || b.t > 240 || b._finish ||
-        b._share[team] < 0.35;
+    // Any lurker can spring the whole team.
+    for (let i = 0; i < enemies.length; i++) {
+      const q = enemies[i];
+      if (!active(q) || q.hidden || q.ambush) continue;
 
+      const r2 = dist2(s, q);
+      if (q.foes.length > 0) {
+        if (r2 <= 900 * 900) engaged = true;
+        if (fight >= 0 && fighting >= WAR_AMB.sprAt && r2 <= radius * radius) trigger = true;
+      } else if (r2 <= 120 * 120) {
+        near = true; // R6: found by a passing enemy: this lurker fights, the rest stay hidden
+      }
+
+      if (r2 < nearestR2 ||
+        (r2 === nearestR2 && (!nearest || q.id < nearest.id))) {
+        nearest = q;
+        nearestR2 = r2;
+      }
+    }
+
+    if (b._warSpring[team] < 0 && (trigger || emergency) && !near) {
+      b._warSpring[team] = b.t;
+    }
+
+    if (near && !s._warSprung) emergency = true;
+    if ((b._warSpring[team] >= 0 || near) && !s._warSprung) {
+      s._warSprung = true;
+      s._warSince = b.t;
+      s._warTarget = 0;
+      s._warPickAt = -Infinity;
+    }
+
+    // Stay concealed until there is a worthwhile target.
+    if (!s._warSprung || (!engaged && !emergency)) {
+      s._warTarget = 0;
+      s._warPickAt = -Infinity;
+
+      if (s.target || (s.path && s.path.length) ||
+        dist2(s, s.post) > EPS) {
+        go(b, s, "lurk", s.post.x, s.post.y, s._guardA, 1, true);
+      }
+      return true;
+    }
+
+    let d = s._warTarget && b.squads[s._warTarget - 1];
+
+    // Refresh commitments periodically and prefer a busy enemy immediately.
+    if (!d || !active(d) || d.hidden || d.ambush ||
+      (engaged && (!d.foes.length || dist2(s, d) > 900 * 900)) ||
+      !(b.t - s._warPickAt < 4)) {
       let best = null, bestScore = -Infinity;
-      let bestR2 = Infinity, bestFace = "front";
+      let bestR2 = Infinity;
 
-      for (let i = 0; i < enemies.length; i++) {
-        const q = enemies[i];
-        if (!active(q) || q.hidden || q.ambush) continue;
+      if (engaged) {
+        for (let i = 0; i < enemies.length; i++) {
+          const q = enemies[i];
+          if (!active(q) || q.hidden || q.ambush ||
+            !q.foes.length) continue;
 
-        const r2 = dist2(s, q);
-        if (r2 > 700 * 700) continue;
+          const r2 = dist2(s, q);
+          if (r2 > 900 * 900) continue;
 
-        const engaged = q.foes.length > 0;
-        if ((!engaged && r2 <= 120 * 120) ||
-          (longFight && engaged)) {
-          emergency = true;
-        }
+          let score =
+            (!gun && (q.cls === "gun" || q.cls === "support") ? 1 : 0) +
+            (q.waver ? 1.5 : 0) +
+            (q.foes.length >= 2 ? 1 : 0) +
+            // R6: a rear charge breaks a shaken line; heroes and monsters just turn round.
+            (q.nerve < 55 ? 1 : 0) + (q.size === "small" ? 0.5 : 0) -
+            ((q.size === "giant" || q.cls === "hero") && !(s._tags.large >= 1.4) ? 2.5 : 0) -
+            sqrt(r2) / 200;
 
-        const face = side(s, q);
-        let score = (engaged ? 4 : 0) +
-          (!gun && (q.cls === "gun" || q.cls === "support") ? WAR_AMB.gunPref : 0) +
-          (face === "rear" ? 3 : face === "flank" ? 2 : 0) +
-          (q.waver ? 1 : 0) - sqrt(r2) / 150;
-
-        // Earlier decisions reserve their targets immediately.
-        if (q.cls !== "big" && q.size !== "big" && q.size !== "giant") {
+          // Each existing commitment makes another pile-on less attractive.
           for (let j = 0; j < own.length; j++) {
             const ally = own[j];
             if (ally !== s && ally.ambush && ally._warSprung &&
               ally._warTarget === q.id && active(ally)) {
-              score -= 2;
-              break;
+              score -= 2.5;
             }
           }
-        }
 
-        if (score > bestScore ||
-          (score === bestScore &&
-            (r2 < bestR2 ||
-              (r2 === bestR2 && (!best || q.id < best.id))))) {
-          best = q;
-          bestScore = score;
-          bestR2 = r2;
-          bestFace = face;
+          if (score > bestScore ||
+            (score === bestScore &&
+              (r2 < bestR2 ||
+                (r2 === bestR2 && (!best || q.id < best.id))))) {
+            best = q;
+            bestScore = score;
+            bestR2 = r2;
+          }
         }
       }
 
-      // Only the winning target can trigger a normal spring.
-      const canSpring = best && (emergency ||
-        (bestR2 <= radius * radius &&
-          (bestFace !== "front" || best.foes.length > 0)) ||
-        (best.foes.length > 0 && bestR2 <= 600 * 600)); // busy troops do not see the run-in coming
+      d = best || (emergency && nearest);
+      s._warTarget = d ? d.id : 0;
+      s._warPickAt = b.t;
+    }
 
-      if (!canSpring) {
-        if (sprung) {
-          warEnd(b, s, false);
-          return false;
-        }
-
-        // Cancel stale orders and hold the original ambush post.
-        if (s.target || (s.path && s.path.length) ||
-          dist2(s, s.post) > EPS) {
-          go(b, s, "lurk", s.post.x, s.post.y, s._guardA, 1, true);
-        }
-        return true;
+    if (!d) {
+      if (s.target || (s.path && s.path.length) ||
+        dist2(s, s.post) > EPS) {
+        go(b, s, "lurk", s.post.x, s.post.y, s._guardA, 1, true);
       }
-
-      d = best;
+      return true;
     }
 
-    if (!sprung) {
-      s._warSprung = true;
-      s._warSince = b.t;
-    }
-    s._warTarget = d.id;
     s._ai = true;
     s._forced = true;
 
-    const engaged = d.foes.length > 0;
-    const front = side(s, d) === "front";
+    const face = side(s, d);
+    const front = face === "front";
+    const r2 = dist2(s, d);
+    const px = -d._cy, py = d._cx;
+    const sign = (s.x - d.x) * px + (s.y - d.y) * py < 0 ? -1 : 1;
 
-    // Swing around the nearer side while exposed to the target's front.
-    if (front && (!engaged || dist2(s, d) > 140 * 140)) {
-      const px = -d._cy, py = d._cx;
-      const sign = (s.x - d.x) * px + (s.y - d.y) * py < 0 ? -1 : 1;
+    if (gun) {
+      const range = reach(s);
 
-      // A rear-flank point 120 units away at 45 degrees.
-      const lateral = engaged ? 110 : 120 * 0.7071067811865476;
-      const behind = engaged ? 0 : lateral;
-
-      const p = legal(b.map,
-        d.x + sign * lateral * px - behind * d._cx,
-        d.y + sign * lateral * py - behind * d._cy,
-        PAD, s._fly);
-
-      // Avoid repeatedly ordering a waypoint already reached.
-      if (dist2(s, p) > PAD * PAD) {
-        go(b, s, "lurk", p.x, p.y,
-          atan2(d.y - p.y, d.x - p.x), 0.6, false);
+      if (!front && r2 <= range * range) {
+        attack(b, s, d, false);
         return true;
       }
+
+      // Approach the nearer flank or take a firing position behind it.
+      const offset = 0.7 * range;
+      const rear = face === "rear";
+      const p = legal(b.map,
+        d.x + (rear ? -d._cx : sign * px) * offset,
+        d.y + (rear ? -d._cy : sign * py) * offset,
+        PAD, s._fly);
+
+      go(b, s, "lurk", p.x, p.y,
+        atan2(d.y - p.y, d.x - p.x), 0.6, false);
+      return true;
     }
 
-    attack(b, s, d, !(gun && gunReady(s)));
+    // Commit from the flank or rear, or immediately at point-blank range.
+    if (r2 <= 60 * 60 || (!front && r2 <= 140 * 140)) {
+      attack(b, s, d, true);
+      return true;
+    }
+
+    const rear = legal(b.map,
+      d.x - d._cx * 70, d.y - d._cy * 70,
+      PAD, s._fly);
+
+    let p = rear;
+
+    // Run around the nearer flank before closing on the rear.
+    if (front || (dist2(s, rear) > 160 * 160 &&
+      !(!front && r2 <= 90 * 90))) {
+      const flank = legal(b.map,
+        d.x + sign * px * 130, d.y + sign * py * 130,
+        PAD, s._fly);
+
+      if (dist2(s, flank) > PAD * PAD) p = flank;
+    }
+
+    go(b, s, "lurk", p.x, p.y,
+      atan2(d.y - p.y, d.x - p.x), 0.6, false);
     return true;
   }
 
@@ -22889,7 +23060,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     function carry(s, v) {
       if (typeof v.id === "string" || typeof v.id === "number") s.mapId = String(v.id);
       s._hp0 = s.men / s.max;
-      if (v.hide && s.side === b.ambush && canHide(b, s)) s.ambush = true;
+      if (v.hide && canHide(b, s)) s.ambush = true; // R6:guerrilla either side
     }
 
     const input = opts.squads || EMPTY;
@@ -22944,6 +23115,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       !b.squads.some(s => s.side === b.ambush && s.ambush)) {
       warPlaceAmbush(b, b.ambush);
     }
+    // R6:guerrilla the computer's guerrilla squads lurk too, on either side.
+    if (b._warOn) for (let t = 1; t >= 0; t--) if ((t === 1 || opts.autoHide === true) && !b.squads.some(s => s.side === t && s.ambush && s._tags.guerrilla)) warPlaceAmbush(b, t, true);
   }
 
   function warArrive(b, s) {
@@ -23005,7 +23178,10 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   function warHoldPlan(b, team) {
-    if (!b.reinforce.length) return;
+    // R6: a side with lurkers in hiding holds its line as bait until they spring.
+    const bait = WAR_AMB.bait && b.t < WAR_AMB.bait && !(b._warSpring && b._warSpring[team] >= 0) &&
+      b._teams[team].some(s => s.ambush && active(s));
+    if (!b.reinforce.length && !bait && !b._warHold[team]) return;
     const own = b._strength[team], enemy = b._strength[1 - team];
     let hold = false;
     if (b.reinforce.length && b.t < b.limit - 70 && b.siege !== team && own < 1.15 * enemy &&
@@ -23017,6 +23193,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       }
       hold = own + waiting > 0.8 * enemy;
     }
+    if (bait) hold = true;
 
     if (b._warHold[team] && !hold) {
       for (const s of b.squads) {
@@ -23392,6 +23569,8 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
           q.hidden || q._fixed || q.foes.length) continue;
 
       const d2 = sq(q.x - s.x) + sq(q.y - s.y);
+      // R6: only stop for an enemy that comes for us or stands right in the way; idle ones are left for the flank attack.
+      if (!(q.target === s.id && (q._melee || !q._T.shot)) && d2 > 70 * 70) continue;
 
       if (d2 <= close2 && (!close || d2 < close2)) {
         close = q;
@@ -23840,7 +24019,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   // ==== END WAR: towers ====
 
   // ==== WAR: siege ====
-  const WAR_SG = Object.assign({ gate: 0.32, limit: 0.15, fall: 40, keep: 1.5, reserve: 0.35, district: 30 }, typeof globalThis !== 'undefined' && globalThis.WAR_SG);
+  const WAR_SG = Object.assign({ gate: 0.325, limit: 0.4, fall: 40, keep: 3, reserve: 0.15, district: 60, turret: 0.5 }, typeof globalThis !== 'undefined' && globalThis.WAR_SG);
   function warRingOf(b, f) {
     return (b.map.forts && b.map.forts[f._fort] && b.map.forts[f._fort].ring) | 0;
   }
@@ -24342,10 +24521,13 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     if (b._warPush !== k || !c.zones.length) return;
     const leaders = [];
     for (const j of c.zones) leaders[j] = [];
+    // R6: send the push at the relays still to take (round robin), not at ones already ours.
+    const att = 1 - b.siege, open = c.zones.filter(j => b.relays[j] && b.relays[j].owner !== att), goal = open.length ? open : c.zones;
+    let turn = 0;
     for (const s of list) {
       if (autoOnly && !s.auto) continue;
       if (s._fixed || !active(s) || s._warHack) continue;
-      s._warRelay = c.zones[(s.id - 1) % c.zones.length];
+      s._warRelay = goal[(s.cls !== 'gun' && !s._fly ? turn++ : s.id) % goal.length];
       if (s.cls !== 'gun' && !s._fly) leaders[s._warRelay].push(s);
     }
     b._warLeaders = leaders;
@@ -25157,7 +25339,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     W, H, DT, TYPES, MAPS, POWERS, FACTIONS,
     create, height, blocked, route, sight, step, order, halt,
     ability: abilityUse, power, side, touch, preview, bot, ROLES,
-    terrain, deployZone, vanguard, form, canForm, layout, zoneAt, vigour, stance, way, canClimb, together, reach, SIGHT: 520, auto, line, free, ask, groupOf, spot, versus,
+    terrain, deployZone, canDeploy, vanguard, form, canForm, layout, zoneAt, vigour, stance, way, canClimb, together, reach, SIGHT: 520, auto, line, free, ask, groupOf, spot, versus,
     unleash, why, finish,
     hide, canHide: canHideId, warResult, rate // WAR:api
     , warSummary, result: function (b) { return Object.assign(warResult(b), warSummary(b)); } // WAR:siege
@@ -25742,7 +25924,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
         u = all[i];
         if (u.state !== 'in') continue;
 
-        u.nerve -= k.nerveHit * u.taken / u.s.maxHp * 100;
+        u.nerve -= k.nerveHit * u.taken / u.s.maxHp * 100 * (u.s._ldK || 1); // R6: leadership
         if (u.attackers >= 2) u.nerve -= k.gangNerve;
         if (!u.attacked) u.nerve = Math.min(100, u.nerve + k.regen);
 
@@ -27748,8 +27930,9 @@ const FS = `
         life,col,col,.9,2.4,2);
       if (i >= 0) { G.type[i] = 1; G.fade[i] = 0; }
     }
-    function smoke(x,y,h,r,life,col) {
-      const i = spawn(A,rand()<.5?2:3,x,y,h,r*.34,r,life,col,0x55515b,.77,1,0);
+    // to, alpha: optional end colour and opacity (tower smoke uses a paler, denser plume that reads at night).
+    function smoke(x,y,h,r,life,col,to,alpha) {
+      const i = spawn(A,rand()<.5?2:3,x,y,h,r*.34,r,life,col,to === undefined ? 0x55515b : to,alpha === undefined ? .77 : alpha,1,0);
       if (i < 0) return;
       A.vx[i] = range(-5,9); A.vy[i] = range(-6,6); A.vh[i] = range(9,20);
       A.spin[i] = range(-.7,.7); A.drag[i] = .28; A.fade[i] = .16;
@@ -28656,7 +28839,53 @@ const FS = `
     elapsed: 0, duration: 0, x: 0, y: 0, z: 1,
     tx: 0, ty: 0, tz: 1, fitting: false
   };
-  const moment = { life: 0, total: 0, text: '', col: '#ffffff', side: 0 };
+  const moment = {
+    life: 0, total: 0, held: 0,
+    cap: '', text: '', col: '#ffffff', side: 0
+  };
+  const momentQueue = [];
+  let drawnMoment = null;
+
+  function pruneMoments(now) {
+    while (momentQueue.length && now - momentQueue[0].at > 4000) {
+      momentQueue.shift();
+    }
+  }
+
+  function startMoment(m) {
+    moment.total = moment.life = 2.1;
+    moment.held = 0;
+    moment.cap = m.cap;
+    moment.side = m.side;
+    moment.text = m.text;
+    moment.col = m.col;
+  }
+
+  function nextMoment() {
+    moment.life = 0;
+    pruneMoments(performance.now());
+    if (momentQueue.length) startMoment(momentQueue.shift());
+  }
+
+  function setMoment(cap, side, text, col) {
+    const now = performance.now();
+    pruneMoments(now);
+
+    const same = m => m.cap === cap && m.side === side &&
+      m.text === text && m.col === col;
+
+    if ((moment.life > 0 && same(moment)) || momentQueue.some(same)) return;
+
+    const m = { cap, side, text, col, at: now };
+
+    if (moment.life > 0 && moment.total - moment.life < 1.2) {
+      if (momentQueue.length >= 2) momentQueue.shift();
+      momentQueue.push(m);
+      return;
+    }
+
+    startMoment(m);
+  }
   const projected = {}, scratch = {}, anchor = {}, goal = {};
   const screenA = {}, screenB = {}, slotGoal = {};
   const corners = [{}, {}, {}, {}];
@@ -28762,6 +28991,7 @@ const FS = `
     host = el;
     if (root.getComputedStyle(host).position === 'static') host.style.position = 'relative';
     host.appendChild(gl.domElement);
+    host.appendChild(fogEl);
     host.appendChild(hud);
     if (observer) observer.observe(host);
     resize();
@@ -28775,7 +29005,10 @@ const FS = `
       root.removeEventListener('resize', resize);
       try { clear(); if (post) post.dispose(); if (vfx) vfx.dispose(); post = vfx = null; gl.dispose(); } catch (error) { /* The old context is gone anyway. */ }
       gl.domElement.remove();
+      if (fogEl) fogEl.remove();
       hud.remove();
+      fogEl = fogCtx = null;
+      fogReset();
     }
     gl = null;
     init(el);
@@ -28829,15 +29062,20 @@ const FS = `
     scene.background = new T.Color(0x13263e);
     scene.fog = new T.Fog(0x13263e, 3000, 4000);
     camera = new T.PerspectiveCamera(32, 1, .5, 12000);
+    fogEl = canvas(1, 1);
+    fogCtx = fogEl.getContext('2d');
+    fogVisible = false;
+    fogReset();
     hud = canvas(1, 1);
     ctx = hud.getContext('2d');
     if (root.getComputedStyle(host).position === 'static') {
       host.style.position = 'relative';
     }
-    [c, hud].forEach((node, i) => {
+    [c, fogEl, hud].forEach((node, i) => {
       Object.assign(node.style, {
         position: 'absolute', inset: '0', width: '100%', height: '100%',
-        display: 'block', pointerEvents: 'none', zIndex: String(i)
+        display: node === fogEl ? 'none' : 'block',
+        pointerEvents: 'none', zIndex: String(i)
       });
       node.setAttribute('aria-hidden', 'true');
       host.appendChild(node);
@@ -28894,6 +29132,7 @@ const FS = `
       'px system-ui,sans-serif';
     markFont = '900 11px system-ui,sans-serif';
     fit();
+    fogValid = false;
   }
 
   // The target point remains under the centre of the usable viewport.
@@ -32218,6 +32457,7 @@ const FS = `
   }
 
   function load(b) {
+    fogReset();
     if (!gl || V.lost || !b || !b.map) return;
     clear();
     S = root.Sim;
@@ -32279,6 +32519,7 @@ const FS = `
 
   function clear() {
     if (!gl) return;
+    fogReset();
     const materials = new Set();
     for (let i = 0; i < objects.length; i++) {
       const o = objects[i];
@@ -32306,7 +32547,7 @@ const FS = `
     lamps.length = 0;
     buildingColors = tankMesh = tankMatrix = null;
     fxCursor = wordCursor = markCursor = scarCursor = shake = shakeX = shakeY = maxHill = 0;
-    glide.duration = moment.life = 0;
+    glide.duration = moment.life = 0; momentQueue.length = 0; drawnMoment = null;
     fitted = false;
     rangeSquad = blockedFrom = blockedTo = previewFrom = previewTo = null;
     previewAt = -1;
@@ -33904,11 +34145,7 @@ const FS = `
     const side = ev.side === 1 ? 1 : 0;
     const army = root.FACTIONS && root.FACTIONS[ev.f];
     const col = colorNumber(army && army.color, TEAM[side]);
-    moment.total = moment.life = 2.1;
-    moment.cap = ''; // WAR:view
-    moment.side = side;
-    moment.text = army && army.full ? army.full : 'Army power';
-    moment.col = army && army.color ? army.color : CSS[side];
+    setMoment('', side, army && army.full ? army.full : 'Army power', army && army.color ? army.color : CSS[side]); // R6:view queued
     let any = false;
     for (let i = 0; i < formations.length; i++) {
       const f = formations[i], s = f.s;
@@ -34947,6 +35184,21 @@ const FS = `
     line2(ctx, x - 3.5, y + 3.5, x + 3.5, y - 3.5, '#ff634e', 1.8);
   }
 
+  // R6:view the small status marks are drawn once into a sprite (per pixel ratio) and stamped: setting a font and
+  // filling text for every token every frame was the biggest cost of the far map view.
+  function mark(fn, x, y) {
+    const key = 'mk:' + fn.name;
+    let c = badgeCache[key];
+    if (!c) {
+      c = canvas(16 * dpr, 16 * dpr);
+      const g = c.getContext('2d'), keep = ctx;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx = g;
+      try { fn(8, 8); } finally { ctx = keep; }
+      badgeCache[key] = c;
+    }
+    ctx.drawImage(c, x - 8, y - 8, 16, 16);
+  }
   function markAuto(x, y) {
     ctx.fillStyle = '#0a192a';
     ctx.fillRect(x - 4.5, y - 4.5, 9, 9);
@@ -34973,20 +35225,20 @@ const FS = `
     const guard = !!(s.stance && s.stance.guard);
     const auto = !!s.auto && s.side === 0;
     if (token) {
-      if (braced) markShield(-11, -9);
-      if (empty) markAmmo(11, -9);
-      else if (tired) markTired(11, -9);
-      if (auto) markAuto(-11, 10);
-      if (guard) markGuard(11, 10);
-      if (empty && tired) markTired(0, 11);
+      if (braced) mark(markShield, -11, -9);
+      if (empty) mark(markAmmo, 11, -9);
+      else if (tired) mark(markTired, 11, -9);
+      if (auto) mark(markAuto, -11, 10);
+      if (guard) mark(markGuard, 11, 10);
+      if (empty && tired) mark(markTired, 0, 11);
     } else {
       let x = -w * .5 + 5;
       const y = 11;
-      if (braced) { markShield(x, y); x += 9; }
-      if (tired) { markTired(x, y); x += 9; }
-      if (empty) { markAmmo(x, y); x += 9; }
-      if (auto) { markAuto(x, y); x += 9; }
-      if (guard) markGuard(x, y);
+      if (braced) { mark(markShield, x, y); x += 9; }
+      if (tired) { mark(markTired, x, y); x += 9; }
+      if (empty) { mark(markAmmo, x, y); x += 9; }
+      if (auto) { mark(markAuto, x, y); x += 9; }
+      if (guard) mark(markGuard, x, y);
     }
     if (s.state === 'rout') {
       const x = token ? -8 : -w * .5 + 3;
@@ -36094,16 +36346,60 @@ const FS = `
   }
 
   function drawMoment(dt, ui) {
-    if (moment.life <= 0) return;
-    moment.life = Math.max(0, moment.life - dt);
+    const wasOn = drawnMoment !== null;
+    drawnMoment = null;
+
+    const now = performance.now();
+    pruneMoments(now);
+
+    if (moment.life <= 0) nextMoment();
+
+    if (ui && ui.bigBusy) {
+      const title = String(ui.bigText || '').trim().toUpperCase();
+
+      const matches = m => {
+        const text = String(m.text || '').trim().toUpperCase();
+        return title && text &&
+          (text.includes(title) || title.includes(text));
+      };
+
+      // Remove duplicate events even behind a held moment.
+      for (let i = momentQueue.length - 1; i >= 0; i--) {
+        if (matches(momentQueue[i])) momentQueue.splice(i, 1);
+      }
+
+      while (moment.life > 0 && matches(moment)) nextMoment();
+
+      if (moment.life > 0) {
+        moment.held += dt;
+        if (moment.held > 3) nextMoment();
+      }
+
+      if (wasOn && ui.onMomentChange) ui.onMomentChange();
+      return;
+    }
+
+    if (moment.life > 0) {
+      moment.life = Math.max(0, moment.life - dt);
+      if (moment.life <= 0) nextMoment();
+    }
+
+    if (moment.life <= 0) {
+      if (wasOn && ui && ui.onMomentChange) ui.onMomentChange();
+      return;
+    }
+
     const age = moment.total - moment.life;
     const fade = clamp(Math.min(age * 7, moment.life * 2.8), 0, 1);
     const usable = Math.max(1, height - top - bottom);
-    // Below the UI's toast stack (ui.clearTop, screen px) so the two never sit on top of each other.
-    const floor = ui && Number.isFinite(ui.clearTop) ? ui.clearTop + 28 : 0;
-    const y = Math.min(top + usable * .5, Math.max(top + Math.min(65, usable * .17), floor));
+    const y = clamp(top + usable * .38, top + 30, height - bottom - 30);
     const w = Math.min(width - 22, 330);
     const x = (width - w) * .5;
+
+    drawnMoment = { x, y: y - 22, w, h: 44, t: moment.text };
+
+    if (!wasOn && ui && ui.onMomentChange) ui.onMomentChange();
+
     ctx.save();
     if (age < .25) {
       ctx.globalAlpha = .12 * (1 - age / .25);
@@ -36129,7 +36425,7 @@ const FS = `
     ctx.textBaseline = 'middle';
     ctx.font = '800 11px system-ui,sans-serif';
     ctx.fillStyle = CSS[moment.side];
-    ctx.fillText(moment.cap || (moment.side ? 'ENEMY POWER' : 'YOUR POWER'), width * .5, y - 10); // WAR:view cap
+    ctx.fillText(moment.cap || (moment.side ? 'ENEMY POWER' : 'YOUR POWER'), width * .5, y - 10);
     ctx.font = '900 18px system-ui,sans-serif';
     ctx.fillStyle = moment.col;
     ctx.fillText(moment.text, width * .5, y + 7, w - 26);
@@ -36137,16 +36433,93 @@ const FS = `
   }
 
   // Ground none of your squads can see is shaded, like fog of war should be.
-  let fogCanvas = null;
+  let fogEl = null, fogCtx = null;
+  let fogVisible = false, fogValid = false;
+  let fogTop = -1, fogBottom = -1;
+  let fogWidth = 0, fogHeight = 0, fogFrame = -1;
+  const fogWorld = new Float64Array(16);
+  const fogProjection = new Float64Array(16);
+  let fogSig = [], fogPrev = [];
+
+  // Precompute the 28 points of the unit circle.
+  const fogCos = new Float64Array(28);
+  const fogSin = new Float64Array(28);
+  for (let i = 0; i < 28; i++) {
+    fogCos[i] = Math.cos(i * TAU / 28);
+    fogSin[i] = Math.sin(i * TAU / 28);
+  }
+
+  function fogReset() {
+    fogValid = false;
+    fogTop = fogBottom = -1;
+    if (fogVisible && fogEl) fogEl.style.display = 'none';
+    fogVisible = false;
+  }
+
   function drawFog(b) {
-    if (map.w < 900 || !b._big) return;
+    if (!fogEl) return;
+    if (!b || !map || map.w < 900 || !b._big) {
+      if (fogVisible) fogReset();
+      return;
+    }
+
+    if (fogTop !== top || fogBottom !== bottom) {
+      fogEl.style.clipPath = 'inset(' + top + 'px 0 ' + bottom + 'px 0)';
+      fogTop = top;
+      fogBottom = bottom;
+    }
+
+    const world = camera.matrixWorld.elements;
+    const projection = camera.projectionMatrix.elements;
+    let cameraChanged = !fogValid ||
+      fogWidth !== width || fogHeight !== height;
+
+    if (!cameraChanged) {
+      for (let i = 0; i < 16; i++) {
+        if (world[i] !== fogWorld[i] ||
+            projection[i] !== fogProjection[i]) {
+          cameraChanged = true;
+          break;
+        }
+      }
+    }
+
+    // Reuse two signature buffers. Compare against the last actual redraw.
+    const squads = b.squads, relays = b.relays || EMPTY;
+    let n = 1, count = 0;
+    for (let i = 0; i < squads.length; i++) {
+      const s = squads[i];
+      if (s.side !== 0 || !alive(s)) continue;
+      fogSig[n++] = Math.round(s.x / 6);
+      fogSig[n++] = Math.round(s.y / 6);
+      count++;
+    }
+    fogSig[0] = count;
+    for (let i = 0; i < relays.length; i++) {
+      fogSig[n++] = relays[i].owner;
+    }
+    fogSig[n++] = fogSmoking(); // R6:view smoke columns of hurt towers show through the fog
+    fogSig.length = n;
+
+    if (!cameraChanged) {
+      if (frameNumber - fogFrame < 3) return;
+      let changed = fogPrev.length !== n;
+      for (let i = 0; !changed && i < n; i++) {
+        if (fogSig[i] !== fogPrev[i]) changed = true;
+      }
+      if (!changed) return;
+    }
+
     const q = 4, w = Math.ceil(width / q), h = Math.ceil(height / q);
-    if (!fogCanvas) fogCanvas = canvas(w, h);
-    if (fogCanvas.width !== w || fogCanvas.height !== h) { fogCanvas.width = w; fogCanvas.height = h; }
-    const g = fogCanvas.getContext('2d');
-    g.setTransform(1 / q, 0, 0, 1 / q, 0, 0);
+    if (fogEl.width !== w) fogEl.width = w;
+    if (fogEl.height !== h) fogEl.height = h;
+
+    const g = fogCtx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-over';
-    g.clearRect(0, 0, width, height);
+    g.clearRect(0, 0, w, h);
+    g.setTransform(w / width, 0, 0, h / height, 0, 0);
+
     // Shade the field itself, not the city around it.
     trace(g, [[0, 0], [map.w, 0], [map.w, map.h], [0, map.h]]);
     g.fillStyle = 'rgba(3,8,18,.72)';
@@ -36156,19 +36529,76 @@ const FS = `
     for (let pass = 0; pass < 3; pass++) {
       g.fillStyle = pass === 2 ? '#000' : 'rgba(0,0,0,.4)';
       const more = (2 - pass) * 22;
-      for (let i = 0; i < b.squads.length; i++) {
-        const s = b.squads[i];
+      for (let i = 0; i < squads.length; i++) {
+        const s = squads[i];
         if (s.side === 0 && alive(s)) hole(g, s.x, s.y, sight - 30 + more);
       }
-      for (const o of b.relays || EMPTY) if (o.owner === 0) hole(g, o.x, o.y, 220 + more);
+      for (let i = 0; i < relays.length; i++) {
+        const o = relays[i];
+        if (o.owner === 0) hole(g, o.x, o.y, 220 + more);
+      }
     }
-    ctx.drawImage(fogCanvas, 0, 0, w * q, h * q);
+    if (fogSmoke.length) smokeHoles(g);
+
+    fogWorld.set(world);
+    fogProjection.set(projection);
+    fogWidth = width;
+    fogHeight = height;
+    fogFrame = frameNumber;
+    fogValid = true;
+
+    const swap = fogPrev;
+    fogPrev = fogSig;
+    fogSig = swap;
+
+    if (!fogVisible) {
+      fogEl.style.display = 'block';
+      fogVisible = true;
+    }
+  }
+
+  // Hurt towers smoke above the fog: a soft clearing around each column (R6:view), so the plume is not shaded to black.
+  const fogSmoke = [];
+  function fogSmoking() {
+    fogSmoke.length = 0;
+    const tw = war.tw;
+    if (!tw || !tw.items) return 0;
+    for (let i = 0; i < tw.items.length; i++) {
+      const q = tw.items[i], t = q.t;
+      if (!t || t.down || q.age >= 0) continue;
+      const max = finite(t.max, 0), k = max > 0 ? clamp(finite(t.hp, max) / max, 0, 1) : 1;
+      if (k < .8) fogSmoke.push(q);
+    }
+    return fogSmoke.length;
+  }
+  function smokeHoles(g) {
+    for (let i = 0; i < fogSmoke.length; i++) {
+      const q = fogSmoke[i];
+      screen(q.cx, q.cy, q.roof, projected);
+      if (projected.depth <= 0) continue;
+      const x0 = projected.x, y0 = projected.y;
+      screen(q.cx, q.cy, q.roof + 90, projected);
+      const x1 = projected.x, y1 = projected.y, len = Math.hypot(x1 - x0, y1 - y0);
+      const r = Math.max(18, len * .75 + 12), cx = (x0 + x1) * .5, cy = (y0 + y1) * .5;
+      if (cx < -r || cy < -r || cx > width + r || cy > height + r) continue;
+      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, 'rgba(0,0,0,.62)');
+      grad.addColorStop(.55, 'rgba(0,0,0,.4)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
   }
 
   function hole(g, x, y, r) {
-    const pts = [];
-    for (let i = 0; i < 28; i++) pts.push([x + Math.cos(i * TAU / 28) * r, y + Math.sin(i * TAU / 28) * r]);
-    trace(g, pts);
+    const near = camY + distance * cs - distance * .35;
+    g.beginPath();
+    for (let i = 0; i < 28; i++) {
+      screen(x + fogCos[i] * r, Math.min(y + fogSin[i] * r, near), 0, projected);
+      if (i) g.lineTo(projected.x, projected.y);
+      else g.moveTo(projected.x, projected.y);
+    }
+    g.closePath();
     g.fill();
   }
 
@@ -36355,11 +36785,11 @@ const FS = `
     renderFrame(wallDt || dt);
 
     ctx.clearRect(0, 0, width, height);
+    drawFog(b);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, top, width, Math.max(0, height - top - bottom));
     ctx.clip();
-    drawFog(b);
     tacticalLandmarks(b);
     drawContacts(b);
     drawBlockedLine();
@@ -37427,7 +37857,19 @@ const FS = `
       }
     }
 
-    if (k >= .6) return;
+    // R6:view light damage (60 to 80%): a thin grey wisp, so a hit tower reads as hurt up close.
+    if (k >= .6) {
+      if (vfx && q.fires.length) {
+        q.smoke += dt * (1.2 + (.8 - k) * 6);
+        if (q.smoke >= 1) {
+          q.smoke %= 1;
+          const spot = q.fires[0];
+          vfx.smoke(spot.x + (twRand(q) - .5) * spot.rx * .4, spot.y + (twRand(q) - .5) * spot.ry * .4,
+            q.roof + 2, q.smokeR * 1.7, 2.6 + twRand(q) * .8, 0xc9c3bd, 0x7d7a84, .62);
+        }
+      }
+      return;
+    }
 
     // Broad firelight beneath the smoke, visible between flare emissions.
     if (hot && q.fires.length) {
@@ -37450,8 +37892,8 @@ const FS = `
         vfx.smoke(
           spot.x + (twRand(q) - .5) * spot.rx * .44,
           spot.y + (twRand(q) - .5) * spot.ry * .44,
-          q.roof + 2, q.smokeR * 1.08,
-          2.4 + twRand(q) * .8, hot ? 0xb69b87 : 0xa39b91);
+          q.roof + 2, q.smokeR * 2.5,
+          3.2 + twRand(q) * 1.1, hot ? 0xd9c2ae : 0xcbc4bc, hot ? 0x6e6670 : 0x7a7782, .9); // R6:view paler, bigger, longer: reads against the night city
       }
 
       if (hot && q.fires.length) {
@@ -37462,8 +37904,8 @@ const FS = `
           vfx.smoke(
             spot.x + (twRand(q) - .5) * spot.rx * .45,
             spot.y + (twRand(q) - .5) * spot.ry * .45,
-            q.roof + 7, q.smokeR * 1.12,
-            2.1 + twRand(q) * .7, 0xaaa198);
+            q.roof + 7, q.smokeR * 2.2,
+            2.8 + twRand(q) * .9, 0xc4bbb1, 0x6a6570, .85);
         }
       }
 
@@ -38512,11 +38954,8 @@ const FS = `
   }
 
   function sgMoment(text, side) {
-    moment.total = moment.life = 2.1;
-    moment.cap = side ? 'ENEMY SIEGE' : 'YOUR SIEGE';
-    moment.side = side;
-    moment.text = text;
-    moment.col = sideCss(side);
+    setMoment(side ? 'ENEMY SIEGE' : 'YOUR SIEGE',
+      side, text, sideCss(side));
   }
 
   function sgBreak(g) {
@@ -39212,13 +39651,11 @@ const FS = `
   }
 
   function arTitle(side, text) {
-    moment.total = moment.life = 2.1;
-    moment.cap = text === 'AMBUSH!' ?
+    const cap = text === 'AMBUSH!' ?
       (side ? 'THE ENEMY STRIKES FROM HIDING' : 'YOU STRIKE FROM HIDING') :
       (side ? 'ENEMY ARMY' : 'YOUR ARMY');
-    moment.side = side;
-    moment.text = text;
-    moment.col = sideCss(side);
+
+    setMoment(cap, side, text, sideCss(side));
   }
 
   function arPop(kind, f, x, y, side, life) {
@@ -40093,6 +40530,8 @@ const FS = `
     constrain();
     projectCamera();
   };
+  V.momentOn = () => drawnMoment !== null; // R6:view top-of-screen budget
+  V.momentBox = () => drawnMoment;
   V.chasing = () => chasing || chaseLow > 0;
   V.shakeOn = function (on) {
     shakeOff = !on;
@@ -42139,6 +42578,7 @@ const FS = `
 .bu-toast-copy small:empty{display:none}
 .bu-toast.bu-toast-major{background:linear-gradient(100deg,#26313aeF,#091521f5 75%)}
 .bu-toast-major .bu-toast-copy b{color:var(--bu-tone)}
+.bu-root .bu-toast.bu-toast-wait{display:none!important}
 .bu-toasts.bu-toasts-side{left:calc(6px + var(--left));right:calc(95px + var(--right));transform:none;width:auto;max-width:none}
 .bu-short .bu-toasts{gap:3px}
 .bu-short .bu-toast{height:35px;padding-block:2px}
@@ -43475,6 +43915,7 @@ const FS = `
 .bu-help-line[data-kind=alert]:after{content:"";position:absolute;inset:-6px -4px}
 .bu-help-line.bu-message{color:#ffe3a8}
 .bu-help-line.bu-quiet{opacity:0;pointer-events:none}
+.bu-help-line.bu-quiet.bu-news{transition:none}
 .bu-dragging .bu-help-line.bu-float{opacity:0}
 .bu-root .bu-nudged{animation:bu-nudged2 1s ease-in-out infinite}
 @keyframes bu-nudged2{0%,100%{box-shadow:0 0 0 0 rgba(72,229,255,0)}50%{box-shadow:0 0 0 3px var(--c),0 0 18px rgba(72,229,255,.8)}}
@@ -45938,13 +46379,16 @@ const FS = `
       layoutMoments();
     }
 
-    function hideToast(slot) {
+    function hideToast(slot, deferLayout) {
       const index = moments.active.indexOf(slot);
       if (index !== -1) moments.active.splice(index, 1);
       slot.node.hidden = true;
       slot.kind = '';
       slot.squadId = 0;
-      if (!disposed) layoutMoments();
+      slot.waiting = false;
+      slot.waitAt = 0;
+      slot.waited = 0;
+      if (!disposed && !deferLayout) layoutMoments();
     }
 
     function clearMoments() {
@@ -46356,7 +46800,9 @@ const FS = `
       helpLine.hidden = false;
       const temporary = performance.now() < messageUntil;
       const n = selected.size;
-      const news = moments.active.length > 0 || performance.now() - decisiveLast < 1900;
+      const news = moments.active.length > 0 ||
+        performance.now() < decisiveLast + 1900 ||
+        (V.momentOn && V.momentOn());
       let hint = '', kind = 'tip', alert = null;
       if (temporary) { hint = message; kind = 'message'; }
       else if (phase === 'deploy') {
@@ -46406,6 +46852,7 @@ const FS = `
         helpLine.classList.toggle('bu-float', float);
         resize(false);
       }
+      helpLine.classList.toggle('bu-news', !!news && !temporary); // R6:ui news silences the coach at once
       helpLine.classList.toggle('bu-quiet', !hint || (float && !temporary && ((kind !== 'alert' && performance.now() > hintUntil) || !!cam)));
     }
 
@@ -46845,6 +47292,7 @@ const FS = `
     // HUD closure
     var decisiveUntil = 0;
     var decisiveLast = -Infinity;
+    var decisiveText = '';
     var decisiveBanner = null;
     var decisiveFlash = null;
 
@@ -46860,6 +47308,7 @@ const FS = `
       if (now - decisiveLast < 6000) return false;
       decisiveLast = now;
       decisiveUntil = now + 600;
+      decisiveText = text || '';
 
       if (!decisiveBanner) {
         decisiveBanner = document.createElement('div');
@@ -46894,6 +47343,7 @@ const FS = `
       decisiveBanner = decisiveFlash = null;
       decisiveUntil = 0;
       decisiveLast = -Infinity;
+      decisiveText = '';
     }
 
 
@@ -49391,6 +49841,20 @@ const FS = `
       return row;
     }
 
+    let cachedMaxMass;
+
+    function maxUnitMass() {
+      if (typeof cachedMaxMass === 'number') return cachedMaxMass;
+      const units = (typeof UNITS !== 'undefined' && UNITS)
+        || (typeof window !== 'undefined' && window.UNITS);
+      if (!units || typeof units !== 'object') return 0;
+      cachedMaxMass = Object.keys(units).reduce((max, key) => {
+        const def = units[key];
+        return Math.max(max, def ? finite(def.mass, 0) : 0);
+      }, 0);
+      return cachedMaxMass;
+    }
+
     function tagWords(key, value) {
       const fixed = {
         brace: 'Brace stops front charges',
@@ -49410,7 +49874,11 @@ const FS = `
         acid: 'Leaves acid',
         sunder: 'Cuts armour by 25',
         expendable: 'Loss does not scare friends',
-        cargo: 'Carries reinforcements'
+        cargo: 'Carries reinforcements',
+        vanguard: 'Vanguard: deploys far ahead of the line',
+        guerrilla: 'Guerrilla: deploys anywhere out of sight, starts hidden',
+        hide: 'Hides in cover, even after moving',
+        siege: 'Siege: smashes gates, walls and towers'
       };
       if (Object.prototype.hasOwnProperty.call(fixed, key)) return fixed[key];
       if (key === 'block') return 'Blocks ' + percent(value) + ' of front shots';
@@ -49683,9 +50151,27 @@ const FS = `
         return row;
       }
 
+      if (Number.isFinite(unit.ld)) {
+        const row = combatStat('Leadership', unit.ld, 100, whole(unit.ld));
+        if (unit.ld < 45) row.style.setProperty('--uc-ink', 'var(--a)');
+      }
+
       combatStat('Armour', unit.arm, 120, whole(unit.arm), 'arm');
       combatStat('Melee attack', unit.dps, 7, String(Math.round(finite(unit.dps, 0) * 10)), 'dmg');
       combatStat('Charge', unit.chg, 45, whole(unit.chg));
+
+      if (Number.isFinite(unit.mass)) {
+        const mass = unit.mass;
+        const max = Math.max(maxUnitMass(), mass);
+        const ratio = max > 0 ? mass / max : 0;
+        const weight = ratio < 1 / 3 ? 'Light' : ratio < 2 / 3 ? 'Heavy' : 'Crushing';
+        combatStat('Mass', mass, max, Number(mass.toFixed(1)) + ' · ' + weight);
+      }
+
+      if (Number.isFinite(unit.stand)) {
+        combatStat('Footing', unit.stand, 1, percent(unit.stand));
+      }
+
       combatStat('Piercing', unit.ap, 1, percent(unit.ap));
       combatStat('Speed', unit.speed, 70, whole(unit.speed), 'speed');
 
@@ -49697,6 +50183,11 @@ const FS = `
         const reload = Math.max(0, finite(shot.reload, 0));
         combatStat('Shot damage', shot.dmg, 32,
           String(Math.round(finite(shot.dmg, 0))), 'dmg');
+
+        if (Number.isFinite(shot.acc)) {
+          combatStat('Accuracy', shot.acc, 1, percent(shot.acc));
+        }
+
         combatStat('Reload', 1 - reload / 12, 1, (reload >= 3 ? Math.round(reload) : Number(reload.toFixed(1))) + ' s');
       }
 
@@ -49707,13 +50198,15 @@ const FS = `
       if (entries.length) {
         const section = ucSection(right, 'Traits');
         const list = ucNode(section, 'div', 'traits');
-        const positive = new Set(['drill', 
-          'brace', 'aura', 'calm', 'stealth', 'fly', 'seek', 'block',
+        const positive = new Set([
+          'drill', 'brace', 'aura', 'calm', 'stealth', 'fly', 'seek', 'block',
           'ward', 'large', 'air', 'heal', 'regen', 'cleave', 'mobile',
-          'indirect', 'sunder'
+          'indirect', 'sunder', 'vanguard', 'guerrilla', 'hide', 'siege'
         ]);
         entries.forEach(key => {
-          const chip = ucNode(list, 'span', 'trait', tagWords(key, unit.tags[key]));
+          const text = tagWords(key, unit.tags[key]);
+          const chip = ucNode(list, 'span', 'trait', text);
+          chip.setAttribute('title', text);
           if (positive.has(key)) chip.classList.add('bu-uc-positive');
         });
       }
@@ -50314,6 +50807,11 @@ const FS = `
       slot.squadId = s ? s.id : 0;
 
       node.className = 'bu-toast' + (major ? ' bu-toast-major' : '');
+      slot.major = !!major;
+      slot.at = performance.now();
+      slot.waited = 0;
+      slot.waiting = false;
+      slot.waitAt = 0;
       node.style.setProperty('--bu-tone', tone);
       node.style.setProperty('--bu-duration', major ? '4s' : '2.8s');
 
@@ -51492,10 +51990,67 @@ const FS = `
       return y;
     }
 
+    function topBudget() {
+      const now = performance.now();
+      const big = now < decisiveLast + 1900 ||
+        (V.momentOn && V.momentOn());
+      // A coach line that is speaking (the answer to what you just did) takes one of the two lines.
+      const coach = phase === 'fight' && !helpLine.hidden && !helpLine.classList.contains('bu-quiet');
+      const allowed = Math.max(0, (big ? 1 : 2) - (coach ? 1 : 0));
+      const active = moments.active;
+      let changed = false;
+
+      // Charge elapsed time only to slots that were waiting.
+      for (let i = active.length - 1; i >= 0; i--) {
+        const slot = active[i];
+        if (!slot.waiting) continue;
+
+        slot.waited += Math.max(0, now - slot.waitAt);
+        slot.waitAt = now;
+
+        if (slot.waited > 3500) {
+          hideToast(slot, true);
+          changed = true;
+        }
+      }
+
+      // Reserve places for majors without reordering the DOM.
+      let majors = 0;
+      for (let i = 0; i < active.length; i++) {
+        if (active[i].major) majors++;
+      }
+
+      let majorLeft = Math.min(allowed, majors);
+      let normalLeft = allowed - majorLeft;
+
+      for (let i = 0; i < active.length; i++) {
+        const slot = active[i];
+        const waiting = slot.major ? majorLeft-- <= 0 : normalLeft-- <= 0;
+
+        if (slot.waiting === waiting) continue;
+
+        slot.waiting = waiting;
+        slot.waitAt = waiting ? now : 0;
+        slot.node.classList.toggle('bu-toast-wait', waiting);
+        changed = true;
+      }
+
+      if (changed && !disposed) layoutMoments();
+    }
+
+    function onMomentChange() {
+      if (disposed) return;
+      topBudget();
+      updateHelp();
+    }
+
     function renderState() {
+      topBudget();
+
       const drag = gesture && gesture.drag && !gesture.held ? gesture : null;
       const s = drag && drag.kind === 'unit' ? squad(drag.id) : selected.size === 1 && !(drag && drag.kind === 'group') ? primary() : null;
       const many = drag && drag.kind === 'group' ? drag.ids : selected.size > 1 ? Array.from(selected) : undefined;
+
       return {
         sel: controllable(s) ? s.id : 0,
         aim,
@@ -51508,8 +52063,11 @@ const FS = `
         avoid: [drag && !tag.hidden ? tagBox : null, mapBox && nav.style.visibility !== 'hidden' && mapOpen ? mapBox : null].filter(Boolean),
         marks: s || many ? marks : null,
         places: (s || many) && !(aim && aim.target) ? places : null,
-        towerAim: power === 'demolish' && warTarget && !warTarget.down ? warTarget.id : undefined, // WAR:ui outline the tower Demolish is over
-        clearTop: toastFloor() // the view's big moment banner goes below the toasts
+        towerAim: power === 'demolish' && warTarget && !warTarget.down ? warTarget.id : undefined,
+        clearTop: toastFloor(),
+        bigBusy: performance.now() < decisiveLast + 1900,
+        bigText: decisiveText,
+        onMomentChange
       };
     }
 
@@ -77748,7 +78306,7 @@ const FS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 12';
+  var VERSION = 'War map test 13';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
