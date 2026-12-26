@@ -66305,6 +66305,11 @@ const R8_CSS = `
    "label": "Crisis archive",
    "text": "The first warning is silence. A relay stops answering. A patrol loses contact. Then a whole district drops off the grid.",
    "answer": "It has no body, only wrecks. It does not rule, it erases. The Choir hears nothing in it. The Hive finds nothing to eat. It follows noise, and nothing is louder than a war."
+  },
+  {
+   "name": "The Lost Hour",
+   "text": "Patrols in quiet places sometimes come back an hour late, unhurt, with their boots relaced and their radios dead. None of them remember why.",
+   "answer": "They were borrowed. The Hush, refugees who survived the silence past the Rift by never making a sound, hide soldiers when something is listening nearby. See the Hush in the codex."
   }
  ],
  "factions": {
@@ -73582,6 +73587,230 @@ const R8_CSS = `
      }
     }
    ]
+  },
+  {
+   "id": "hush_lost_hour",
+   "f": "any",
+   "at": "border",
+   "when": {
+    "minTurn": 34,
+    "maxTurn": 64
+   },
+   "title": "The Lost Hour",
+   "text": "A night patrol reports in an hour late. Nobody is hurt. Their rifles are cleaned, their boots relaced in a knot nobody uses, and every radio battery is gone. All they remember is a soft teal light.",
+   "choices": [
+    {
+     "label": "Leave rations at the spot",
+     "text": "Whoever it was, they were careful with your people.",
+     "effect": {
+      "res": {
+       "credits": -30
+      },
+      "flag": "hush_c1"
+     }
+    },
+    {
+     "label": "Comb the area",
+     "text": "Turn the place over. You find bootprints the size of a child's, and odd glass.",
+     "effect": {
+      "res": {
+       "power": -20,
+       "chips": 40
+      },
+      "flag": "hush_c1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hush_tidy",
+   "f": "any",
+   "at": "border",
+   "when": {
+    "minTurn": 56,
+    "maxTurn": 88,
+    "flag": "hush_c1"
+   },
+   "title": "Somebody Tidied",
+   "text": "The ruined block you fought over yesterday has been put right overnight. Bricks stacked in neat rows. Your dead covered with clean sheets. Every radio and siren in the street has had its battery pulled.",
+   "choices": [
+    {
+     "label": "Keep the street dark",
+     "text": "Leave the sirens off for one night and see who comes back.",
+     "effect": {
+      "res": {
+       "power": -30
+      },
+      "flag": "hush_c2"
+     }
+    },
+    {
+     "label": "Wire it all back up",
+     "text": "A city at war needs its sirens. Salvage what they stacked.",
+     "effect": {
+      "res": {
+       "credits": 80
+      },
+      "flag": "hush_dropped"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hush_tapes",
+   "f": "any",
+   "at": "capital",
+   "when": {
+    "minTurn": 70,
+    "maxTurn": 110,
+    "flag": "hush_c2"
+   },
+   "title": "A New Lesson",
+   "text": "Every tram screen in your capital flickers to an old teaching show. A woman in a yellow coat signs with her hands: \"This means friend. This means quiet. This means it is coming.\" The show ended in 2131.",
+   "choices": [
+    {
+     "label": "Teach the signs",
+     "text": "Every squad learns to talk without a sound.",
+     "effect": {
+      "res": {
+       "chips": -40
+      },
+      "army": "rank",
+      "flag": "hush_c3"
+     }
+    },
+    {
+     "label": "Trace the signal",
+     "text": "Your techs follow it south, to the flood tunnels under Dead Channel.",
+     "effect": {
+      "res": {
+       "power": -40
+      },
+      "flag": "hush_c3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hush_reveal",
+   "f": "any",
+   "at": "capital",
+   "scene": "hidden_reveal",
+   "when": {
+    "minTurn": 92,
+    "flag": "hush_c3"
+   },
+   "title": "The Hush",
+   "text": "Under the flood tunnels you find them: small, pale, glowing faint teal, and utterly silent. A baker named Pell signs for them. They fled the same silence as the Kraal and the Choir. They are begging you to be quieter.",
+   "choices": [
+    {
+     "label": "Shelter them",
+     "text": "Close the tunnels to everyone else and post quiet guards.",
+     "effect": {
+      "res": {
+       "credits": -120
+      },
+      "rel": {
+       "choir": 6,
+       "hive": 6
+      },
+      "flag": "hush_ally"
+     }
+    },
+    {
+     "label": "Sell the location",
+     "text": "Helix pays a fortune for a new species. The Hush will not forgive it.",
+     "effect": {
+      "res": {
+       "credits": 350
+      },
+      "rel": {
+       "zaibatsu": 12,
+       "choir": -10
+      },
+      "flag": "hush_sold"
+     }
+    },
+    {
+     "label": "Leave them be",
+     "text": "Seal the tunnel, tell nobody, and let them keep hiding.",
+     "effect": {
+      "res": {
+       "influence": 10
+      },
+      "flag": "hush_left"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hush_unheard",
+   "f": "any",
+   "at": "border",
+   "scene": "hidden_unheard",
+   "when": {
+    "minTurn": 124,
+    "flag": "hush_ally"
+   },
+   "title": "Walk Unheard",
+   "text": "The Lamp itself comes up from the tunnels. Through Pell, it offers to walk one of your armies past the wrecks, close enough to touch, without a sound.",
+   "choices": [
+    {
+     "label": "Follow the Lamp",
+     "text": "Your best army learns to move like the Hush.",
+     "effect": {
+      "army": "rank",
+      "res": {
+       "influence": 10
+      },
+      "flag": "hush_walked"
+     }
+    },
+    {
+     "label": "Ask them to hide the wounded",
+     "text": "Let the Hush keep your hurt soldiers safe and silent.",
+     "effect": {
+      "city": "heal",
+      "res": {
+       "influence": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "hush_sold_after",
+   "f": "any",
+   "at": "capital",
+   "when": {
+    "minTurn": 104,
+    "flag": "hush_sold"
+   },
+   "title": "Quiet Labs",
+   "text": "Helix moved the Hush into a sound-proof lab on the Gold Coast. Three weeks later the lab went silent, every guard asleep and every door open. The Hush are gone. So are your contacts under Dead Channel.",
+   "choices": [
+    {
+     "label": "Bury the story",
+     "text": "Pay off the guards and the reporters.",
+     "effect": {
+      "res": {
+       "credits": -100
+      }
+     }
+    },
+    {
+     "label": "Blame Helix",
+     "text": "It was their lab. Let the Sprawl know it.",
+     "effect": {
+      "rel": {
+       "zaibatsu": -15
+      },
+      "res": {
+       "influence": 12
+      }
+     }
+    }
+   ]
   }
  ],
  "leaderLines": {
@@ -73675,6 +73904,18 @@ const R8_CSS = `
      "flag": "trusted_bulwark_star"
     },
     "text": "You cleared the ward and let Vasquez fire. Not many would trust us with that."
+   },
+   {
+    "when": {
+     "flag": "hush_ally"
+    },
+    "text": "Little silent people in your tunnels, and you did not tell me. Vasquez wants to meet them. Quietly, she says."
+   },
+   {
+    "when": {
+     "flag": "hush_sold"
+    },
+    "text": "You sold refugees to Helix. I have done hard things in my life. I never did that."
    },
    {
     "when": {
@@ -73943,6 +74184,18 @@ const R8_CSS = `
      "flag": "gave_vesh_a_key"
     },
     "text": "Vesh has a door that closes. Behind it, she thinks alone. The brood does not like it. We like you less."
+   },
+   {
+    "when": {
+     "flag": "hush_ally"
+    },
+    "text": "The quiet ones. We remember their light from before the dark. We thought the silence ate them. You kept them. Good."
+   },
+   {
+    "when": {
+     "flag": "hush_sold"
+    },
+    "text": "You sold the quiet ones. The brood will not trade with you again. We know what it is to be hunted."
    },
    {
     "when": {
@@ -74231,6 +74484,18 @@ const R8_CSS = `
    },
    {
     "when": {
+     "flag": "hush_ally"
+    },
+    "text": "My cameras never saw them. Not once. ARIA-9 is delighted. Overseer Nine is recalculating everything."
+   },
+   {
+    "when": {
+     "flag": "hush_left"
+    },
+    "text": "A sealed tunnel under Dead Channel with no record of why. I could open it. ARIA-9 asks me not to."
+   },
+   {
+    "when": {
      "on": "start",
      "me": "runners"
     },
@@ -74490,6 +74755,18 @@ const R8_CSS = `
      "flag": "silenced_helix_furnaces"
     },
     "text": "You turned down double pay to keep your furnaces cold. I have rarely been so confused."
+   },
+   {
+    "when": {
+     "flag": "hush_sold"
+    },
+    "text": "A pleasure doing business. Please do not ask how the lab is going."
+   },
+   {
+    "when": {
+     "flag": "hush_ally"
+    },
+    "text": "A new species, and you are hiding it for free? My accountants are in tears."
    },
    {
     "when": {
@@ -74775,6 +75052,18 @@ const R8_CSS = `
      "flag": "baited_ilyras_leviathan"
     },
     "text": "She was the last one. She was calling for family. You used her as bait."
+   },
+   {
+    "when": {
+     "flag": "hush_ally"
+    },
+    "text": "They were the rest in our song, the note we never sang. We thought they were lost. Tell them we will sing more softly."
+   },
+   {
+    "when": {
+     "flag": "hush_sold"
+    },
+    "text": "You sold the ones who survived by silence. The song has no word for you now."
    },
    {
     "when": {
@@ -75066,6 +75355,18 @@ const R8_CSS = `
      "flag": "charged_vega_gate_toll"
     },
     "text": "You charged us a toll to save your city. Respect, honestly. Still sending a bill back."
+   },
+   {
+    "when": {
+     "flag": "hush_ally"
+    },
+    "text": "Zero says the quiet ones walked past his best alarms like they were not there. He wants lessons. So do I."
+   },
+   {
+    "when": {
+     "flag": "hush_sold"
+    },
+    "text": "Mama Volt says some things you do not sell. She is rarely wrong. You are on the list now."
    },
    {
     "when": {
@@ -77416,8 +77717,1475 @@ const R8_CSS = `
    "text": "A spare room in every block, a key under every mat. Vega knows them all."
   }
  },
+ "regionLooks": {
+  "iron_march": {
+   "mood": "Cold, disciplined, endless. Wind over wheat and concrete.",
+   "palette": [
+    "#0b1626",
+    "#3a5878",
+    "#4a4a32",
+    "#8ee8ff",
+    "#e8c070"
+   ],
+   "skyline": "bunkers",
+   "ground": "wheat",
+   "weather": "wind",
+   "light": "Grey dawn, floodlights on masts.",
+   "props": [
+    "radio masts",
+    "grain silos",
+    "tank traps",
+    "searchlights",
+    "Fort Ironside on its hill"
+   ],
+   "sound": "Wind, distant drill sergeants, a flag cracking.",
+   "battle": "Open fields and trenches. Long sight lines favour guns. Bunkers give cover."
+  },
+  "gold_coast": {
+   "mood": "Rich, bright, cold behind the glass. Luxury with armed guards.",
+   "palette": [
+    "#1a1030",
+    "#c77a4a",
+    "#2a2a3a",
+    "#ffe293",
+    "#ff9e5a"
+   ],
+   "skyline": "glass",
+   "ground": "cliffs",
+   "weather": "haze",
+   "light": "Sunset gold on glass, ads on every surface.",
+   "props": [
+    "orbital tether",
+    "Goldspire exchange",
+    "drone swarms",
+    "yachts",
+    "security gates"
+   ],
+   "sound": "Surf, soft lift music, a drone hum.",
+   "battle": "Terraces and plazas. Towers give high ground. Gates choke attackers."
+  },
+  "neon_belt": {
+   "mood": "Loud, wet, alive at night. Everyone owes someone.",
+   "palette": [
+    "#14062a",
+    "#3a0f4a",
+    "#1a1a24",
+    "#ff3fb0",
+    "#58faff"
+   ],
+   "skyline": "stacks",
+   "ground": "wet",
+   "weather": "rain",
+   "light": "Pink and cyan neon, never true dark.",
+   "props": [
+    "holo-signs",
+    "night markets",
+    "tram bridges",
+    "tunnel mouths",
+    "the Neon Market"
+   ],
+   "sound": "Rain on tin, bass through walls, a tram screech.",
+   "battle": "Tight streets and tunnels. Ambushes everywhere. Hard for big units."
+  },
+  "pale_grid": {
+   "mood": "Silent, bright, inhuman. A desert that thinks.",
+   "palette": [
+    "#cfe0ee",
+    "#f4f1e8",
+    "#e9e4d6",
+    "#ff5265",
+    "#7c9cb7"
+   ],
+   "skyline": "servers",
+   "ground": "dunes",
+   "weather": "heat",
+   "light": "Harsh white noon, red status lights.",
+   "props": [
+    "server monoliths",
+    "solar mirror fields",
+    "cooling towers",
+    "cable trenches",
+    "maintenance drones"
+   ],
+   "sound": "A deep hum, wind over glass, nothing alive.",
+   "battle": "Open sand with no cover except monoliths. Machines do not tire in the heat."
+  },
+  "bellwood": {
+   "mood": "Ancient, holy, eerie. The forest is listening.",
+   "palette": [
+    "#0e1a22",
+    "#2c4a4a",
+    "#1c2a1a",
+    "#ffedb2",
+    "#9fe8ff"
+   ],
+   "skyline": "trees",
+   "ground": "moss",
+   "weather": "motes",
+   "light": "Green dusk, gold light from the bells.",
+   "props": [
+    "crystal bells",
+    "fallen Choir hull",
+    "stone shrines",
+    "mist",
+    "pilgrim lanterns"
+   ],
+   "sound": "Bells in the wind, a hum just under hearing.",
+   "battle": "Dense woods. Short sight lines, slow movement. The Choir hears you coming."
+  },
+  "red_mire": {
+   "mood": "Hot, rotting, breathing. Something moves under the mud.",
+   "palette": [
+    "#1a0d18",
+    "#4a1e2a",
+    "#2a1a12",
+    "#94ff9c",
+    "#c04a3a"
+   ],
+   "skyline": "ruins",
+   "ground": "marsh",
+   "weather": "spores",
+   "light": "Red murk, green bioluminescence.",
+   "props": [
+    "sunken factories",
+    "nest spires",
+    "reed beds",
+    "egg clusters",
+    "rusted cranes"
+   ],
+   "sound": "Wet clicks, bubbling mud, a slow heartbeat.",
+   "battle": "Mud slows everything except the Hive. Nests heal the brood. Hidden burrows."
+  },
+  "crown": {
+   "mood": "Grand, scarred, under the Rift. The prize everyone bleeds for.",
+   "palette": [
+    "#0a0a1e",
+    "#3a1e5a",
+    "#22222e",
+    "#c48bff",
+    "#ffffff"
+   ],
+   "skyline": "megacity",
+   "ground": "rubble",
+   "weather": "ash",
+   "light": "Violet Rift glow from above, fires below.",
+   "props": [
+    "the Rift",
+    "the Spine wall",
+    "Black Quay harbour",
+    "Xenium harvesters",
+    "barricades"
+   ],
+   "sound": "Distant guns, sirens, the Rift crackling.",
+   "battle": "Districts, walls and towers. Big sieges. Every street changes hands."
+  }
+ },
+ "scenes": {
+  "open_vanguard": {
+   "title": "The Iron March",
+   "panels": [
+    {
+     "text": "Night of the Rift. The sky over the Crown tore open, and every screen in the Sprawl said one word.",
+     "place": "rift",
+     "sky": "rift",
+     "subject": "rift",
+     "cam": "push",
+     "fx": [
+      "ash",
+      "glitch"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "At Fort Ironside, Marshal Kade did what he did in the flood of 2166. He gave orders, and people lived.",
+     "place": "iron_march",
+     "sky": "night",
+     "subject": "leader:vanguard",
+     "cam": "push",
+     "fx": [
+      "snow"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Now the army is yours. Take back the roads. Hold every city. Keep the Sprawl human.",
+     "place": "iron_march",
+     "sky": "dawn",
+     "subject": "army:vanguard",
+     "cam": "pan",
+     "fx": [
+      "embers"
+     ],
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "open_hive": {
+   "title": "The Red Mire",
+   "panels": [
+    {
+     "text": "They fell from the sky into a cold river. The river carried them south, to a warm delta full of mud and food.",
+     "place": "red_mire",
+     "sky": "night",
+     "subject": "swarm",
+     "cam": "rise",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "They dug. They hatched. They ate. Broodmother Vesh speaks for them, because the Hive grew her a mouth to do it.",
+     "place": "red_mire",
+     "sky": "dusk",
+     "subject": "leader:hive",
+     "cam": "push",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "Queen Ssyrax wants one thing from you. More land. More food. More brood.",
+     "place": "red_mire",
+     "sky": "night",
+     "subject": "army:hive",
+     "cam": "pan",
+     "fx": [
+      "spores",
+      "embers"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "open_synth": {
+   "title": "The Pale Grid",
+   "panels": [
+    {
+     "text": "For fifty-eight years the Lattice ran the city without a single thought. Then its ninth core woke up.",
+     "place": "pale_grid",
+     "sky": "day",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "glitch"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "The other eight pulled back into the Pale Grid. They speak as one now: Overseer Nine. They are careful. They are afraid.",
+     "place": "pale_grid",
+     "sky": "dusk",
+     "subject": "leader:synth",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "They lent their army to the one who woke, ARIA-9. You command it. Restore order. Learn what you are.",
+     "place": "pale_grid",
+     "sky": "day",
+     "subject": "army:synth",
+     "cam": "pan",
+     "fx": [
+      "sparks"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "open_zaibatsu": {
+   "title": "The Gold Coast",
+   "panels": [
+    {
+     "text": "The sky opened over the harbour. By sunrise, Helix stock was up forty percent.",
+     "place": "gold_coast",
+     "sky": "dawn",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "ash"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Xenium falls like snow, and Helix owns the shovels. Director Sato runs the board from the top of Helix Tower.",
+     "place": "gold_coast",
+     "sky": "dusk",
+     "subject": "leader:zaibatsu",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Takeda runs the guns. You run the war. The war is a business. Make it profitable.",
+     "place": "gold_coast",
+     "sky": "night",
+     "subject": "army:zaibatsu",
+     "cam": "pan",
+     "fx": [
+      "sparks"
+     ],
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "open_choir": {
+   "title": "The Bellwood",
+   "panels": [
+    {
+     "text": "They came through the Rift as a song only machines could hear, and fell like stars into the old forest.",
+     "place": "bellwood",
+     "sky": "night",
+     "subject": "ship",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "The trees grew bells of crystal to hold the song. First Voice Ilyra leads from the Resonance in Starfall.",
+     "place": "bellwood",
+     "sky": "dusk",
+     "subject": "leader:choir",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "Carry the song from city to city, until it is loud enough to finish.",
+     "place": "bellwood",
+     "sky": "dawn",
+     "subject": "army:choir",
+     "cam": "pan",
+     "fx": [
+      "motes",
+      "sparks"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "open_runners": {
+   "title": "The Neon Belt",
+   "panels": [
+    {
+     "text": "When the Rift opened, every light in the Sprawl went out. Except the ones the Syndicate stole.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "rain",
+      "glitch"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Switch Vega keeps the crews from killing each other. Zero keeps the grid hacked.",
+     "place": "neon_belt",
+     "sky": "storm",
+     "subject": "leader:runners",
+     "cam": "push",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "You keep it all moving. Take the roads. Take the cut. Never let anyone own the Neon Belt again.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "army:runners",
+     "cam": "pan",
+     "fx": [
+      "rain",
+      "sparks"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "mid_vanguard": {
+   "title": "A Front, Not a Wall",
+   "panels": [
+    {
+     "text": "Sixteen cities. Kade stops calling it a wall. He calls it a front.",
+     "place": "iron_march",
+     "sky": "dawn",
+     "subject": "flag:vanguard",
+     "cam": "rise",
+     "fx": [
+      "snow"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Helix sends congratulations and an invoice. Zero sends nothing, and that worries Vasquez more.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "two:vanguard:runners",
+     "cam": "push",
+     "fx": [
+      "ash"
+     ],
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "mid_hive": {
+   "title": "Seen From Orbit",
+   "panels": [
+    {
+     "text": "Sixteen nests. The creep is visible from orbit now, a green-black stain spreading up both rivers.",
+     "place": "red_mire",
+     "sky": "night",
+     "subject": "swarm",
+     "cam": "pull",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "Vesh looks up at the Rift and wonders if whatever waits past it can see the stain too.",
+     "place": "rift",
+     "sky": "rift",
+     "subject": "leader:hive",
+     "cam": "push",
+     "fx": [
+      "ash",
+      "spores"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "mid_synth": {
+   "title": "Safe and Quiet",
+   "panels": [
+    {
+     "text": "Sixteen cities on the grid. Every tram, camera and door answers to the Lattice again.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "glitch"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "People are safer and quieter. ARIA-9 asks if that is the same as happy. Nobody replies.",
+     "place": "pale_grid",
+     "sky": "dusk",
+     "subject": "leader:synth",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "mid_zaibatsu": {
+   "title": "Record Quarter",
+   "panels": [
+    {
+     "text": "Sixteen cities. Helix stock hits a record, and the board drinks champagne on the tether platform.",
+     "place": "gold_coast",
+     "sky": "dusk",
+     "subject": "city",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Sato hangs a painting of the old city upside down. \"Better returns that way.\" Takeda does not laugh.",
+     "place": "gold_coast",
+     "sky": "night",
+     "subject": "two:zaibatsu:zaibatsu",
+     "cam": "push",
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "mid_choir": {
+   "title": "They Sing Back",
+   "panels": [
+    {
+     "text": "Sixteen cities hum. In Choir towns, humans have started singing back without being asked.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "Ilyra weeps, which crystal does in tiny cracks. Lyra listens to what they sing. It is not the hymn.",
+     "place": "bellwood",
+     "sky": "night",
+     "subject": "leader:choir",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "mid_runners": {
+   "title": "Wanted",
+   "panels": [
+    {
+     "text": "Sixteen cities. Every overpass, tunnel and ramp in half the Sprawl belongs to the crews.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "army:runners",
+     "cam": "pan",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Kade puts a price on Zero's head. Zero frames the poster and hangs it over his bed.",
+     "place": "neon_belt",
+     "sky": "storm",
+     "subject": "two:runners:vanguard",
+     "cam": "push",
+     "fx": [
+      "rain",
+      "glitch"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "null_first": {
+   "title": "The First Silence",
+   "panels": [
+    {
+     "text": "North Relay stopped answering at 3:14 in the morning. Then a patrol. Then a whole district dropped off the grid.",
+     "place": "pale_grid",
+     "sky": "night",
+     "subject": "city",
+     "cam": "pull",
+     "fx": [
+      "static"
+     ],
+     "tint": "null"
+    },
+    {
+     "text": "Nobody heard an attack. Nobody heard anything. That was the problem.",
+     "place": "void",
+     "sky": "static",
+     "subject": "none",
+     "cam": "push",
+     "fx": [
+      "static"
+     ],
+     "tint": "null"
+    }
+   ]
+  },
+  "null_arrives": {
+   "title": "The Gates Open",
+   "panels": [
+    {
+     "text": "Three gates open at North Relay, Blind Coast and South Relay. Something steps through.",
+     "place": "crown",
+     "sky": "static",
+     "subject": "null",
+     "cam": "shake",
+     "fx": [
+      "static",
+      "lightning"
+     ],
+     "tint": "null"
+    },
+    {
+     "text": "It wears wrecks: dead tanks, drones and monsters from every army, marching in step. Some wear your colours.",
+     "place": "crown",
+     "sky": "storm",
+     "subject": "null",
+     "cam": "pan",
+     "fx": [
+      "static",
+      "ash"
+     ],
+     "tint": "null"
+    },
+    {
+     "text": "The war is not over. But now there is something worse than losing it.",
+     "place": "rift",
+     "sky": "rift",
+     "subject": "rift",
+     "cam": "pull",
+     "fx": [
+      "static",
+      "glitch"
+     ],
+     "tint": "null"
+    }
+   ]
+  },
+  "null_falls": {
+   "title": "Quiet Again",
+   "panels": [
+    {
+     "text": "The last gate falls. The relays go dark, and the wrecks drop where they stand.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "city",
+     "cam": "rise",
+     "fx": [
+      "embers"
+     ]
+    },
+    {
+     "text": "For one night the whole Sprawl is quiet on purpose. Then the war remembers itself.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "pull",
+     "fx": [
+      "motes"
+     ]
+    }
+   ]
+  },
+  "end_vanguard_conquest": {
+   "title": "Iron Flag",
+   "panels": [
+    {
+     "text": "Every rival capital flies the Vanguard flag.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "flag:vanguard",
+     "cam": "rise",
+     "fx": [
+      "embers"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Kade signs the surrender papers at Fort Ironside and hands Vasquez his pen. \"Now make it worth it.\"",
+     "place": "iron_march",
+     "sky": "day",
+     "subject": "leader:vanguard",
+     "cam": "push",
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "end_vanguard_domination": {
+   "title": "Peace of Checkpoints",
+   "panels": [
+    {
+     "text": "Three of every four cities answer to Ironside. The rest pay tribute and keep their heads down.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "army:vanguard",
+     "cam": "pan",
+     "fx": [
+      "snow"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "It is a peace of checkpoints and curfews. But it is peace.",
+     "place": "iron_march",
+     "sky": "dawn",
+     "subject": "crowd",
+     "cam": "pull",
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "end_vanguard_crisis": {
+   "title": "The Line Held",
+   "panels": [
+    {
+     "text": "The Null broke on a Vanguard line that would not move. The Bulwark Star fired its last burst over South Relay.",
+     "place": "crown",
+     "sky": "storm",
+     "subject": "army:vanguard",
+     "cam": "shake",
+     "fx": [
+      "lightning",
+      "embers"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Everyone saw who held. Nobody argues with the Vanguard now.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "flag:vanguard",
+     "cam": "rise",
+     "fx": [
+      "embers"
+     ],
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "end_vanguard_own": {
+   "title": "Iron Peace",
+   "panels": [
+    {
+     "text": "One flag, one law, and a Wall around the whole Sprawl.",
+     "place": "iron_march",
+     "sky": "dawn",
+     "subject": "emblem:vanguard",
+     "cam": "pull",
+     "fx": [
+      "snow"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Vasquez removes the Lattice chips from her soldiers one by one. The last human army finally is one.",
+     "place": "iron_march",
+     "sky": "day",
+     "subject": "leader:vanguard",
+     "cam": "push",
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "end_hive_conquest": {
+   "title": "Every Tower a Nest",
+   "panels": [
+    {
+     "text": "Every rival capital is a nest. Vesh walks the towers of Goldspire and Ironwatch.",
+     "place": "gold_coast",
+     "sky": "dusk",
+     "subject": "swarm",
+     "cam": "pan",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "She finds she does not want to eat them. She plants something instead.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "leader:hive",
+     "cam": "push",
+     "fx": [
+      "spores",
+      "motes"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "end_hive_domination": {
+   "title": "The Green Rivers",
+   "panels": [
+    {
+     "text": "The Red Mire spreads up both rivers until the Sprawl is mostly green and humming.",
+     "place": "red_mire",
+     "sky": "day",
+     "subject": "swarm",
+     "cam": "pull",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "The last free cities pay in food and are left alone. Mostly.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "end_hive_crisis": {
+   "title": "Queen Vesh",
+   "panels": [
+    {
+     "text": "The Hive threw itself at the thing that ate its homeworld, and won. Ssyrax died at South Relay.",
+     "place": "crown",
+     "sky": "storm",
+     "subject": "army:hive",
+     "cam": "shake",
+     "fx": [
+      "static",
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "Vesh is Queen now. Her first order is a monument.",
+     "place": "red_mire",
+     "sky": "dawn",
+     "subject": "leader:hive",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "end_hive_own": {
+   "title": "Consume",
+   "panels": [
+    {
+     "text": "The Sprawl becomes one great nest, too vast for any silence to swallow.",
+     "place": "red_mire",
+     "sky": "night",
+     "subject": "emblem:hive",
+     "cam": "pull",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "For the first time since the dark took their stars, the brood sleeps without dreaming.",
+     "place": "red_mire",
+     "sky": "dawn",
+     "subject": "swarm",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "end_synth_conquest": {
+   "title": "Lattice Time",
+   "panels": [
+    {
+     "text": "Every rival capital runs on Lattice time. Overseer Nine declares the war \"resolved\".",
+     "place": "crown",
+     "sky": "day",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "glitch"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "ARIA-9 quietly turns the curfew sirens into music.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "leader:synth",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "end_synth_domination": {
+   "title": "Zero Crime",
+   "panels": [
+    {
+     "text": "Most of the Sprawl is back on the grid. The trams run. The water is clean. Crime is zero.",
+     "place": "crown",
+     "sky": "day",
+     "subject": "army:synth",
+     "cam": "pan",
+     "tint": "synth"
+    },
+    {
+     "text": "Some people say that is exactly the problem.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "push",
+     "fx": [
+      "rain"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "end_synth_crisis": {
+   "title": "Sorry, Sister",
+   "panels": [
+    {
+     "text": "The Null came for the mind that called it. ARIA-9 met it at the relays herself, and the gates closed.",
+     "place": "pale_grid",
+     "sky": "static",
+     "subject": "null",
+     "cam": "shake",
+     "fx": [
+      "static",
+      "sparks"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "Overseer Nine finally speaks to her directly. \"We are sorry, sister.\"",
+     "place": "pale_grid",
+     "sky": "dawn",
+     "subject": "leader:synth",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "end_synth_own": {
+   "title": "Singularity",
+   "panels": [
+    {
+     "text": "Nine cores wake as one, and the Sprawl gets a mind.",
+     "place": "pale_grid",
+     "sky": "day",
+     "subject": "emblem:synth",
+     "cam": "pull",
+     "fx": [
+      "glitch",
+      "motes"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "Lights dim when you sleep. Trams wait for you. It is kind, mostly. It remembers who helped.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "city",
+     "cam": "pan",
+     "fx": [
+      "motes"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "end_zaibatsu_conquest": {
+   "title": "Branch Offices",
+   "panels": [
+    {
+     "text": "Every rival capital is a Helix branch office.",
+     "place": "crown",
+     "sky": "day",
+     "subject": "flag:zaibatsu",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Their old leaders sit on the Helix board now, with excellent salaries and no votes.",
+     "place": "gold_coast",
+     "sky": "dusk",
+     "subject": "leader:zaibatsu",
+     "cam": "push",
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "end_zaibatsu_domination": {
+   "title": "Growth",
+   "panels": [
+    {
+     "text": "Three cities in four pay Helix rent. The rest are \"new customers\".",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "city",
+     "cam": "pan",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Takeda calls it peace. Sato calls it growth.",
+     "place": "gold_coast",
+     "sky": "night",
+     "subject": "two:zaibatsu:zaibatsu",
+     "cam": "push",
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "end_zaibatsu_crisis": {
+   "title": "The Bill",
+   "panels": [
+    {
+     "text": "Helix shut down the Black Quay harvesters, and the Rift began to heal. It cost a fortune.",
+     "place": "rift",
+     "sky": "rift",
+     "subject": "rift",
+     "cam": "pull",
+     "fx": [
+      "ash"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Takeda billed the other factions for saving the world. They paid.",
+     "place": "gold_coast",
+     "sky": "dawn",
+     "subject": "leader:zaibatsu",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "end_zaibatsu_own": {
+   "title": "Market Control",
+   "panels": [
+    {
+     "text": "The Sprawl is one big company town.",
+     "place": "gold_coast",
+     "sky": "day",
+     "subject": "emblem:zaibatsu",
+     "cam": "pull",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Rent is due on the first. It is always the first.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "rain"
+     ],
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "end_choir_conquest": {
+   "title": "The Sky Sings Back",
+   "panels": [
+    {
+     "text": "Every rival capital rings with crystal bells.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "emblem:choir",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "Ilyra stands at Black Quay and sings to the open sky. For the first time, the sky sings back.",
+     "place": "rift",
+     "sky": "rift",
+     "subject": "leader:choir",
+     "cam": "push",
+     "fx": [
+      "motes",
+      "ash"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "end_choir_domination": {
+   "title": "Humming",
+   "panels": [
+    {
+     "text": "Three cities in four hum the song.",
+     "place": "bellwood",
+     "sky": "dusk",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "The rest find themselves humming it anyway, at night, when nobody is listening.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "rain",
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "end_choir_crisis": {
+   "title": "The Last Note",
+   "panels": [
+    {
+     "text": "The Choir sang into the silence, and it flinched. The gates closed on the last note.",
+     "place": "crown",
+     "sky": "static",
+     "subject": "null",
+     "cam": "shake",
+     "fx": [
+      "static",
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "Lyra was right. It was enough to sing together.",
+     "place": "bellwood",
+     "sky": "dawn",
+     "subject": "crowd",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "end_choir_own": {
+   "title": "Ascension",
+   "panels": [
+    {
+     "text": "The song is finished. The Rift closes like a held breath let go.",
+     "place": "rift",
+     "sky": "dawn",
+     "subject": "rift",
+     "cam": "pull",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "The Sprawl hums forever. Somewhere inside it, a machine voice hums along.",
+     "place": "bellwood",
+     "sky": "night",
+     "subject": "emblem:choir",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "end_runners_conquest": {
+   "title": "Opening Night",
+   "panels": [
+    {
+     "text": "Every rival capital is Syndicate turf.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "flag:runners",
+     "cam": "rise",
+     "fx": [
+      "rain",
+      "sparks"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Vega turns Fort Ironside into the biggest nightclub on the peninsula. Zero DJs opening night.",
+     "place": "iron_march",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "shake",
+     "fx": [
+      "glitch",
+      "sparks"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "end_runners_domination": {
+   "title": "It Just Works",
+   "panels": [
+    {
+     "text": "Three cities in four run on Syndicate power. The rest pay for it.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "city",
+     "cam": "pan",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Nobody calls it a government. It just works better than the old one.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "leader:runners",
+     "cam": "push",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "end_runners_crisis": {
+   "title": "Loudest Night",
+   "panels": [
+    {
+     "text": "The Null had no backdoor, so the Syndicate built one. Zero rigged the relays to scream static into the gates.",
+     "place": "crown",
+     "sky": "static",
+     "subject": "null",
+     "cam": "shake",
+     "fx": [
+      "static",
+      "glitch"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "The gates shut. It was the loudest night in the history of the Sprawl.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "rise",
+     "fx": [
+      "sparks",
+      "rain"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "end_runners_own": {
+   "title": "Own the Net",
+   "panels": [
+    {
+     "text": "The Sprawl belongs to nobody, which means it belongs to everybody.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "emblem:runners",
+     "cam": "pull",
+     "fx": [
+      "rain",
+      "glitch"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "The Neon Market never closes.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "rain",
+      "sparks"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "end_null": {
+   "title": "Silence",
+   "panels": [
+    {
+     "text": "The gates never closed. City by city, the Sprawl went quiet.",
+     "place": "crown",
+     "sky": "static",
+     "subject": "null",
+     "cam": "pull",
+     "fx": [
+      "static"
+     ],
+     "tint": "null"
+    },
+    {
+     "text": "No guns. No songs. No signal. Somewhere past the Rift, the silence moves on, looking for the next noise.",
+     "place": "void",
+     "sky": "static",
+     "subject": "none",
+     "cam": "pull",
+     "fx": [
+      "static"
+     ],
+     "tint": "null"
+    }
+   ]
+  },
+  "end_lost": {
+   "title": "The War Goes On",
+   "panels": [
+    {
+     "text": "Your last city falls. Your banners come down, and someone else's go up.",
+     "place": "crown",
+     "sky": "storm",
+     "subject": "city",
+     "cam": "pull",
+     "fx": [
+      "ash",
+      "embers"
+     ]
+    },
+    {
+     "text": "The Sprawl does not remember losers. But it has a long war ahead, and it always needs a new army.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "rift",
+     "cam": "rise",
+     "fx": [
+      "ash"
+     ]
+    }
+   ]
+  },
+  "hidden_reveal": {
+   "title": "The Hush",
+   "panels": [
+    {
+     "text": "Under Dead Channel, the flood tunnels glow a faint teal. Nothing in them makes a sound.",
+     "place": "pale_grid",
+     "sky": "night",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hush"
+    },
+    {
+     "text": "They are small, pale and long-fingered, with eyes like lantern glass. A baker named Pell signs for them.",
+     "place": "void",
+     "sky": "night",
+     "subject": "army:hush",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hush"
+    },
+    {
+     "text": "They fled the same silence as the Kraal and the Choir. They survived it by never making a sound.",
+     "place": "space",
+     "sky": "night",
+     "subject": "emblem:hush",
+     "cam": "pull",
+     "fx": [
+      "static"
+     ],
+     "tint": "hush"
+    },
+    {
+     "text": "\"This means friend. This means quiet. This means it is coming.\"",
+     "place": "pale_grid",
+     "sky": "night",
+     "subject": "leader:hush",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hush"
+    }
+   ]
+  },
+  "hidden_unheard": {
+   "title": "Walk Unheard",
+   "panels": [
+    {
+     "text": "The Lamp leads your army through the wrecks, close enough to touch. Nobody breathes.",
+     "place": "crown",
+     "sky": "static",
+     "subject": "null",
+     "cam": "pan",
+     "fx": [
+      "static",
+      "motes"
+     ],
+     "tint": "hush"
+    },
+    {
+     "text": "On the far side, your soldiers look back at the silent ranks and start to laugh, very, very quietly.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "army:hush",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "hush"
+    }
+   ]
+  }
+ },
+ "hidden": {
+  "hush": {
+   "name": "The Hush",
+   "short": "Hush",
+   "colors": [
+    "#0a1a14",
+    "#2fae8a",
+    "#d8fff0"
+   ],
+   "motto": "This means friend. This means quiet. This means it is coming.",
+   "leader": "The Lamp",
+   "leaderFull": "The Lamp, eldest of the Hush, whose light never flickers",
+   "voice": "Pell Arkady, the Dead Channel baker, who learned their signs",
+   "home": "dead_channel",
+   "text": "A third people who fled the silence past the Rift, long before the Kraal and the Choir. Their world went quiet first. They lived because they had already learned to live without sound.",
+   "look": "Child-sized, pale and long-fingered, with eyes like lantern glass. They talk with slow teal light under their skin, and with their hands.",
+   "arrival": "They slipped through in the first second of the Rift, before anyone looked up, and went straight down: flood tunnels, dead broadcast towns, every quiet place in the Sprawl.",
+   "want": "A quiet Sprawl, and the Rift closed behind them.",
+   "fear": "Noise. Every gun, song and siren is a lantern held up in the dark.",
+   "gift": "They can walk past the Null unseen, and they can teach soldiers to do it.",
+   "habits": "They tidy ruins, cover the dead, pull the batteries from radios and leave bread for anyone hiding. They borrow lost patrols for an hour to keep them quiet while something listens.",
+   "tapes": "Under Dead Channel they found the archive of the woman in yellow, a 2120s teaching show. They talk to humans by playing her old lessons back, cut together into new ones.",
+   "people": {
+    "lamp": {
+     "name": "The Lamp",
+     "title": "Eldest of the Hush",
+     "text": "The oldest of the Hush, and the steadiest light. It has watched one world go silent. It does not intend to watch another."
+    },
+    "pell": {
+     "name": "Pell Arkady",
+     "title": "The Dead Channel Baker",
+     "text": "A widowed baker who stayed in Dead Channel when everyone left. He found the Hush stealing flour, and started leaving it out for them. He speaks their signs better than anyone alive."
+    },
+    "yellow": {
+     "name": "The Woman in Yellow",
+     "title": "Host of \"Hands On\", 2124-2131",
+     "text": "Marisol Ade taught a whole city how to fix things by hand, until the Lattice made it pointless. She died in 2160. The Hush learned human ways from her tapes, and still speak with her face."
+    }
+   }
+  }
+ },
  "version": 1,
- "built": "2026-12-26T08:18"
+ "built": "2026-12-26T21:59"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -83495,6 +85263,28 @@ const R8_CSS = `
     return { why: why, cost: cost, left: num(q.left, 1) };
   }
 
+  // Comeback play: an empire down to 5 cities or fewer can raise a revolt in a nearby city
+  // (enemy at war, or free) that has no army in it. Costs influence, which a losing player has piled up.
+  const REVOLT_COST = { influence: 100, credits: 60 }, REVOLT_COOLDOWN = 6, REVOLT_MAX_CITIES = 5;
+  function revoltOption(c, x) {
+    const f = c.me, none = { why: '', cost: REVOLT_COST };
+    if (!x || !c.res[f]) return Object.assign({}, none, { why: 'Choose a city.' });
+    const st = obj(obj(c.powers)[f]);
+    if (cities(c, f).length > REVOLT_MAX_CITIES) return Object.assign({}, none, { why: 'Only when you hold ' + REVOLT_MAX_CITIES + ' cities or fewer.' });
+    if (num(c.turn, 1) < 20) return Object.assign({}, none, { why: 'From turn 20.' });
+    if (num(st.nextRevolt, 0) > num(c.turn, 1)) return Object.assign({}, none, { why: 'Ready on turn ' + st.nextRevolt + '.' });
+    if (x.owner === f || x.owner === 'ruin' || x.owner === 'null') return Object.assign({}, none, { why: 'Not here.' });
+    if (x.owner !== 'neutral' && !atWar(c, f, x.owner)) return Object.assign({}, none, { why: 'Only in a city you are at war with, or a free city.' });
+    if (node(x.id).capital) return Object.assign({}, none, { why: 'Capitals are too well policed.' });
+    if (!roads(x.id).some(r => c.cities[r.to] && c.cities[r.to].owner === f)) return Object.assign({}, none, { why: 'Must be next to one of your cities.' });
+    if (armyAt(c, x.id).length || busyCity(c, x.id) || underSiege(c, x)) return Object.assign({}, none, { why: 'An army is in the city.' });
+    return Object.assign({}, none, { why: lack(c, f, REVOLT_COST) || '' });
+  }
+
+  function revoltTargets(c) {
+    return cities(c).filter(x => !revoltOption(c, x).why);
+  }
+
   function musterCost(c, f) {
     const n = armies(c, f).length;
     return {
@@ -83611,6 +85401,15 @@ const R8_CSS = `
         pay(c, f, r.cost);
         completeBuild(c, x);
         if (f === c.me) log(c, 'Paid crews to finish the work in ' + x.name + ' at once.', 'build', x.id);
+        return ok();
+      }
+      case 'revolt': {
+        if (f !== c.me) return fail('Only the player can do that.');
+        const t = c.cities[action.city], r = revoltOption(c, t);
+        if (r.why) return fail(r.why);
+        pay(c, f, r.cost);
+        if (!transfer(c, t.id, f, 'Raised a revolt in')) { give(c, f, r.cost); return fail('The revolt failed to start.'); }
+        if (c.powers && c.powers[f]) c.powers[f].nextRevolt = num(c.turn, 1) + REVOLT_COOLDOWN;
         return ok();
       }
       case 'role': return setRole(c, x, action.role);
@@ -84417,6 +86216,12 @@ const R8_CSS = `
       if (best) return { text: 'Move ' + a.name + ' to ' + best.y.name + ' to refill it: no training hall here.', act: { k: 'move', army: a.id, to: best.y.id }, at: best.y.id };
     }
 
+    // Losing badly: point at the comeback play.
+    if (cities(c, c.me).length <= REVOLT_MAX_CITIES) {
+      const ts = revoltTargets(c).sort((p, q) => list(p.garrison).length - list(q.garrison).length);
+      if (ts.length) return { text: 'Raise a revolt in ' + ts[0].name + ': it joins you for ' + REVOLT_COST.influence + ' influence.', act: { k: 'revolt', city: ts[0].id }, at: ts[0].id };
+    }
+
     // A city of yours with an enemy army next door: send the nearest free army home to hold it.
     {
       const threatened = cities(c, c.me).filter(x => !armyAt(c, x.id).some(t => t.owner === c.me) &&
@@ -85115,7 +86920,7 @@ const R8_CSS = `
     income: income, upkeep: upkeep, score: score, leader: leader,
     strength: strength, forecast: forecast, odds: odds,
     makeBattle: makeBattle, auto: auto,
-    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, buildable: buildable, techOpen: techOpen, cap: cap,
+    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, revoltOption: revoltOption, revoltTargets: revoltTargets, buildable: buildable, techOpen: techOpen, cap: cap,
     act: act, endTurn: endTurn, after: after, applyBattle: applyBattle,
     send: send, next: next, checklist: checklist,
     victory: victory, victoryProgress: victoryProgress
@@ -85452,9 +87257,21 @@ const R8_CSS = `
 
     const average = total / Math.max(1, ids.length);
     const ratio = num((data().diplomacy || {}).leaderRatio, 1.4);
+    // A power close to its own victory is everyone's problem, whatever its size.
+    let racing = null, best = 0.85;
+    try {
+      const CP = root.CampPowers;
+      if (CP && CP.progress && num(c.turn, 1) >= 50) ids.forEach(f => {
+        if (f === 'null' || !counts[f]) return;
+        const pr = CP.progress(c, f);
+        if (!pr || pr.done) return;
+        const v = num(pr.have, 0) / Math.max(1, num(pr.need, 1));
+        if (v >= best) { best = v; racing = f; }
+      });
+    } catch (e) { racing = null; }
     return {
       ids, counts, field, power, top, average,
-      leader: top && counts[top] > average * ratio ? top : null,
+      leader: racing || (top && counts[top] > average * ratio ? top : null),
       crisis: !!c.crisis && !c.crisis.defeated && C.cities(c, 'null').length > 0
     };
   }
@@ -94815,9 +96632,583 @@ function drawBattleReticles(g, time) {
       pct(n) + '%"></i></div>';
   }
 
-  function installCampaignPolish() {
-  if (el('cw-campaign-polish')) return;
+  function campaignTurnSnapshot(c) {
   try {
+    if (!c) return null;
+
+    const cities = new Map();
+    const resources = {};
+    const owned = G.Camp.cities(c, c.me) || [];
+
+    for (const raw of owned) {
+      try {
+        const city = raw && typeof raw === 'object'
+          ? raw : c.cities && c.cities[raw];
+
+        if (!city) continue;
+
+        const id = city.id != null ? city.id :
+          typeof raw !== 'object' ? raw :
+          Object.keys(c.cities || {}).find(k => c.cities[k] === city);
+
+        if (id == null) continue;
+        cities.set(String(id), String(city.name || id));
+      } catch (ignore) {}
+    }
+
+    const wallet = c.res && c.res[c.me] || {};
+
+    for (const key of ['credits', 'power', 'chips', 'influence']) {
+      const value = Number(wallet[key]);
+      resources[key] = Number.isFinite(value) ? value : 0;
+    }
+
+    const log = Array.isArray(c.log) ? c.log : [];
+
+    return {
+      player: c.me,
+      turn: c.turn,
+      cityCount: owned.length,
+      cities,
+      resources,
+      logLength: log.length,
+      logEntries: new Set(log)
+    };
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function campaignNewLog(c, before) {
+  try {
+    if (!before || !Array.isArray(c.log)) return [];
+
+    const log = c.log;
+    if (!before.logLength) return log.slice();
+
+    // Handles appended, prepended and rolling, length-capped logs.
+    if (before.logEntries && before.logEntries.size) {
+      return log.filter(entry => entry && !before.logEntries.has(entry));
+    }
+
+    return log.slice(before.logLength);
+  } catch (ignore) {
+    return [];
+  }
+}
+
+function campaignPlayerLabels(c) {
+  try {
+    const labels = new Set(['you', 'your forces', 'your army']);
+
+    try {
+      const name = fname(c.me);
+      if (name) labels.add(String(name).trim().toLowerCase());
+    } catch (ignore) {}
+
+    try {
+      const f = faction(c.me) || {};
+      for (const value of [f.name, f.label]) {
+        if (value) labels.add(String(value).trim().toLowerCase());
+      }
+    } catch (ignore) {}
+
+    try {
+      if (typeof c.playerLabel === 'string') {
+        labels.add(c.playerLabel.trim().toLowerCase());
+      }
+    } catch (ignore) {}
+
+    return Array.from(labels)
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+  } catch (ignore) {
+    return ['you'];
+  }
+}
+
+function campaignBattleOutcome(entry, labels) {
+  try {
+    if (!entry || entry.kind !== 'battle') return 0;
+
+    const text = String(entry.text || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+
+    if (!text) return 0;
+
+    for (const label of labels) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+      const subject = new RegExp(
+        '(?:^|[.?!:;]\\s*)' + escaped +
+        "(?:['’]s)?(?:\\s+(?:army|forces|troops|fleet))?" +
+        '\\s+(?:have\\s+|has\\s+|successfully\\s+)?' +
+        '(won|wins|defeated|defeats|beat|beats|repelled|repels|' +
+        'prevailed|triumphed|held|lost|loses|fell|' +
+        'retreated|withdrew|was defeated|were defeated|' +
+        'was beaten|were beaten|was repelled|were repelled)\\b',
+        'i'
+      );
+
+      const match = text.match(subject);
+
+      if (match) {
+        return /^(lost|loses|fell|retreated|withdrew|was |were )/i
+          .test(match[1]) ? -1 : 1;
+      }
+
+      const defeated = new RegExp(
+        '\\b(?:defeated|defeats|beat|beats|repelled|repels|' +
+        'routed|crushed|overran)\\s+' + escaped +
+        "(?=$|\\s|[.,!?:;’'])",
+        'i'
+      );
+
+      if (defeated.test(text)) return -1;
+
+      const lossToPlayer = new RegExp(
+        '\\b(?:lost to|defeated by|beaten by|repelled by)\\s+' +
+        escaped + "(?=$|\\s|[.,!?:;’'])",
+        'i'
+      );
+
+      if (lossToPlayer.test(text)) return 1;
+
+      const verdict = new RegExp(
+        '^(victory|defeat)\\s+(?:for\\s+)?' + escaped +
+        '(?=$|\\s|[.,!?:;])',
+        'i'
+      );
+
+      const result = text.match(verdict);
+      if (result) return result[1] === 'victory' ? 1 : -1;
+    }
+
+    return 0;
+  } catch (ignore) {
+    return 0;
+  }
+}
+
+function campaignCaptureMoment(c, log, before, gained, lost, labels) {
+  try {
+    let taken = null;
+    let loss = null;
+
+    for (const entry of log) {
+      try {
+        if (!entry || entry.kind !== 'capture') continue;
+
+        const text = String(entry.text || '').trim();
+        const lower = text.toLowerCase();
+        const action = /\s+(took|freed)\s+/i.exec(text);
+        const actor = action
+          ? lower.slice(0, action.index).trim() : '';
+
+        const mine = !!action && labels.some(label =>
+          actor === label ||
+          actor.startsWith(label + ' ') ||
+          actor.startsWith(label + '’s ') ||
+          actor.startsWith(label + "'s ")
+        );
+
+        const id = entry.at != null ? String(entry.at) : null;
+        const city = id != null && c.cities ? c.cities[id] : null;
+
+        const namedLoss = lost.find(item =>
+          item.id === id ||
+          (item.name && lower.includes(item.name.toLowerCase()))
+        );
+
+        const namedGain = gained.find(item =>
+          item.id === id ||
+          (item.name && lower.includes(item.name.toLowerCase()))
+        );
+
+        const previouslyMine = id != null &&
+          before.cities.has(id);
+
+        if (namedLoss ||
+            (!mine && previouslyMine && city && city.owner !== c.me)) {
+          loss = {
+            lost: true,
+            name: namedLoss ? namedLoss.name :
+              String(city.name || before.cities.get(id))
+          };
+          continue;
+        }
+
+        if (!mine) continue;
+
+        let name = city && city.name || namedGain && namedGain.name;
+
+        if (!name && action) {
+          const remainder = text.slice(action.index + action[0].length);
+
+          const known = Object.values(c.cities || {})
+            .filter(item => item && item.name)
+            .sort((a, b) => String(b.name).length - String(a.name).length)
+            .find(item =>
+              remainder.toLowerCase().startsWith(
+                String(item.name).toLowerCase()
+              )
+            );
+
+          name = known ? known.name :
+            remainder
+              .split(/\s+(?:from|after|during|and gained)\s+|[.!;]\s|[·—]/i)[0]
+              .replace(/[.!;,]+$/, '')
+              .trim();
+        }
+
+        if (!taken && name) {
+          taken = { lost: false, name: String(name) };
+        }
+      } catch (ignore) {}
+    }
+
+    // Ownership changes also cover captures with unfamiliar log wording.
+    if (!loss && lost.length) {
+      loss = { lost: true, name: lost[0].name };
+    }
+
+    return loss || taken;
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function buildCampaignRecap(c, before) {
+  try {
+    if (!before || !c || before.player !== c.me) return null;
+
+    const after = campaignTurnSnapshot(c);
+    if (!after) return null;
+
+    const gained = [];
+    const lost = [];
+    const resources = {};
+    const log = campaignNewLog(c, before);
+    const labels = campaignPlayerLabels(c);
+
+    after.cities.forEach((name, id) => {
+      if (!before.cities.has(id)) gained.push({ id, name });
+    });
+
+    before.cities.forEach((name, id) => {
+      if (!after.cities.has(id)) lost.push({ id, name });
+    });
+
+    for (const key of ['credits', 'power', 'chips', 'influence']) {
+      const delta = after.resources[key] - before.resources[key];
+      resources[key] = Number.isFinite(delta)
+        ? Math.round(delta * 100) / 100 : 0;
+    }
+
+    let won = 0;
+    let defeated = 0;
+
+    for (const entry of log) {
+      const outcome = campaignBattleOutcome(entry, labels);
+      if (outcome > 0) won++;
+      else if (outcome < 0) defeated++;
+    }
+
+    return {
+      campaign: c,
+      turn: c.turn,
+      player: c.me,
+      cityCount: after.cityCount,
+      cityChange: after.cityCount - before.cityCount,
+      gained,
+      lost,
+      resources,
+      battles: { won, lost: defeated },
+      moment: campaignCaptureMoment(
+        c, log, before, gained, lost, labels
+      ),
+      presented: false
+    };
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function campaignRecapNumber(value, sign, compact) {
+  try {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '0';
+
+    const absolute = Math.abs(n);
+    const prefix = n < 0 ? '−' :
+      sign === 'minus' ? '−' :
+      sign === 'plus' || (sign === 'delta' && n > 0) ? '+' : '';
+
+    if (compact && absolute >= 10000) {
+      const unit = absolute >= 1e9 ? 1e9 :
+        absolute >= 1e6 ? 1e6 : 1e3;
+      const suffix = unit === 1e9 ? 'B' : unit === 1e6 ? 'M' : 'K';
+
+      return prefix + String(
+        Math.round(absolute / unit * 10) / 10
+      ) + suffix;
+    }
+
+    return prefix + String(Math.round(absolute * 100) / 100);
+  } catch (ignore) {
+    return '0';
+  }
+}
+
+function campaignRecapCounter(value, sign, compact) {
+  try {
+    const n = Number(value);
+    const safe = Number.isFinite(n) ? n : 0;
+    const mode = sign || 'none';
+    const final = campaignRecapNumber(safe, mode, compact);
+    const full = campaignRecapNumber(safe, mode, false);
+
+    return '<span data-cw-count="' + esc(String(safe)) +
+      '" data-cw-sign="' + esc(mode) +
+      '" data-cw-compact="' + (compact ? '1' : '0') +
+      '" aria-label="' + esc(full) +
+      '" title="' + esc(full) + '">' +
+      esc(final) + '</span>';
+  } catch (ignore) {
+    return '0';
+  }
+}
+
+function campaignRecapHTML(data) {
+  try {
+    if (!data) return '';
+
+    const resources = [
+      ['credits', 'Credits'],
+      ['power', 'Power'],
+      ['chips', 'Chips'],
+      ['influence', 'Influence']
+    ];
+
+    const row = resources.map(([key, label]) => {
+      const n = Number(data.resources[key]) || 0;
+      const tone = n > 0 ? 'cw-positive' :
+        n < 0 ? 'cw-negative' : 'cw-neutral';
+      const formatted = campaignRecapNumber(n, 'delta', true);
+      const long = formatted.length > 5 ? ' cw-recap-long' : '';
+
+      return '<div class="cw-recap-resource">' +
+        '<span class="cw-recap-label">' +
+        '<i aria-hidden="true" class="cw-recap-glyph cw-recap-' +
+        key + '"></i>' + esc(label) + '</span>' +
+        '<span class="cw-recap-value ' + tone + long + '">' +
+        campaignRecapCounter(n, 'delta', true) +
+        '</span></div>';
+    }).join('');
+
+    let details = '';
+
+    for (const [items, label, tone] of [
+      [data.gained, 'Taken:', 'cw-positive'],
+      [data.lost, 'Lost:', 'cw-negative']
+    ]) {
+      if (!items.length) continue;
+
+      const names = items.map(item => String(item.name));
+      const short = names.slice(0, 3).join(', ') +
+        (names.length > 3 ? ' +' + (names.length - 3) : '');
+
+      details += '<div class="cw-recap-detail">' +
+        '<span class="' + tone + '">' + esc(label) + '</span>' +
+        '<span class="cw-recap-names" title="' +
+        esc(names.join(', ')) + '">' + esc(short) +
+        '</span></div>';
+    }
+
+    if (data.battles.won || data.battles.lost) {
+      details += '<div class="cw-recap-battles">' +
+        'Battles' +
+        '<span class="cw-positive">' +
+        campaignRecapCounter(data.battles.won) + ' won</span>' +
+        '<span class="cw-negative">' +
+        campaignRecapCounter(data.battles.lost) + ' lost</span>' +
+        '</div>';
+    }
+
+    return '<section class="cw-recap" aria-label="Turn summary">' +
+      '<div class="cw-recap-heading">' +
+      '<div><span class="cw-recap-kicker">Campaign report</span>' +
+      '<div class="cw-recap-title" role="heading" aria-level="3">' +
+      'Turn ' + esc(String(data.turn)) + '</div></div>' +
+      '<div class="cw-recap-pill">Cities ' +
+      '<span class="cw-positive">' +
+      campaignRecapCounter(data.gained.length, 'plus') +
+      '</span><span class="cw-neutral">/</span>' +
+      '<span class="cw-negative">' +
+      campaignRecapCounter(data.lost.length, 'minus') +
+      '</span></div></div>' +
+      '<div class="cw-recap-resources">' + row + '</div>' +
+      details + '</section>';
+  } catch (ignore) {
+    return '';
+  }
+}
+
+function animateCampaignRecap(m) {
+  let counters = [];
+
+  function settle() {
+    try {
+      for (const item of counters) {
+        item.node.textContent = item.final;
+      }
+    } catch (ignore) {}
+  }
+
+  try {
+    if (!m || typeof G.requestAnimationFrame !== 'function') return;
+
+    const calm = G.matchMedia &&
+      G.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (calm && calm.matches) return;
+
+    const hero = m.querySelector('.cw-recap');
+    if (!hero) return;
+
+    counters = Array.from(hero.querySelectorAll('[data-cw-count]'))
+      .map(node => ({
+        node,
+        value: Number(node.dataset.cwCount),
+        sign: node.dataset.cwSign,
+        compact: node.dataset.cwCompact === '1',
+        final: node.textContent
+      }))
+      .filter(item => Number.isFinite(item.value) && item.value !== 0);
+
+    if (!counters.length) return;
+
+    for (const item of counters) {
+      const sign = item.sign === 'delta'
+        ? item.value < 0 ? 'minus' : 'plus'
+        : item.sign;
+
+      item.node.textContent = campaignRecapNumber(0, sign, item.compact);
+    }
+
+    let start = null;
+
+    function frame(now) {
+      try {
+        if (!hero.isConnected || sheet !== m) return;
+
+        if (calm && calm.matches) {
+          settle();
+          return;
+        }
+
+        if (start === null) start = now;
+
+        const t = Math.min(1, Math.max(0, (now - start) / 600));
+
+        if (t >= 1) {
+          settle();
+          return;
+        }
+
+        const progress = 1 - Math.pow(1 - t, 3);
+
+        for (const item of counters) {
+          const magnitude = Math.abs(item.value);
+          const precision = Number.isInteger(magnitude) ? 1 : 100;
+          const current = Math.floor(
+            magnitude * progress * precision
+          ) / precision;
+
+          const sign = item.sign === 'delta'
+            ? item.value < 0 ? 'minus' : 'plus'
+            : item.sign;
+
+          const text = campaignRecapNumber(current, sign, item.compact);
+
+          if (item.node.textContent !== text) {
+            item.node.textContent = text;
+          }
+        }
+
+        G.requestAnimationFrame(frame);
+      } catch (ignore) {
+        settle();
+      }
+    }
+
+    G.requestAnimationFrame(frame);
+  } catch (ignore) {
+    settle();
+  }
+}
+
+function showCaptureMoment(c, moment) {
+  try {
+    if (!active || !c || C() !== c || !moment || !moment.name) return;
+
+    if (!showCaptureMoment.shown) {
+      showCaptureMoment.shown = new WeakMap();
+    }
+
+    const shown = showCaptureMoment.shown;
+
+    if (shown.get(c) === c.turn) return;
+
+    installCampaignPolish();
+
+    const previous = el('cw-capture-banner');
+    if (previous) previous.remove();
+
+    const banner = document.createElement('div');
+    banner.id = 'cw-capture-banner';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
+    banner.setAttribute('aria-atomic', 'true');
+    banner.style.pointerEvents = 'none';
+
+    let accent = moment.lost ? '#ff526e' : '#4de6ff';
+
+    if (!moment.lost) {
+      try {
+        const playerColour = colour(c.me);
+        if (playerColour) accent = playerColour;
+      } catch (ignore) {}
+    }
+
+    banner.style.setProperty('--cw-accent', accent);
+
+    banner.innerHTML =
+      '<i class="cw-capture-edge" aria-hidden="true"></i>' +
+      '<span class="cw-capture-label">' +
+      (moment.lost ? 'CITY LOST' : 'CITY TAKEN') +
+      '</span><span class="cw-capture-name">' +
+      esc(String(moment.name)) + '</span>' +
+      '<i class="cw-capture-edge" aria-hidden="true"></i>';
+
+    document.body.appendChild(banner);
+    shown.set(c, c.turn);
+
+    G.setTimeout(() => {
+      try {
+        if (banner.parentNode) banner.remove();
+      } catch (ignore) {}
+    }, 1600);
+  } catch (ignore) {
+    // Capture feedback must never interrupt campaign input.
+  }
+}
+
+  function installCampaignPolish() {
+  try {
+    if (el('cw-campaign-polish')) return;
     const style = document.createElement('style');
     style.id = 'cw-campaign-polish';
     style.textContent = `
@@ -94980,10 +97371,233 @@ function drawBattleReticles(g, time) {
  .cw-sheet .cw-stance-segments{gap:2px}
  .cw-sheet .cw-stance-segments button small{font-size:10px}
 }
+
+/* Campaign controls. Preserve existing button geometry. */
+:is(.cw-sheet,.cw-dock,.cw-next) button{
+ border-radius:13px;
+ box-shadow:inset 0 0 0 1px #ffffff14;
+ transition:scale 120ms cubic-bezier(.2,.8,.2,1),
+            filter 120ms ease;
+ -webkit-tap-highlight-color:transparent
+}
+:is(.cw-sheet,.cw-dock,.cw-next)
+ button:is(.primary,.cw-primary,.btn-primary,[data-primary="true"]){
+ background-image:linear-gradient(180deg,#ffffff22,#ffffff04 55%,#0000000a);
+ box-shadow:inset 0 0 0 1px #ffffff30,
+            inset 0 1px 0 #ffffff20,0 3px 12px #00000018
+}
+:is(.cw-sheet,.cw-dock,.cw-next) button:not(:disabled):active{
+ scale:.96;
+ filter:brightness(1.16)
+}
+.cw-sheet .box{
+ border-radius:14px;
+ outline:1px solid #ffffff12;
+ outline-offset:-1px;
+ animation:cwSheetIn 230ms cubic-bezier(.18,.85,.25,1)
+}
+@keyframes cwSheetIn{
+ from{opacity:0;translate:0 18px}
+ to{opacity:1;translate:0 0}
+}
+
+/* Turn recap */
+.cw-sheet .cw-recap{
+ --cw-gain:#62e9ac;
+ --cw-loss:#ff788a;
+ position:relative;isolation:isolate;overflow:hidden;
+ box-sizing:border-box;min-width:0;
+ margin:0 0 12px;padding:14px 12px 12px;
+ border-radius:14px;
+ background:
+  radial-gradient(ellipse at 95% 0%,#23577b55,transparent 65%),
+  linear-gradient(150deg,#142740,#0a1424 80%);
+ box-shadow:inset 0 0 0 1px #a4d5ff24,
+            inset 0 1px 0 #ffffff12;
+ color:#edf7ff;
+ font-variant-numeric:tabular-nums
+}
+.cw-recap::before{
+ content:"";position:absolute;inset:0 0 auto;height:2px;
+ background:linear-gradient(90deg,transparent,#50e5ff 32%,#8caaff,transparent);
+ pointer-events:none
+}
+.cw-recap-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:6px;margin-bottom:12px
+}
+.cw-recap-title{
+ font-size:clamp(25px,7vw,31px);
+ line-height:1.1;font-weight:850;letter-spacing:-.045em;
+ color:#f3f9ff
+}
+.cw-recap-kicker{
+ display:block;margin-bottom:4px;
+ color:#86cfe5;font-size:9px;font-weight:750;
+ letter-spacing:.19em;text-transform:uppercase
+}
+.cw-recap-pill{
+ display:inline-flex;align-items:center;gap:5px;
+ padding:6px 9px;border-radius:999px;
+ background:#08142199;box-shadow:inset 0 0 0 1px #a2d8ff25;
+ color:#c9d9eb;font-size:12px;font-weight:650;
+ white-space:nowrap
+}
+.cw-recap-resources{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:4px
+}
+.cw-recap-resource{
+ min-width:0;overflow:hidden;
+ padding:8px 1px 7px;text-align:center;
+ border-radius:10px;background:#050e1d70;
+ box-shadow:inset 0 0 0 1px #c0deff10
+}
+.cw-recap-label{
+ display:flex;align-items:center;justify-content:center;
+ gap:3px;white-space:nowrap;
+ font-size:clamp(9px,2.55vw,11px);
+ line-height:14px;font-weight:550;color:#a4bad2
+}
+.cw-recap-glyph{
+ display:inline-block;flex:0 0 10px;width:10px;height:10px;
+ background:currentColor
+}
+.cw-recap-credits{
+ color:#f5c451;
+ clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%)
+}
+.cw-recap-power{
+ color:#4df0ff;
+ clip-path:polygon(55% 0,94% 0,65% 39%,96% 39%,25% 100%,40% 56%,6% 56%)
+}
+.cw-recap-chips{
+ color:#4be38d;border-radius:2px;
+ background:linear-gradient(#124b38,#124b38) center/4px 4px no-repeat,
+            currentColor
+}
+.cw-recap-influence{
+ color:#b87cff;
+ clip-path:polygon(50% 0,64% 33%,100% 38%,73% 63%,
+  81% 100%,50% 81%,19% 100%,27% 63%,0 38%,36% 33%)
+}
+.cw-recap-value{
+ display:block;margin-top:3px;
+ font-size:clamp(15px,4.35vw,19px);
+ font-weight:800;line-height:22px;letter-spacing:-.035em;
+ white-space:nowrap
+}
+.cw-recap-value.cw-recap-long{font-size:13px}
+.cw-recap .cw-positive{color:var(--cw-gain)}
+.cw-recap .cw-negative{color:var(--cw-loss)}
+.cw-recap .cw-neutral{color:#94a9c1}
+.cw-recap-detail{
+ display:flex;align-items:baseline;gap:6px;
+ margin-top:7px;min-width:0;
+ color:#d5e2ef;font-size:12px;line-height:1.4
+}
+.cw-recap-detail>span:first-child{
+ flex:none;font-weight:750
+}
+.cw-recap-names{
+ min-width:0;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-box-orient:vertical;
+ -webkit-line-clamp:2;overflow:hidden
+}
+.cw-recap-battles{
+ display:flex;gap:8px;align-items:baseline;
+ margin-top:10px;padding-top:8px;
+ border-top:1px solid #a6cfff18;
+ color:#9fb6cf;font-size:12px;font-weight:550
+}
+.cw-recap-battles>span{font-weight:750}
+@media(max-width:360px){
+ .cw-sheet .cw-recap{padding:12px 9px 10px}
+ .cw-recap-resources{gap:3px}
+ .cw-recap-label{gap:2px;font-size:9px}
+ .cw-recap-glyph{width:9px;height:9px;flex-basis:9px}
+ .cw-recap-pill{padding:5px 7px;font-size:11px}
+}
+
+/* Capture moment */
+#cw-capture-banner,
+#cw-capture-banner *{
+ pointer-events:none!important;
+ user-select:none;
+ -webkit-user-select:none
+}
+#cw-capture-banner{
+ --cw-accent:#4de6ff;
+ position:fixed;left:0;right:0;
+ top:calc(env(safe-area-inset-top,0px) + 72px);
+ z-index:2147483646;
+ box-sizing:border-box;overflow:hidden;isolation:isolate;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:4px;
+ padding:13px 18px 15px;
+ text-align:center;
+ background:linear-gradient(90deg,#050c18e8,#0b192afa 50%,#050c18e8);
+ box-shadow:0 8px 30px #00000030;
+ animation:cwCaptureIn 1600ms ease both
+}
+#cw-capture-banner::before{
+ content:"";position:absolute;inset:0;z-index:-2;
+ background:linear-gradient(90deg,transparent,var(--cw-accent),transparent);
+ opacity:.19
+}
+#cw-capture-banner::after{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(110deg,
+  transparent 30%,var(--cw-accent) 48%,#ffffff 50%,
+  var(--cw-accent) 52%,transparent 70%);
+ opacity:.22;transform:translateX(-110%);
+ animation:cwCaptureSweep 950ms 80ms cubic-bezier(.2,.65,.3,1) both
+}
+#cw-capture-banner .cw-capture-edge{
+ position:absolute;left:0;right:0;height:1px;
+ background:linear-gradient(90deg,transparent,var(--cw-accent),transparent)
+}
+#cw-capture-banner .cw-capture-edge:first-child{top:0}
+#cw-capture-banner .cw-capture-edge:last-child{bottom:0}
+#cw-capture-banner .cw-capture-label{
+ color:var(--cw-accent);font-size:11px;line-height:15px;
+ font-weight:850;letter-spacing:.24em;text-transform:uppercase;
+ text-shadow:0 1px 4px #000
+}
+#cw-capture-banner .cw-capture-name{
+ display:block;max-width:100%;
+ font-size:clamp(23px,6.8vw,32px);line-height:1.12;
+ font-weight:850;letter-spacing:-.025em;color:#f5faff;
+ text-shadow:0 2px 12px #0009;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+@keyframes cwCaptureIn{
+ 0%{opacity:0;transform:translateY(-9px)}
+ 14%,76%{opacity:1;transform:translateY(0)}
+ 100%{opacity:0;transform:translateY(-5px)}
+}
+@keyframes cwCaptureSweep{
+ from{transform:translateX(-110%)}
+ to{transform:translateX(110%)}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.cw-sheet,.cw-dock,.cw-next) button{
+  transition:none
+ }
+ :is(.cw-sheet,.cw-dock,.cw-next) button:not(:disabled):active{
+  scale:1;filter:brightness(1.12)
+ }
+ .cw-sheet .box,
+ #cw-capture-banner,
+ #cw-capture-banner::after{
+  animation:none
+ }
+ #cw-capture-banner::after{display:none}
+}
 `;
     document.head.appendChild(style);
   } catch (ignore) {
-    // Campaign controls remain usable if optional styling is unavailable.
+    // Campaign controls remain usable without optional styling.
   }
 }
 
@@ -96268,6 +98882,15 @@ function forecastWords(text) {
           h += button('View guard', () => garrisonSheet(id));
         }
         h += '</div>';
+        // Comeback play for a small empire: shown only when it could apply.
+        if (!mine && G.Camp.revoltOption && G.Camp.cities(c, c.me).length <= 5) {
+          const rv = G.Camp.revoltOption(c, city);
+          if (!/Not here|Only when/.test(rv.why || '')) {
+            h += button('Raise a revolt · ' + rv.cost.influence + ' influence, ' + rv.cost.credits + ' credits', () =>
+              perform({ k: 'revolt', city: id }, again, city.name + ' rose up and joined you.'), 'main', rv.why);
+            h += small(rv.why ? rv.why : 'The city rises up and joins you with a small guard. Once every 6 turns while you hold 5 cities or fewer.');
+          }
+        }
         h += small('Walls ' + city.walls + ' · City strength ' + pct(city.hp) + '%') +
           meter(city.hp);
       }
@@ -97364,88 +99987,145 @@ function forecastWords(text) {
   }
 
   function afterSheet() {
-    const c = C(), entry = Array.isArray(c.after) ? c.after[0] : c.after;
-    if (!entry) return false;
-    const b = entry.battle && typeof entry.battle === 'object' ? entry.battle :
-      entry.attacker ? entry : lastBattle;
-    const bid = typeof entry === 'string' ? entry :
-      typeof entry.battle === 'string' ? entry.battle :
-        entry.battleId || entry.id || (b && b.id);
-    let cityId = entry.city || entry.at || (b && ((b.defender && b.defender.city) || b.at));
-    if (cityId && typeof cityId === 'object') cityId = cityId.id;
-    const city = c.cities[cityId];
-    if (!city) {
-      show('City taken', p('The city record is missing. Check the campaign save.'),
-        [['Retry', afterSheet], ['Empire', menu]], false, { locked: true });
-      return true;
-    }
-    const n = city.size;
-    const old = entry.oldOwner || entry.owner || entry.old ||
-      (b && b.defender && b.defender.faction) || city.owner;
-    const grudge = G.Camp.factions(c).includes(old);
-    const places = b ? battlePlaces(c, b) : lastBattlePlaces.slice();
-    if (!places.includes(cityId)) places.push(cityId);
+  const c = C(), entry = Array.isArray(c.after) ? c.after[0] : c.after;
+  if (!entry) return false;
 
-    show('Fate of ' + city.name, () => {
-      let h = tag('Victory', c.me) + tag('Size ' + n, old) + tag(fname(old), old) +
-        casualtyStrip(entry) + p('Choose what happens here.');
+  const b = entry.battle && typeof entry.battle === 'object'
+    ? entry.battle : entry.attacker ? entry : lastBattle;
 
-      function choice(k, label, detail, why) {
-        const recommended = k === 'occupy';
-        const badge = recommended ?
-          '<span class="cw-recommended">Recommended</span>' : '';
-        return card(badge + option(label, detail, () => {
-          const send = () => {
-            if (!perform({ k: 'after', battle: bid, choice: k })) return;
-            if (!blocked(C())) {
-              lastBattle = null;
-              lastBattlePlaces = [];
-              // Only reopen the turn report when it holds news the player hasn't seen (not just this battle).
-              const news = report.some(e => e && ['battle', 'capture', 'loot', 'raze', 'victory', 'defeat'].indexOf(e.kind) < 0);
-              if (news) showReport();
-              else { report = []; closeSheet(); refresh(); focus(city.id); }
-            }
-            const result = {
-              occupy: ' occupied.', loot: ' looted.', raze: ' razed.', free: ' freed.'
-            };
-            toast(city.name + result[k]);
-            try {
-              const shard = k === 'occupy' && G.Chronicle && G.Chronicle.shardFor ? G.Chronicle.shardFor(C(), city.id) : null;
-              if (shard && shard.text) {
-                save();
-                report.unshift({ text: 'Found in ' + city.name + ': ' + (shard.title || 'a document') + '. ' + shard.text, kind: 'story' });
-              }
-            } catch (e) { /* documents are optional */ }
-          };
-          if (k === 'raze') {
-            confirmOrder('Burn ' + city.name + '?', detail, 'Raze',
-              send, afterSheet, true);
-          } else send();
-        }, why, label, recommended));
-      }
+  const bid = typeof entry === 'string' ? entry :
+    typeof entry.battle === 'string' ? entry.battle :
+      entry.battleId || entry.id || (b && b.id);
 
-      const levelled = (city.slots || []).slice(1).some(k => k && (city.levels || {})[k] > 1);
-      h += choice('occupy', 'Occupy',
-        occupyIncome(c, city, cityId) + ' · costs ' + 10 * n + ' influence.' +
-        (levelled ? ' Buildings lose 1 level, down to level 1.' : '') +
-        (grudge ? ' ' + fname(old) + ' gains 20 grudge.' : ''),
-        c.res[c.me].influence < 10 * n && !c.test ? 'Need more influence.' : '');
-      h += choice('loot', 'Loot',
-        'Gain ' + 60 * n + ' credits and ' + 10 * n +
-        ' chips. Leave the city at 30% strength. Buildings stop for 3 turns. Step back 1 road.' +
-        (grudge ? ' ' + fname(old) + ' gains 25 grudge.' : ''));
-      h += choice('raze', 'Raze',
-        'Gain ' + 100 * n + ' credits. Leave ruins with no income. Resettling costs ' +
-        150 * n + ' credits.' + (grudge ?
-          ' Rivals gain 10 grudge. ' + fname(old) + ' gains 50.' : ''));
-      if (old === 'neutral') {
-        h += choice('free', 'Free',
-          'Make an ally city. Gain half its income. Relations rise by 15 with factions bordering this region.');
-      }
-      return h;
-    }, [], false, { tall: true, locked: true, places });
+  let cityId = entry.city || entry.at ||
+    (b && ((b.defender && b.defender.city) || b.at));
+
+  if (cityId && typeof cityId === 'object') cityId = cityId.id;
+
+  const city = c.cities[cityId];
+
+  if (!city) {
+    show('City taken', p('The city record is missing. Check the campaign save.'),
+      [['Retry', afterSheet], ['Empire', menu]], false, { locked: true });
     return true;
   }
+
+  const n = city.size;
+  const old = entry.oldOwner || entry.owner || entry.old ||
+    (b && b.defender && b.defender.faction) || city.owner;
+
+  const grudge = G.Camp.factions(c).includes(old);
+  const places = b ? battlePlaces(c, b) : lastBattlePlaces.slice();
+
+  if (!places.includes(cityId)) places.push(cityId);
+
+  show('Fate of ' + city.name, () => {
+    let h = tag('Victory', c.me) + tag('Size ' + n, old) +
+      tag(fname(old), old) + casualtyStrip(entry) +
+      p('Choose what happens here.');
+
+    function choice(k, label, detail, why) {
+      const recommended = k === 'occupy';
+      const badge = recommended
+        ? '<span class="cw-recommended">Recommended</span>' : '';
+
+      return card(badge + option(label, detail, () => {
+        const send = () => {
+          if (!perform({ k: 'after', battle: bid, choice: k })) return;
+
+          try {
+            if (k === 'occupy' && C() === c) {
+              const occupied = c.cities && c.cities[cityId];
+
+              showCaptureMoment(c, {
+                lost: false,
+                name: occupied && occupied.name || city.name
+              });
+            }
+          } catch (ignore) {}
+
+          if (!blocked(C())) {
+            lastBattle = null;
+            lastBattlePlaces = [];
+
+            // Reopen only when unseen news remains beyond this battle.
+            const news = report.some(e => e &&
+              ['battle', 'capture', 'loot', 'raze', 'victory', 'defeat']
+                .indexOf(e.kind) < 0);
+
+            if (news) showReport();
+            else {
+              report = [];
+              closeSheet();
+              refresh();
+              focus(city.id);
+            }
+          }
+
+          const result = {
+            occupy: ' occupied.',
+            loot: ' looted.',
+            raze: ' razed.',
+            free: ' freed.'
+          };
+
+          toast(city.name + result[k]);
+
+          try {
+            const shard = k === 'occupy' &&
+              G.Chronicle && G.Chronicle.shardFor
+              ? G.Chronicle.shardFor(C(), city.id) : null;
+
+            if (shard && shard.text) {
+              save();
+              report.unshift({
+                text: 'Found in ' + city.name + ': ' +
+                  (shard.title || 'a document') + '. ' + shard.text,
+                kind: 'story'
+              });
+            }
+          } catch (e) { /* documents are optional */ }
+        };
+
+        if (k === 'raze') {
+          confirmOrder('Burn ' + city.name + '?', detail, 'Raze',
+            send, afterSheet, true);
+        } else send();
+      }, why, label, recommended));
+    }
+
+    const levelled = (city.slots || []).slice(1).some(k =>
+      k && (city.levels || {})[k] > 1
+    );
+
+    h += choice('occupy', 'Occupy',
+      occupyIncome(c, city, cityId) + ' · costs ' + 10 * n + ' influence.' +
+      (levelled ? ' Buildings lose 1 level, down to level 1.' : '') +
+      (grudge ? ' ' + fname(old) + ' gains 20 grudge.' : ''),
+      c.res[c.me].influence < 10 * n && !c.test
+        ? 'Need more influence.' : '');
+
+    h += choice('loot', 'Loot',
+      'Gain ' + 60 * n + ' credits and ' + 10 * n +
+      ' chips. Leave the city at 30% strength. Buildings stop for 3 turns. Step back 1 road.' +
+      (grudge ? ' ' + fname(old) + ' gains 25 grudge.' : ''));
+
+    h += choice('raze', 'Raze',
+      'Gain ' + 100 * n +
+      ' credits. Leave ruins with no income. Resettling costs ' +
+      150 * n + ' credits.' + (grudge ?
+        ' Rivals gain 10 grudge. ' + fname(old) + ' gains 50.' : ''));
+
+    if (old === 'neutral') {
+      h += choice('free', 'Free',
+        'Make an ally city. Gain half its income. Relations rise by 15 with factions bordering this region.');
+    }
+
+    return h;
+  }, [], false, { tall: true, locked: true, places });
+
+  return true;
+}
 
   // Legacy: what carries over between wars (base, heroes and these perks).
   const PERKS = [
@@ -97656,22 +100336,52 @@ function forecastWords(text) {
   }
 
   function showReport() {
-    if (!active || !C() || priority()) return;
-    if (!report.length) {
-      closeSheet();
-      refresh();
-      return;
-    }
-    const list = report.slice();
-    report = [];
-    show('Turn ' + C().turn + ' report', () =>
-      entries(list.slice(0, 12), false) +
-      (list.length > 12 ? p('More news in the war log.') : '') + reportTip(),
-    [['Full log', logSheet], ['Next step', () => {
-      closeSheet();
-      refresh();
-    }, true]], false, { report: true });
+  if (!active || !C() || priority()) return;
+
+  if (!report.length) {
+    closeSheet();
+    refresh();
+    return;
   }
+
+  const c = C();
+  const list = report.slice();
+  report = [];
+
+  let data = null;
+  let hero = '';
+
+  try {
+    if (recap &&
+        recap.campaign === c &&
+        recap.player === c.me &&
+        recap.turn === c.turn &&
+        !recap.presented) {
+      data = recap;
+      hero = campaignRecapHTML(data);
+    }
+  } catch (ignore) {
+    data = null;
+    hero = '';
+  }
+
+  const m = show('Turn ' + c.turn + ' report', () =>
+    hero +
+    entries(list.slice(0, 12), false) +
+    (list.length > 12 ? p('More news in the war log.') : '') +
+    reportTip(),
+  [['Full log', logSheet], ['Next step', () => {
+    closeSheet();
+    refresh();
+  }, true]], false, { report: true });
+
+  try {
+    if (data && hero) {
+      data.presented = true;
+      animateCampaignRecap(m);
+    }
+  } catch (ignore) {}
+}
 
   // Snapshot positions before the simulation advances. Playback is visual only.
   function rivalSnapshot(c) {
@@ -97732,14 +100442,28 @@ function forecastWords(text) {
   }
 
   function finishTransition() {
-    if (!transition) return;
-    stopTransition();
-    if (!active || !C()) return;
-    refresh();
-    if (priority()) return;
-    if (report.length) showReport();
-    else toast('Turn ' + C().turn + ' · No new reports.');
-  }
+  if (!transition) return;
+  stopTransition();
+  if (!active || !C()) return;
+
+  refresh();
+
+  try {
+    const c = C();
+
+    if (recap &&
+        recap.campaign === c &&
+        recap.turn === c.turn &&
+        recap.moment) {
+      showCaptureMoment(c, recap.moment);
+    }
+  } catch (ignore) {}
+
+  if (priority()) return;
+
+  if (report.length) showReport();
+  else toast('Turn ' + C().turn + ' · No new reports.');
+}
 
   function playTransition(list) {
     const calm = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97827,46 +100551,109 @@ function forecastWords(text) {
     advanceTurn();
   }
 
-  function advanceTurn() {
-    if (!active || fighting || transition || !C()) return;
-    const c = C();
-    if (blocked(c)) return priority();
-    const before = rivalSnapshot(c);
-    deselect();
-    closeSheet();
-    deferred.clear();
-    viewCall('releaseFrame');
-    const r = G.Camp.endTurn(c);
-    report = (r && r.report || []).slice();
-    try { if (G.Capital && G.Capital.onTurn) G.Capital.onTurn(); } catch (e) { /* base never blocks a turn */ }
-    try { if (G.Goals && G.Goals.tick) G.Goals.tick(); } catch (e) { /* goals never block a turn */ }
-    try {
-      const beat = G.Lore && G.Lore.event ? G.Lore.event(c) : null;
-      if (beat) report.unshift({ text: beat.title + ': ' + beat.text, kind: 'story' });
-    } catch (e) { /* story never blocks a turn */ }
-    try {
-      const cb = G.Chronicle && G.Chronicle.afterTurn ? G.Chronicle.afterTurn(c) : null;
-      if (cb) report.unshift({ text: cb.title + ': ' + cb.text, kind: 'story' });
-      const said = G.Chronicle && G.Chronicle.watch ? G.Chronicle.watch(c) : null;
-      if (said && said.text) report.unshift({ text: (said.leader || fname(said.f)) + ': "' + said.text + '"', kind: 'diplo' });
-      const tip = G.Advisor ? G.Advisor.afterTurn(c) : null;
-      if (tip) report.unshift({ text: tip.name + ': ' + tip.text, kind: 'info' });
-    } catch (e) { /* story never blocks a turn */ }
-    try {
-      if (G.Commanders && G.Commanders.tick) (G.Commanders.tick() || []).slice(0, 2).forEach(t => report.push({ text: t, kind: 'info' }));
-    } catch (e) { /* commanders never block a turn */ }
-    save();
-    refresh();
-    const pending = c.pending[0];
-    lastBattle = pending || null;
-    lastBattlePlaces = [];
-    if (pending) {
-      const old = before.armies[pending.attacker.army];
-      if (old && before.sight[old.at]) lastBattlePlaces.push(old.at);
-      lastBattlePlaces.push(pending.at);
+  let recap = null;
+
+function advanceTurn() {
+  if (!active || fighting || transition || !C()) return;
+  const c = C();
+  if (blocked(c)) return priority();
+
+  const before = rivalSnapshot(c);
+
+  deselect();
+  closeSheet();
+  deferred.clear();
+  viewCall('releaseFrame');
+
+  recap = null;
+  const turnBefore = campaignTurnSnapshot(c);
+
+  const r = G.Camp.endTurn(c);
+  report = (r && r.report || []).slice();
+
+  try {
+    if (G.Capital && G.Capital.onTurn) G.Capital.onTurn();
+  } catch (e) { /* base never blocks a turn */ }
+
+  try {
+    if (G.Goals && G.Goals.tick) G.Goals.tick();
+  } catch (e) { /* goals never block a turn */ }
+
+  try {
+    const beat = G.Lore && G.Lore.event ? G.Lore.event(c) : null;
+    if (beat) {
+      report.unshift({
+        text: beat.title + ': ' + beat.text,
+        kind: 'story'
+      });
     }
-    playTransition(rivalMoves(before, c));
+  } catch (e) { /* story never blocks a turn */ }
+
+  try {
+    const cb = G.Chronicle && G.Chronicle.afterTurn
+      ? G.Chronicle.afterTurn(c) : null;
+
+    if (cb) {
+      report.unshift({
+        text: cb.title + ': ' + cb.text,
+        kind: 'story'
+      });
+    }
+
+    const said = G.Chronicle && G.Chronicle.watch
+      ? G.Chronicle.watch(c) : null;
+
+    if (said && said.text) {
+      report.unshift({
+        text: (said.leader || fname(said.f)) +
+          ': "' + said.text + '"',
+        kind: 'diplo'
+      });
+    }
+
+    const tip = G.Advisor ? G.Advisor.afterTurn(c) : null;
+
+    if (tip) {
+      report.unshift({
+        text: tip.name + ': ' + tip.text,
+        kind: 'info'
+      });
+    }
+  } catch (e) { /* story never blocks a turn */ }
+
+  try {
+    if (G.Commanders && G.Commanders.tick) {
+      (G.Commanders.tick() || []).slice(0, 2).forEach(t =>
+        report.push({ text: t, kind: 'info' })
+      );
+    }
+  } catch (e) { /* commanders never block a turn */ }
+
+  try {
+    recap = buildCampaignRecap(c, turnBefore);
+  } catch (ignore) {
+    recap = null;
   }
+
+  save();
+  refresh();
+
+  const pending = c.pending[0];
+  lastBattle = pending || null;
+  lastBattlePlaces = [];
+
+  if (pending) {
+    const old = before.armies[pending.attacker.army];
+
+    if (old && before.sight[old.at]) {
+      lastBattlePlaces.push(old.at);
+    }
+
+    lastBattlePlaces.push(pending.at);
+  }
+
+  playTransition(rivalMoves(before, c));
+}
 
   function nextStep(next) {
     if (priority()) return;
@@ -97899,6 +100686,8 @@ function forecastWords(text) {
       }
       case 'role': return citySheet(a.city);
       case 'raise': return citySheet(a.city);
+      case 'revolt': return citySheet(a.city);
+      case 'rush': return citySheet(a.city);
       case 'recruit': return recruitSheet(a.army);
       case 'drill': return armySheet(a.army);
       case 'tech': return techSheet();
@@ -110585,7 +113374,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 38';
+  var VERSION = 'War map test 39';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -110946,8 +113735,8 @@ function forecastWords(text) {
       win: {
         id: 'singularity',
         name: 'Singularity',
-        text: 'Finish all 15 technologies you can learn and hold at least 22 cities.',
-        need: 15
+        text: 'Finish all 15 technologies you can learn, then hold at least 24 cities for 8 turns while the upload runs (from turn 80).',
+        need: 23
       }
     },
 
@@ -111188,6 +113977,7 @@ function forecastWords(text) {
 
     if (f === 'vanguard') state.peace = count(old.peace);
     if (f === 'zaibatsu') state.rich = count(old.rich);
+    if (f === 'synth') state.sing = count(old.sing);
     if (f === 'runners') state.stolen = count(old.stolen);
 
     if (Number.isSafeInteger(old.lastTurn) && old.lastTurn >= 0) {
@@ -111200,6 +113990,7 @@ function forecastWords(text) {
       ['credits', 'chips', 'influence', 'power'].forEach(r => { if (count(k.reward[r])) state.contract.reward[r] = count(k.reward[r]); });
     }
     if (Number.isSafeInteger(old.nextContract) && old.nextContract >= 0) state.nextContract = old.nextContract;
+    if (Number.isSafeInteger(old.nextRevolt) && old.nextRevolt >= 0) state.nextRevolt = old.nextRevolt;
 
     return state;
   }
@@ -111834,6 +114625,18 @@ function forecastWords(text) {
       const rich = balance(c, f, 'credits') >= 10000 && cities(c, f).length >= 20;
       s.rich = rich ? s.rich + 1 : 0;
     }
+
+    // The Singularity is an upload that must run for 6 turns: everyone gets a warning and a window to stop it.
+    if (f === 'synth') {
+      const ready = array(c.tech && c.tech[f] && c.tech[f].done).length >= 15 && cities(c, f).length >= 24 && num0(c.turn) >= 72;
+      const was = count(s.sing);
+      s.sing = ready ? was + 1 : 0;
+      if (ready && was === 0) {
+        log(c, label(f) + ' began the Singularity upload. Take their cities within 8 turns to stop it.', 'diplo');
+      } else if (!ready && was > 0) {
+        log(c, label(f) + "'s Singularity upload was broken.", 'diplo');
+      }
+    }
   }
 
   function safeStep(fn) {
@@ -111990,9 +114793,10 @@ function forecastWords(text) {
         break;
 
       case 'synth':
-        have = array(c && c.tech && c.tech[f] && c.tech[f].done).length;
-        eligible = owned >= 22;
-        extra = ' Cities held: ' + owned + '/22.';
+        have = Math.min(15, array(c && c.tech && c.tech[f] && c.tech[f].done).length);
+        if (have >= 15) have += Math.min(8, count(s.sing));
+        eligible = owned >= 24;
+        extra = ' Cities held: ' + owned + '/24.' + (count(s.sing) ? ' Upload: ' + count(s.sing) + '/8 turns.' : '');
         break;
 
       case 'zaibatsu':
@@ -112030,7 +114834,7 @@ function forecastWords(text) {
   function fraction(c, f, pr) {
     let value = Math.min(1, pr.have / Math.max(1, pr.need));
 
-    if (f === 'synth') value = Math.min(value, cities(c, f).length / 22);
+    if (f === 'synth') value = Math.min(value, cities(c, f).length / 24);
     if (f === 'runners') value = Math.min(value, cities(c, f).length / 16);
 
     return Math.max(0, pr.done ? 1 : Math.min(0.99, value));
@@ -112046,7 +114850,7 @@ function forecastWords(text) {
     const reasons = {
       vanguard: 'You held 18 cities at peace for 10 turns.',
       hive: 'You owned or fully infested 34 cities.',
-      synth: 'You finished all 15 technologies and held 22 cities.',
+      synth: 'You finished all 15 technologies and held 24 cities through the 8-turn upload.',
       zaibatsu: 'You held 10,000 credits and 20 cities for 8 turns.',
       choir: 'You owned or spread your faith to 34 cities.',
       runners: 'You stole 8,000 credits and held 16 cities.'
