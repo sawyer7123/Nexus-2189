@@ -32673,9 +32673,13 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
     // Blend (Dec 25, war round 2): logistic fit on 300 real headless battles (LOO 80.7% vs 78.3% for the quick battle alone;
     // the real battle agrees with itself across seeds only about 86% of the time). z = m*quick margin + la*Lanchester + lr*cost + faction.
-    blend: { m: 0.797, la: 0.884, lr: 3.739, c: -0.006,
-      fac: { vanguard: -0.719, zaibatsu: 0.338, hive: 0.284, choir: -0.469, runners: 0.242, synth: 0.324 } },
+    // AGR (Dec 26 night): refit on 1200 real battles after the new units, AI and ultimates; the faction terms moved into facK/facT.
+    blend: { m: 1.285, la: 0.584, lr: 1.347, c: -0.472,
+      fac: { vanguard: 0, zaibatsu: 0, hive: 0, choir: 0, runners: 0, synth: 0 } },
     biasSteps: [1.15, 1.3, 1.5, 1.8, 2.3],
+    // AGR: damage dealt / taken per faction in the quick battle (fit on real battles: hive focus fire and tide spawns, synth relays, etc.)
+    facK: { vanguard: 0.8, hive: 1.386, synth: 0.96, zaibatsu: 1.2, choir: 1.05, runners: 1 },
+    facT: { vanguard: 0.8, hive: 0.64, synth: 1.44, zaibatsu: 0.8, choir: 1, runners: 0.8 },
     ultZ: 9, // POL: weight of the commanders' abilities in the blend (log of the damage ratio)
 
     // Setup and safety limits
@@ -33131,6 +33135,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
 
         dmg = Sim.rate(a.s, d.s, shot) * factor;
         a.damage = Math.max(0, dmg * (1 - k.noise + 2 * k.noise * rnd()));
+        if (k.facK) a.damage *= (k.facK[a.s._f] || 1) * ((k.facT && k.facT[d.s._f]) || 1); // AGR: faction strength the quick model misses (abilities, traits)
       }
 
       for (i = 0; i < all.length; i++) {
@@ -81754,8 +81759,10 @@ const R8_CSS = `
         !underSiege(c, y) && !busyCity(c, y.id)) : []) : [];
     return pool(a.owner).concat(pool('fusion')).map(u => {
       const cost = recruitPrice(c, a.owner, u, e);
+      // The player's city HQ can always train basic tier 0-1 troops, so a small empire never gets stuck unable to recruit.
+      const basic = a.owner === c.me && !u.monster && u.cls !== 'hero' && u.f !== 'fusion' && num(u.tier, 0) <= 1;
       const source = sources.find(y =>
-        (u.cls !== 'hero' || y === x) && unlocked(y, u));
+        (u.cls !== 'hero' || y === x) && (unlocked(y, u) || (basic && y.slots[0] && !(y.sabotage[y.slots[0]] > 0))));
       const remote = !!source && source !== x;
       let why = '';
       if (!x || x.owner !== a.owner || x.free) why = 'Return to your city.';
@@ -83742,6 +83749,19 @@ const R8_CSS = `
           r.credits = num(r.credits, 0) + Math.floor(extra / 3);
           if (extra >= 15) log(c, 'Spare chips sold: +' + Math.floor(extra / 3) + ' credits.', 'economy');
         }
+        // The other way round: a hoard of credits buys what the empire is starved of (player only),
+        // so credits never pile up uselessly while recruits wait on power or chips. 4 credits = 1 power or 1 chip.
+        if (f === c.me) {
+          ['power', 'chips'].forEach(k => {
+            const spare = Math.floor(num(r.credits, 0) - 400);
+            if (spare < 40 || num(r[k], 0) >= 100) return;
+            const want = Math.min(100 - Math.floor(num(r[k], 0)), Math.floor(spare / 4));
+            if (want < 10) return;
+            r.credits = num(r.credits, 0) - want * 4;
+            r[k] = num(r[k], 0) + want;
+            log(c, 'Spare credits bought ' + want + ' ' + k + ' on the grey market.', 'economy');
+          });
+        }
         // Influence above 400 turns into favours and bribes: 2 influence = 1 credit.
         if (f === c.me && num(r.influence, 0) > 400) {
           const spare = Math.floor(num(r.influence, 0) - 400);
@@ -84338,6 +84358,33 @@ const R8_CSS = `
       if (opt.length) return { text: 'Recruit for ' + a.name + ' (' + size + '/10 squads).', act: { k: 'recruit', army: a.id }, at: a.at };
     }
 
+    // A weak army stuck where it can't recruit (no training hall in this region): walk it to a city that can refill it.
+    for (const a of armies(c, c.me)) {
+      if (a.path.length || a.mp <= 0 || locked(c, a.id) || besieging(c, a)) continue;
+      const size = a.squads.filter(q => !hero(q)).length + recruits(a).filter(q => !hero(q)).length;
+      if (size >= 8) continue;
+      const usable = r => !r.why && !(unit(r.type) || {}).monster && (unit(r.type) || {}).cls !== 'hero';
+      const here = recruitable(c, a.id);
+      if (here.some(usable) || !here.some(r => /training hall/.test(r.why || ''))) continue;
+      const home = a.at;
+      let best = null;
+      cities(c, c.me).forEach(y => {
+        if (y.id === home || y.free || underSiege(c, y) || busyCity(c, y.id)) return;
+        const p = path(c, home, y.id, c.me, { avoidEnemies: true });
+        if (!p || (best && p.cost >= best.cost)) return;
+        const clear = p.nodes.slice(1, -1).every(n => {
+          const z = c.cities[n];
+          return !(z && z.owner !== c.me && atWar(c, c.me, z.owner)) && !enemyAt(c, c.me, n);
+        });
+        if (!clear) return;
+        a.at = y.id;
+        let okHere = false;
+        try { okHere = recruitable(c, a.id).some(usable); } finally { a.at = home; }
+        if (okHere) best = { y: y, cost: p.cost };
+      });
+      if (best) return { text: 'Move ' + a.name + ' to ' + best.y.name + ' to refill it: no training hall here.', act: { k: 'move', army: a.id, to: best.y.id }, at: best.y.id };
+    }
+
     // A city of yours with an enemy army next door: send the nearest free army home to hold it.
     {
       const threatened = cities(c, c.me).filter(x => !armyAt(c, x.id).some(t => t.owner === c.me) &&
@@ -84347,8 +84394,14 @@ const R8_CSS = `
         let pick = null;
         armies(c, c.me).forEach(a => {
           if (a.path.length || a.mp <= 0 || locked(c, a.id) || besieging(c, a)) return;
-          const p = path(c, a.at, x.id, c.me);
-          if (p && p.cost <= a.mp && (!pick || p.cost < pick.cost)) pick = { a: a, cost: p.cost };
+          // Use the route the move order will take, and only if nothing hostile stands on the way.
+          const p = path(c, a.at, x.id, c.me, { avoidEnemies: true });
+          if (!p || p.cost > a.mp) return;
+          const clear = p.nodes.slice(1, -1).every(n => {
+            const y = c.cities[n];
+            return !(y && y.owner !== c.me && atWar(c, c.me, y.owner)) && !enemyAt(c, c.me, n);
+          });
+          if (clear && (!pick || p.cost < pick.cost)) pick = { a: a, cost: p.cost };
         });
         if (pick) return { text: 'Defend ' + x.name + ': move ' + pick.a.name + ' in.', act: { k: 'move', army: pick.a.id, to: x.id }, at: x.id };
       }
@@ -84407,11 +84460,24 @@ const R8_CSS = `
 
     // Rich and resting: drill a full army in a city instead of letting credits pile up.
     const rich = num(c.res[c.me].credits, 0);
-    for (const a of field) {
+    // Not while an enemy army stands next to one of your cities: that army is needed in the field.
+    const danger = cities(c, c.me).some(x => !armyAt(c, x.id).some(t => t.owner === c.me) && roads(x.id).some(r =>
+      armyAt(c, r.to).some(t => t.owner !== c.me && atWar(c, c.me, t.owner) && t.squads.length >= 4)));
+    for (const a of (danger ? [] : field)) {
       if (a.squads.length < 7) continue;
       const d = drillOption(c, a);
       if (!d.why && rich >= 2 * d.cost.credits + 150) {
         return { text: 'Drill ' + a.name + ': train ' + (unit(d.squad.type).name || 'a squad') + ' to rank ' + (num(d.squad.rank, 0) + 1) + '.', act: { k: 'drill', army: a.id }, at: a.at };
+      }
+    }
+
+    // Credits piling up with nothing to buy: a small empire can still afford an extra army.
+    {
+      const cost = obj(musterCost(c, c.me));
+      if (field.length >= 1 && filled && field.length < 2 + Math.floor(cities(c, c.me).length / 2) &&
+          !lack(c, c.me, cost) && rich >= 3 * num(cost.credits, 0) + 200) {
+        const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
+        if (base) return { text: 'Raise another army at ' + base.name + ': you have credits to spare.', act: { k: 'raise', city: base.id }, at: base.id };
       }
     }
 
@@ -110435,7 +110501,7 @@ function forecastWords(text) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 33';
+  var VERSION = 'War map test 34';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
