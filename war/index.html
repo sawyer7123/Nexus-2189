@@ -82734,6 +82734,17 @@ const R8_CSS = `
     factions(c).forEach(f => {
       if (!alive(c, f)) return;
       give(c, f, income(c, f));
+      // Storage: power above the cap is sold to the grid for credits (4 power = 1 credit), so it never piles up unused.
+      const r = c.res[f];
+      if (r && !testFor(c, f)) {
+        const capPower = 250 + 50 * cities(c, f).length;
+        if (num(r.power, 0) > capPower) {
+          const sold = Math.floor(num(r.power, 0) - capPower);
+          r.power = capPower;
+          r.credits = num(r.credits, 0) + Math.floor(sold / 4);
+          if (f === c.me && sold >= 20) log(c, 'Spare power sold to the grid: +' + Math.floor(sold / 4) + ' credits.', 'economy');
+        }
+      }
     });
     cities(c).forEach(x => {
       if (x.owner === 'ruin' || busyCity(c, x.id)) return;
@@ -83174,8 +83185,12 @@ const R8_CSS = `
       const hall = cities(c, x.owner).some(y => y.id !== x.id && rid && region(c, y.id) === rid &&
         (y.slots.some(k => k && isBuilding(k, 'barracks')) || (y.queue && isBuilding(y.queue.b, 'barracks'))));
       const options = buildable(c, x.id, slot).filter(t => !t.why && !(hall && isBuilding(t.b, 'barracks')));
+      // After the first hall, build for whatever you are shortest of.
+      const r = obj(c.res[x.owner]);
+      const want = t => RES.reduce((sum, k) => sum + num(obj(building(t.b).yields)[k], 0) / (1 + Math.max(0, num(r[k], 0)) / 60), 0);
+      const ranked = options.filter(t => !isBuilding(t.b, 'barracks')).sort((a, b) => want(b) - want(a));
       const option = options.find(t => isBuilding(t.b, 'barracks')) ||
-        options.find(t => /plant|exchange|hub|docks|lab|market/.test(String(t.b)) && !building(t.b).f) || options[0];
+        (ranked.length && want(ranked[0]) > 0 ? ranked[0] : null) || options[0];
       if (option) return {
         kind: 'build',
         text: (x.slots[slot] ? 'Upgrade ' : 'Build ') +
@@ -83196,7 +83211,7 @@ const R8_CSS = `
       const b = battleAt(c, a, r.to, false);
       if (!b) return;
       const p = forecast(c, b).odds;
-      if (p >= .65 && (!best || p > best.p)) best = { at: r.to, p: p };
+      if (p >= (a.squads.length >= 7 ? .55 : .62) && (!best || p > best.p)) best = { at: r.to, p: p };
     });
     if (!best) return null;
     return {
@@ -83313,9 +83328,67 @@ const R8_CSS = `
       const x = c.cities[a.at];
       if (!x || x.owner !== c.me) continue;
       const size = a.squads.filter(q => !hero(q)).length + recruits(a).filter(q => !hero(q)).length;
-      if (size >= 8) continue;
+      if (size >= 10) continue;
       const opt = recruitable(c, a.id).filter(r => !r.why && !(unit(r.type) || {}).monster && (unit(r.type) || {}).cls !== 'hero');
       if (opt.length) return { text: 'Recruit for ' + a.name + ' (' + size + '/10 squads).', act: { k: 'recruit', army: a.id }, at: a.at };
+    }
+
+    // A city of yours with an enemy army next door: send the nearest free army home to hold it.
+    {
+      const threatened = cities(c, c.me).filter(x => !armyAt(c, x.id).some(t => t.owner === c.me) &&
+        roads(x.id).some(r => armyAt(c, r.to).some(t => t.owner !== c.me && atWar(c, c.me, t.owner) && t.squads.length >= 4)))
+        .sort((p, q) => (node(q.id).capital ? 1 : 0) - (node(p.id).capital ? 1 : 0) || q.size - p.size);
+      for (const x of threatened) {
+        let pick = null;
+        armies(c, c.me).forEach(a => {
+          if (a.path.length || a.mp <= 0 || locked(c, a.id) || besieging(c, a)) return;
+          const p = path(c, a.at, x.id, c.me);
+          if (p && p.cost <= a.mp && (!pick || p.cost < pick.cost)) pick = { a: a, cost: p.cost };
+        });
+        if (pick) return { text: 'Defend ' + x.name + ': move ' + pick.a.name + ' in.', act: { k: 'move', army: pick.a.id, to: x.id }, at: x.id };
+      }
+    }
+
+    // A strong army with nothing in reach: march it toward the nearest weak enemy city, stopping one road short.
+    for (const a of armies(c, c.me)) {
+      if (a.path.length || a.mp <= 0 || locked(c, a.id) || besieging(c, a)) continue;
+      if (a.squads.filter(q => !hero(q) && q.hp !== 0).length < 8) continue;
+      let goal = null;
+      cities(c).forEach(x => {
+        if (x.owner === c.me || x.owner === 'ruin' || x.owner === 'null') return;
+        if (x.owner !== 'neutral' && !atWar(c, c.me, x.owner)) return;
+        const p = path(c, a.at, x.id, c.me);
+        if (!p || p.nodes.length < 3) return;
+        const score = p.cost + list(x.garrison).length * 0.5 + list(armyAt(c, x.id)).length * 4;
+        if (!goal || score < goal.score) goal = { x: x, p: p, score: score };
+      });
+      if (goal) {
+        const stop = goal.p.nodes[goal.p.nodes.length - 2];
+        return { text: 'March ' + a.name + ' toward ' + goal.x.name + '.', act: { k: 'move', army: a.id, to: stop }, at: a.at };
+      }
+    }
+
+    // Faction powers: point at one that is ready so the player learns to use them.
+    const CP = root.CampPowers;
+    if (CP && CP.DEF && CP.DEF[c.me] && num(c.turn, 1) >= 3) {
+      for (const pw of CP.DEF[c.me].powers) {
+        let ok = false;
+        try { ok = CP.ready(c, c.me, pw.id).ok; } catch (e) { ok = false; }
+        // Only nag when the cost is easily spare (twice over), so it never crowds out builds.
+        if (!ok || Object.keys(obj(pw.cost)).some(k => num(obj(c.res[c.me])[k], 0) < 2 * num(pw.cost[k], 0))) continue;
+        if (pw.target === 'none') return { text: 'Use your power: ' + pw.name + '.', act: { k: 'power', id: pw.id }, at: null };
+        let ts = [];
+        try { ts = CP.targets(c, c.me, pw.id) || []; } catch (e) { ts = []; }
+        if (ts.length) return { text: 'Use your power: ' + pw.name + '.', act: { k: 'power', id: pw.id, target: ts[0] }, at: null };
+      }
+    }
+
+    // A second army once the empire is big enough to need one.
+    const field = armies(c, c.me);
+    if (field.length === 1 && cities(c, c.me).length >= 5 && !lack(c, c.me, musterCost(c, c.me))) {
+      const base = cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length && node(x.id).capital) ||
+        cities(c, c.me).find(x => !x.free && !underSiege(c, x) && !busyCity(c, x.id) && !armyAt(c, x.id).length);
+      if (base) return { text: 'Raise a second army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
     }
 
     const items = checklist(c);
@@ -83667,17 +83740,18 @@ const R8_CSS = `
 
       c.pending = [];
       list(o.pending).slice(0, 48).forEach(b => {
+        const D = () => undefined;
         if (!object(b) || !keyOK(b.id) || used[b.id] || !keyOK(b.at) ||
-            !node(b.at) || busyCity(c, b.at)) return;
+            !node(b.at) || busyCity(c, b.at)) return D('basic ' + (used[b.id]) + ' busy ' + busyCity(c, b.at));
         const attack = obj(b.attacker), defend = obj(b.defender);
         const a = c.armies[attack.army], d = c.armies[defend.army], x = c.cities[defend.city];
-        if (!a || !own(c.armies, attack.army) || a.at !== b.at || locked(c, a.id)) return;
+        if (!a || !own(c.armies, attack.army) || a.at !== b.at || locked(c, a.id)) return D('attacker ' + !!a + ' ' + (a && a.at) + ' ' + b.at + ' locked ' + (a && locked(c, a.id)));
         const army = d && own(c.armies, defend.army) && d.at === b.at ? d : null;
         const city = x && own(c.cities, defend.city) && x.id === b.at ? x : null;
-        if (!army && !city) return;
+        if (!army && !city) return D('no defender');
         const f = army ? army.owner : city.owner;
-        if (a.owner === f || (a.owner !== c.me && f !== c.me) || f === 'ruin') return;
-        if (army && locked(c, army.id)) return;
+        if (a.owner === f || (a.owner !== c.me && f !== c.me) || f === 'ruin') return D('owners ' + a.owner + ' ' + f);
+        if (army && locked(c, army.id)) return D('def locked');
         const siege = obj(b.siege);
         const battle = {
           id: takeId(b.id, 'b'),
@@ -83839,6 +83913,8 @@ const R8_CSS = `
   function transfer(c, id, f, how) {
     const x = own(c.cities, id) ? c.cities[id] : null;
     if (!x || x.owner === f || x.owner === 'ruin' || (!own(c.res, f) && f !== 'neutral')) return false;
+    // A battle is already decided here this turn: no peaceful change of owner under it.
+    if (busyCity(c, id)) return false;
     const old = x.owner;
     x.owner = f;
     x.free = false;
@@ -94574,6 +94650,7 @@ const R8_CSS = `
       case 'raise': return citySheet(a.city);
       case 'recruit': return recruitSheet(a.army);
       case 'tech': return techSheet();
+      case 'power': return G.CampPowers && G.CampPowers.sheet ? G.CampPowers.sheet(menu) : menu();
       case 'spy':
         return a.spy && c.spies[a.spy] ?
           spySheet(a.spy, a.target || c.spies[a.spy].at) : spiesSheet();
@@ -107223,7 +107300,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 21';
+  var VERSION = 'War map test 22';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
