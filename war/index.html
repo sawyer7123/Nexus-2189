@@ -83495,6 +83495,8 @@ const R8_CSS = `
     }
 
     // A strong army with nothing in reach: march it toward the nearest weak enemy city, stopping one road short.
+    // An open contract pulls the march toward its city.
+    const bounty = root.CampPowers && root.CampPowers.contract ? root.CampPowers.contract(c) : null;
     for (const a of armies(c, c.me)) {
       if (a.path.length || a.mp <= 0 || locked(c, a.id) || besieging(c, a)) continue;
       if (a.squads.filter(q => !hero(q) && q.hp !== 0).length < 8) continue;
@@ -83504,12 +83506,13 @@ const R8_CSS = `
         if (x.owner !== 'neutral' && !atWar(c, c.me, x.owner)) return;
         const p = path(c, a.at, x.id, c.me);
         if (!p || p.nodes.length < 3) return;
-        const score = p.cost + list(x.garrison).length * 0.5 + list(armyAt(c, x.id)).length * 4;
+        let score = p.cost + list(x.garrison).length * 0.5 + list(armyAt(c, x.id)).length * 4;
+        if (bounty && bounty.city === x.id) score -= 8;
         if (!goal || score < goal.score) goal = { x: x, p: p, score: score };
       });
       if (goal) {
         const stop = goal.p.nodes[goal.p.nodes.length - 2];
-        return { text: 'March ' + a.name + ' toward ' + goal.x.name + '.', act: { k: 'move', army: a.id, to: stop }, at: a.at };
+        return { text: 'March ' + a.name + ' toward ' + goal.x.name + (bounty && bounty.city === goal.x.id ? ' (contract)' : '') + '.', act: { k: 'move', army: a.id, to: stop }, at: a.at };
       }
     }
 
@@ -83578,6 +83581,7 @@ const R8_CSS = `
     };
     const siege = cities(c, c.me).find(x => x.siege);
     if (siege) return { text: siege.name + ' is under siege.', act: null, at: siege.id };
+    if (bounty) return { text: bounty.text + ' ' + bounty.left + (bounty.left === 1 ? ' turn' : ' turns') + ' left.', act: null, at: bounty.city };
     return { text: 'End your turn.', act: null, at: null };
   }
 
@@ -108695,7 +108699,7 @@ function cityNameLayer() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 28';
+  var VERSION = 'War map test 29';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -109303,6 +109307,13 @@ function cityNameLayer() {
     if (Number.isSafeInteger(old.lastTurn) && old.lastTurn >= 0) {
       state.lastTurn = old.lastTurn;
     }
+    // Mid-war contracts (player only): take a named city before a deadline for a bounty.
+    const k = old.contract;
+    if (object(k) && typeof k.city === 'string' && Number.isSafeInteger(k.until) && object(k.reward)) {
+      state.contract = { city: k.city, until: k.until, reward: {} };
+      ['credits', 'chips', 'influence', 'power'].forEach(r => { if (count(k.reward[r])) state.contract.reward[r] = count(k.reward[r]); });
+    }
+    if (Number.isSafeInteger(old.nextContract) && old.nextContract >= 0) state.nextContract = old.nextContract;
 
     return state;
   }
@@ -109949,6 +109960,63 @@ function cityNameLayer() {
     }
   }
 
+  // Contracts give the middle of a war short goals: every so often the player is offered a nearby
+  // enemy or free city to take within 8 turns, for a bounty that grows as the war goes on.
+  const CONTRACT_FROM = 25, CONTRACT_TURNS = 8;
+  function contractTick(c, f) {
+    const C = root.Camp, s = c.powers[f], t = now(c);
+    if (!C || f !== c.me) return;
+    const k = s.contract;
+    if (k) {
+      const x = c.cities[k.city];
+      if (x && x.owner === f) {
+        C.give(c, f, k.reward);
+        log(c, 'Contract complete: ' + x.name + ' taken. Bounty paid: ' + costText(k.reward) + '.', 'economy', x.id);
+        delete s.contract;
+        s.nextContract = t + 5;
+      } else if (!x || t > k.until) {
+        log(c, 'Contract expired: ' + (x ? x.name : 'the target') + ' was not taken in time.', 'info', x && x.id);
+        delete s.contract;
+        s.nextContract = t + 4;
+      }
+      return;
+    }
+    if (t < Math.max(CONTRACT_FROM, count(s.nextContract))) return;
+    const mine = cities(c, f);
+    if (!mine.length) return;
+    let best = null;
+    cities(c).forEach(x => {
+      if (x.owner === f || x.owner === 'ruin' || x.owner === 'null' || x.free) return;
+      if (x.owner !== 'neutral' && !atWar(c, f, x.owner)) return;
+      let near = Infinity;
+      mine.forEach(y => {
+        if (near <= 3) return;
+        const p = C.path(c, y.id, x.id, f);
+        if (p) near = Math.min(near, p.nodes.length - 1);
+      });
+      if (near > 3) return;
+      const guards = array(x.garrison).length + C.armyAt(c, x.id).reduce((n, a) => n + array(a.squads).length, 0);
+      const score = guards * 2 + near + (x.owner === 'neutral' ? 2 : 0);
+      if (!best || score < best.score || (score === best.score && x.id < best.x.id)) best = { x, score };
+    });
+    if (!best) { s.nextContract = t + 3; return; }
+    const grow = Math.floor(t / 10);
+    s.contract = {
+      city: best.x.id, until: t + CONTRACT_TURNS,
+      reward: { credits: 120 + 25 * grow, chips: 20 + 4 * grow, influence: 20 + 3 * grow }
+    };
+    log(c, 'New contract: take ' + best.x.name + ' by turn ' + (t + CONTRACT_TURNS) + ' for ' + costText(s.contract.reward) + '.', 'economy', best.x.id);
+  }
+
+  function contract(c) {
+    try {
+      const s = c && c.me && c.powers && c.powers[c.me];
+      const k = s && s.contract, x = k && c.cities[k.city];
+      if (!x || x.owner === c.me) return null;
+      return { city: x.id, name: x.name, until: k.until, left: k.until - now(c), reward: Object.assign({}, k.reward), text: 'Contract: take ' + x.name + ' by turn ' + k.until + ' (' + costText(k.reward) + ').' };
+    } catch (e) { return null; }
+  }
+
   function turn(c) {
     try {
       if (!object(c) || c.over || !root.Camp) return;
@@ -109991,6 +110059,12 @@ function cityNameLayer() {
       pending.forEach(f => {
         safeStep(() => {
           if (!c.over && living(c).indexOf(f) !== -1) tickWin(c, f);
+        });
+      });
+
+      pending.forEach(f => {
+        safeStep(() => {
+          if (!c.over && f === c.me && living(c).indexOf(f) !== -1) contractTick(c, f);
         });
       });
     } catch (e) {
@@ -110333,6 +110407,7 @@ function cityNameLayer() {
     label: label,
     unitsFor: unitsFor,
     cityFlags: cityFlags,
+    contract: contract,
     sheet: sheet
   };
 
