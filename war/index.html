@@ -6266,6 +6266,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   // Kestrel Gate (kestrel_home): the wall runs across y 1490..1524, the gate is at x 716..846, the cracked wall at x 258..368.
   // The city (and the player) is below it; the Hive comes from the top edge.
   const KESTREL = {
+    region: 'iron_march', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'kestrel', title: 'The Last Stand at Kestrel Gate', limit: 390, timeWinner: 0, seed: 11, keepK: .6,
     reward: { gear: 'van_legend', name: "Kade's Oathbreaker" }, // S8: LORE.legendary name
     intro: 'Hold Kestrel Gate until the last shuttle launches. Bulwarks in the gate, guns on the wall.',
@@ -6341,6 +6342,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
 
   // The Spawning Mire (spawning): relays at y 1212: West Spire x 199, Nest Heart x 779, East Spire x 1361. The Hive (player) comes from the bottom.
   const SSYRAX = {
+    region: 'red_mire', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'ssyrax', title: 'Queen Ssyrax Rises', limit: 420, timeWinner: 1, seed: 23,
     reward: { gear: 'hiv_legend', name: 'Crown of Kraal' }, // S8: LORE.legendary name
     intro: 'Infest all three relays. Keep Queen Ssyrax alive: Iron Bastion is hunting her.',
@@ -6418,6 +6420,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
 
   // Starfall (starfall): The Resonance is the one relay at x 779, y 1949 (the Choir's side). The Lattice comes from the top.
   const WRONGVOICE = {
+    region: 'bellwood', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'wrongvoice', title: 'The Wrong Voice', limit: 450, timeWinner: 1, seed: 31,
     reward: { gear: 'cho_legend', name: "Ilyra's Last Verse" },
     intro: 'Keep The Resonance singing and silence the Seraph. Its halo turns shots aside: get blades on its flanks.',
@@ -6495,6 +6498,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
 
   // Neon Gate (neon_gate): the Vault is the one relay at x 779, y 2018 (bottom). Helix comes from the top, the Kaiju walks down the market street.
   const VAULTJOB = {
+    region: 'neon_belt', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'vaultjob', title: 'The Vault Job', limit: 450, timeWinner: 0, seed: 37,
     reward: { gear: 'run_legend', name: 'Ghost Key' },
     intro: 'Keep the Kaiju Frame off the Vault doors until dawn, or wreck it. Its front is a wall: rockets on its back.',
@@ -8809,6 +8813,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
   const HERALD_T = 170; // POL: seconds before the Herald surfaces (pacing: a dish-capture phase first)
   const HERALD_HP = 3.6; // POL: health multiplier when it surfaces
   const DUST = {
+    region: 'pale_grid', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'dust', title: 'Dust Array', limit: 450, timeWinner: 1, seed: 31,
     reward: { gear: 'syn_legend', name: 'Rift Edge' },
     intro: 'Silence the Void Herald at the Great Dish. Take the dishes to crack its ward. Keep ARIA-9 online.',
@@ -8912,6 +8917,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     for (let i = 0; i < 5; i++) { const a = i * ST_TAU / 5 + K.rand(b), d = 70 + K.rand(b) * 50; K.strike(b, 2, lab.x + Math.cos(a) * d, lab.y + Math.sin(a) * d, 3 + i * .15); }
   };
   const LAB7 = {
+    region: 'gold_coast', // REGION: war-map region look (CONTRACT 34), from LORE.storyBattles / CAMP cities
     id: 'lab7', title: 'Lab 7', limit: 420, timeWinner: 1, seed: 47,
     reward: { gear: 'zai_legend', name: 'Golden Parachute' },
     intro: 'Retake Lab 7 before the Syndicate finishes the upload. Shields in front: the crews love a flank.',
@@ -33528,6 +33534,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     var out = { map: meta.map, squads: squads, factions: [meta.faction, meta.enemy], seed: o.seed || sc.seed || 1, skill: [0.45, 0.62, 0.8][lv],
       powers: sc.powers ? sc.powers.slice() : undefined, enemyPowers: sc.enemyPowers, story: meta.id, storyLevel: lv, title: meta.title, intro: sc.intro, hacks: false };
     if (o.commander) out.commander = o.commander;
+    if (sc.region) out.region = sc.region; // REGION
     return out;
   };
   // ==== END STORY ====
@@ -34380,7 +34387,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       }
       const box = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; { const r0 = rows.ready * nb * 8; for (let i = 0; i < nv; i++) { const b = r0 + m.m[i * 4] * 8, v = plus(qrot([data[b], data[b + 1], data[b + 2], data[b + 3]], times([m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]], data[b + 7])), [data[b + 4], data[b + 5], data[b + 6]]); for (let j = 0; j < 3; j++) { box[0][j] = Math.min(box[0][j], v[j]); box[1][j] = Math.max(box[1][j], v[j]); } } }
       const sc = (d.scale || 1) * (d.scale > 2 ? 1 : 1.04);
-      return (READY[id] = { id, def: d, pos: new Float32Array(m.p), nor: new Float32Array(m.n), col, mat, index: new Uint16Array(ix), tris: ix.length / 3, far: near, bones: nb, frames: total, data, rows, scale: sc, height: box[1][1] * sc, rad: sqrt(Math.pow(box[1][0] - box[0][0], 2) + Math.pow(box[1][2] - box[0][2], 2) + Math.pow(box[1][1] - box[0][1], 2)) / 2 * sc, mid: (box[0][1] + box[1][1]) / 2 * sc, muzzle: muzzle ? times(muzzle, sc) : [6 * sc, 12 * sc, 0], stride: times([plan.stride[0], plan.stride[1], 0], sc), pace: d.pace || 1, sway: d.sway === undefined ? 1 : d.sway, tex: null });
+      return (READY[id] = { id, def: d, pos: new Float32Array(m.p), nor: new Float32Array(m.n), col, mat, index: new Uint16Array(ix), tris: ix.length / 3, far: near, bones: nb, frames: total, data, rows, scale: sc, height: box[1][1] * sc, rad: sqrt(Math.pow(box[1][0] - box[0][0], 2) + Math.pow(box[1][2] - box[0][2], 2) + Math.pow(box[1][1] - box[0][1], 2)) / 2 * sc, mid: (box[0][1] + box[1][1]) / 2 * sc, muzzle: muzzle ? times(muzzle, sc) : [6 * sc, 12 * sc, 0], stride: times([plan.stride[0], plan.stride[1], 0], sc), pace: d.pace || 1, sway: d.sway === undefined ? 1 : d.sway, tex: null, walks: rig.has('legL') || rig.has('legL0'), worm: !rig.has('legL') && !rig.has('legL0') && rig.has('s1') && !rig.has('wingL') }); // FEEL walks/worm: footfalls only for legs
     } catch (e) { console.error('model ' + id, e); return (READY[id] = null); }
   }
   function boneTexture(m) { const T = root.THREE, t = new T.DataTexture(m.data, m.bones * 2, m.frames, T.RGBAFormat, T.FloatType); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
@@ -38163,49 +38170,50 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
         sky: '#1d2015', roof: '#56533a', wall: '#2d2d1f', deep: '#1c2a28', water: '#2f4a42',
         light: '255,190,105', second: '205,228,255', signs: ['FORT', 'DEPOT', 'CURFEW', 'GATE 3'] },
       wet: .3, weather: ['ash', .35], sky: [.45, '#2a2c1c'], wash: [0xffc06a, .1, 0xcfe4ff],
-      props: [['wheat', 'field', 540], ['bunker', 'near', 14], ['silo', 'out', 14], ['mast', 'near', 14]]
+      props: [['wheat', 'field', 540], ['bunker', 'near', 14], ['silo', 'out', 14], ['mast', 'near', 14], ['tuft', 'field', 110], ['trap', 'field', 22]]
     },
     gold_coast: {
       pal: { base: '#9c875f', high: '#b29c72', tile: '#d8c69c', road: '#3a3b45', trim: '#5ff0e0', alt: '#ffd27a',
         sky: '#123341', roof: '#7c8c96', wall: '#2f4b58', deep: '#05384a', water: '#1a8c98',
         light: '120,240,228', second: '255,200,120', signs: ['HELIX', 'GOLDSPIRE', 'SKY VAULT', 'SURF'] },
       wet: .35, weather: ['mist', .45], sky: [1.7, '#2f5e6e'], wash: [0x6ff0e0, .08, 0xffd27a],
-      props: [['palm', 'near', 80], ['palm', 'field', 12], ['umbrella', 'field', 16], ['rock', 'field', 10], ['glass', 'out', 12]]
+      props: [['palm', 'near', 80], ['palm', 'field', 12], ['umbrella', 'field', 16], ['rock', 'field', 10], ['glass', 'out', 12], ['drift', 'field', 70], ['shell', 'field', 130]]
     },
     neon_belt: {
       pal: { base: '#1e1a2e', high: '#2b2442', tile: '#5c4a7c', road: '#141222', trim: '#ff3fb0', alt: '#29e6ff',
         sky: '#150c24', roof: '#3b2f55', wall: '#1d1531', deep: '#0c1030', water: '#1c2a5c',
         light: '255,60,180', second: '40,220,255', signs: ['NOODLE', 'TRANSIT', '24H', 'KARAOKE'] },
       wet: 1.35, weather: ['rain', .95], sky: [1.1, '#221634'], wash: [0xff3cb4, .11, 0x29e6ff],
-      props: [['sign', 'near', 60], ['sign', 'field', 8], ['lantern', 'field', 40], ['vent', 'field', 18]]
+      props: [['sign', 'near', 60], ['sign', 'field', 8], ['lantern', 'field', 40], ['vent', 'field', 18], ['puddle', 'field', 55], ['cable', 'field', 60]]
     },
     pale_grid: {
-      pal: { base: '#a8a69e', high: '#bcbab2', tile: '#dcdad2', road: '#6c6b67', trim: '#4fe0ff', alt: '#eaf6ff',
-        sky: '#7f8b93', roof: '#bebcb4', wall: '#8e8c85', deep: '#2e4c5c', water: '#5a98a8',
-        light: '150,228,255', second: '226,238,255', signs: ['NODE', 'LATTICE', 'SYNC', '0x1F'] },
-      wet: .15, weather: ['mist', .25], sky: [.6, '#b9b7ae'], wash: [0xbfefff, .12, 0xffffff],
-      props: [['pylon', 'near', 50], ['pylon', 'field', 10], ['solar', 'field', 150], ['dish', 'out', 10]]
+      pal: { base: '#d6cfbd', high: '#e2dccc', tile: '#f1ede2', road: '#77736a', trim: '#4fe0ff', alt: '#f4f0e6',
+        sky: '#8d8f8c', roof: '#d2ccbc', wall: '#9a958a', deep: '#2e4c5c', water: '#5a98a8',
+        light: '255,244,222', second: '190,236,255', signs: ['NODE', 'LATTICE', 'SYNC', '0x1F'] },
+      wet: .15, weather: ['mist', .25], sky: [.6, '#c9c3b2'], wash: [0xfff0d6, .12, 0xd6f2ff],
+      grade: { tint: [1.0, .99, .95], sat: .8 }, // counter the cool, saturated colour grade so the ground reads bone white
+      props: [['pylon', 'near', 50], ['pylon', 'field', 10], ['solar', 'field', 150], ['dish', 'out', 10], ['dtile', 'field', 120], ['spylon', 'field', 16]]
     },
     bellwood: {
       pal: { base: '#24332a', high: '#2f442f', tile: '#587a55', road: '#2a2a22', trim: '#8ff7ff', alt: '#d7a6ff',
         sky: '#0d1b17', roof: '#36503a', wall: '#1c2a20', deep: '#0c2a2a', water: '#1a5a52',
         light: '140,240,220', second: '210,150,255', signs: ['CHOIR', 'BELL', 'HYMN', 'GROVE'] },
       wet: .55, weather: ['spores', .95], sky: [.55, '#16281c'], wash: [0x7ff0d0, .08, 0xd7a6ff],
-      props: [['tree', 'near', 100], ['tree', 'field', 22], ['tree', 'out', 60], ['bell', 'field', 150]]
+      props: [['tree', 'near', 100], ['tree', 'field', 22], ['tree', 'out', 60], ['bell', 'field', 75], ['moss', 'field', 120], ['root', 'field', 55]]
     },
     red_mire: {
       pal: { base: '#3b2622', high: '#4b302a', tile: '#7a5246', road: '#2a1c1a', trim: '#ff5a3a', alt: '#ffb04a',
         sky: '#260f0d', roof: '#4a3430', wall: '#2a1a18', deep: '#3a0c10', water: '#6a1a1c',
         light: '255,88,50', second: '255,168,80', signs: ['HIVE', 'DREDGE', 'PUMP 9', 'RUST'] },
       wet: 1.2, weather: ['mist', .9], sky: [.55, '#30160f'], wash: [0xff4a2a, .11, 0xffa04a],
-      props: [['reeds', 'field', 360], ['stack', 'near', 16], ['stack', 'out', 16], ['stump', 'field', 40]]
+      props: [['reeds', 'field', 360], ['stack', 'near', 16], ['stack', 'out', 16], ['stump', 'field', 40], ['rpool', 'field', 50]]
     },
     crown: {
       pal: { base: '#3a3550', high: '#4a4464', tile: '#9a90b8', road: '#1c1a28', trim: '#ffd06a', alt: '#b46aff',
         sky: '#120c24', roof: '#4a4264', wall: '#221c34', deep: '#140e30', water: '#2a2060',
         light: '255,208,128', second: '180,100,255', signs: ['CROWN', 'MERIDIAN', 'SENATE', 'RIFT'] },
       wet: .8, weather: ['embers', .45], sky: [2.3, '#261d40'], wash: [0xb46aff, .09, 0xffd06a],
-      props: [['obelisk', 'near', 44], ['obelisk', 'field', 6], ['banner', 'near', 40], ['lamp', 'near', 60], ['lamp', 'field', 16], ['monument', 'out', 10]]
+      props: [['obelisk', 'near', 44], ['obelisk', 'field', 6], ['banner', 'near', 40], ['lamp', 'near', 60], ['lamp', 'field', 16], ['monument', 'out', 10], ['slab', 'field', 80], ['pennant', 'field', 20]]
     }
   };
   const RG_MIX = .85;
@@ -38243,12 +38251,20 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
 
   // ---- Props: small low-poly models with baked shading, one InstancedMesh per kind, lit by the light grid.
   // Parts: [shape, x, y(up), z, sx, sy, sz, colour, glow, tilt]; shapes box, cyl, cone, oct.
+  // A palm seen from above should read as a round crown, not an X: two rings of drooping fronds plus a dome.
+  function rgPalm() {
+    const P = [['cyl', 0, 13, 0, 2, 26, 2, 0x8a6a46, 0, 0, .1], ['cyl', 1.4, 26.6, 0, 2.6, 2, 2.6, 0x6c5232]], g = [0x3f8a4a, 0x2f7a40, 0x4a9a52, 0x36803f];
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, L = 13, d = .5, c = Math.cos(d) * L * .5; P.push(['box', 1.4 + Math.cos(a) * c, 26.4 - Math.sin(d) * L * .5, Math.sin(a) * c, L, .5, 5, g[i & 3], 0, 0, -a, -d]); }
+    for (let i = 0; i < 7; i++) { const a = (i + .5) / 7 * TAU, L = 9, d = .18, c = Math.cos(d) * L * .5; P.push(['box', 1.4 + Math.cos(a) * c, 27.3 - Math.sin(d) * L * .5, Math.sin(a) * c, L, .5, 4, g[(i + 2) & 3], 0, 0, -a, -d]); }
+    P.push(['cyl', 1.4, 27.6, 0, 6, 2.2, 6, 0x4a9a52], ['oct', 2.4, 25.6, 1.2, 1.5, 1.5, 1.5, 0x7a5a26], ['oct', .4, 25.6, -1.1, 1.4, 1.4, 1.4, 0x7a5a26]);
+    return P;
+  }
   const RG_PROPS = {
     wheat: { parts: [['cone', 0, 2.6, 0, 1.3, 5.2, 1.3, 0xc9a94e], ['cone', 1.4, 2.1, .6, 1.1, 4.2, 1.1, 0xb8963e], ['cone', -1, 2.3, 1, 1.2, 4.6, 1.2, 0xd6bb68]], lite: 1, s: [2.2, 3.2] },
     bunker: { parts: [['box', 0, 3.5, 0, 26, 7, 16, 0x9a9880], ['box', 0, 4.6, 8.1, 14, 1.4, .4, 0x14140e], ['box', 0, 7.4, 0, 28, 1, 18, 0x7c7a5e], ['box', -9, 1.2, 10, 8, 2.4, 3, 0x7a6a44], ['box', 9, 1.2, 10, 8, 2.4, 3, 0x7a6a44], ['box', 8, 9, -3, 1, 4, 1, 0x333]], s: [1.1, 1.4] },
     silo: { parts: [['cyl', 0, 20, 0, 18, 40, 18, 0x8a8a78], ['cone', 0, 44, 0, 19, 8, 19, 0x6c6c5e], ['cyl', 13, 16, 0, 10, 32, 10, 0x7c7c6a], ['box', 0, 30, 9.2, 2, 2, 1, 0xffcf5a, 1]], s: [.8, 1.3] },
     mast: { parts: [['box', 0, 18, 0, 1.4, 36, 1.4, 0x5c5a48], ['box', 0, 36.5, 0, 6, 2, 3, 0x3a3a2c], ['box', 0, 36.5, 1.6, 4.5, 1.4, .4, 0xfff0c0, 1]], s: [1.2, 1.4] },
-    palm: { parts: [['cyl', 0, 13, 0, 2, 26, 2, 0x8a6a46, 0, 0, .1], ['cyl', 1.4, 26.6, 0, 2.6, 2, 2.6, 0x6c5232], ['oct', 1.6, 25.4, 1, 1.4, 1.4, 1.4, 0x7a5a26], ['box', 7.0, 26.2, 0.0, 12, .5, 3, 0x3f8a4a, 0, -0.00, -.35], ['box', 4.1, 25.4, 3.8, 10, .5, 3, 0x2f7a40, 0, -0.99, -.35], ['box', 1.6, 26.2, 5.4, 12, .5, 3, 0x4a9a52, 0, -1.57, -.35], ['box', -2.2, 25.4, 2.5, 10, .5, 3, 0x36803f, 0, -2.56, -.35], ['box', -3.8, 26.2, 0.0, 12, .5, 3, 0x3f8a4a, 0, -3.14, -.35], ['box', -0.9, 25.4, -3.8, 10, .5, 3, 0x2f7a40, 0, -4.13, -.35], ['box', 1.6, 26.2, -5.4, 12, .5, 3, 0x4a9a52, 0, -4.71, -.35], ['box', 5.4, 25.4, -2.5, 10, .5, 3, 0x36803f, 0, -5.70, -.35]], s: [1.3, 1.8] },
+    palm: { parts: rgPalm(), s: [1.3, 1.8] },
     umbrella: { parts: [['cyl', 0, 4, 0, .5, 8, .5, 0xdddddd], ['cone', 0, 8.6, 0, 11, 2.4, 11, 0xffffff], ['box', 3, .6, 2, 5, 1.2, 2.4, 0xf2efe6]], s: [1.2, 1.5], tint: [0xffffff, 0x5ff0e0, 0xff7a6a, 0xffd27a] },
     rock: { parts: [['oct', 0, 1, 0, 12, 7, 9, 0x9a8a72], ['oct', 5, .5, 3, 7, 5, 6, 0x857560]], s: [1, 1.8] },
     glass: { parts: [['box', 0, 45, 0, 22, 90, 22, 0x2c5868], ['box', 0, 45, 11.2, 18, 86, .4, 0x7ff0e0, 1], ['box', 0, 92, 0, 14, 4, 14, 0xffd27a, 1]], s: [.8, 1.5] },
@@ -38259,7 +38275,21 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     solar: { parts: [['box', 0, 3, 0, 16, .7, 8, 0x1c2a48, 0, .35], ['box', 0, 3.4, 0, 15, .2, 7, 0x3a6aa8, 0, .35], ['box', 0, 1.5, 0, 1, 3, 1, 0xbdbbb3]], s: [1.35, 1.45] },
     dish: { parts: [['cyl', 0, 8, 0, 3, 16, 3, 0xd8d6ce], ['cone', 0, 20, 0, 22, 6, 22, 0xeceae2, 0, 3.14], ['oct', 0, 22, 0, 1.5, 1.5, 1.5, 0x4fe0ff, 1]], s: [.8, 1.3] },
     tree: { parts: [['cyl', 0, 5, 0, 2.2, 10, 2.2, 0x4a3426], ['cone', 0, 14, 0, 18, 14, 18, 0x1f4a2c], ['cone', 0, 22, 0, 14, 12, 14, 0x28583a], ['cone', 0, 29, 0, 9, 10, 9, 0x316844], ['oct', 6, 12, 2, 1.4, 2.2, 1.4, 0x9ff8ff, 1], ['oct', -4, 18, -3, 1.2, 2, 1.2, 0xdcaaff, 1]], s: [1.4, 2.1] },
-    bell: { parts: [['oct', 0, 2.4, 0, 1.6, 4.8, 1.6, 0xffffff, 1], ['oct', 1.8, 1.4, .8, 1, 2.8, 1, 0xffffff, 1], ['oct', -1.4, 1.2, -1, .9, 2.4, .9, 0xffffff, 1]], s: [2.6, 3.8], tint: [0x8ff7ff, 0xd7a6ff, 0xaef0ff] },
+    bell: { parts: [['cyl', 0, 3.6, 0, 3.2, 4.4, 3.2, 0x5e5e5e, 1], ['cyl', 0, 1.2, 0, 4.4, .6, 4.4, 0xc0c0c0, 1], ['oct', 0, 6.4, 0, 1.4, 1.6, 1.4, 0x8a8a8a, 1], ['oct', 3.6, 2, 1.4, 1.6, 3.4, 1.6, 0x505050, 1], ['oct', -2.8, 1.7, -1.8, 1.3, 2.8, 1.3, 0x505050, 1], ['box', 0, 8.2, 0, .3, 3, .3, 0x2a3a30]], s: [2.6, 3.6], tint: [0x8ff7ff, 0xd7a6ff, 0xaef0ff], light: 1 },
+    // ---- field scatter (REGION r2): flat, ground-level dressing for open plazas; nothing tall enough to hide a squad.
+    tuft: { parts: [['cone', 0, 1.5, 0, .9, 3, .9, 0xd8c070], ['cone', .9, 1.2, .4, .8, 2.4, .8, 0xc0a24e], ['cone', -.7, 1.3, .6, .8, 2.6, .8, 0xe2cc84], ['cone', .2, 1.1, -.8, .7, 2.2, .7, 0xa8903e]], lite: 1, s: [1.6, 2.6] },
+    trap: { parts: [['box', 0, 2.4, 0, 7.5, 1, 1, 0x56544a, 0, 0, 0, .75], ['box', 0, 2.4, 0, 7.5, 1, 1, 0x4a4840, 0, 0, 0, -.75], ['box', 0, 2.4, 0, 1, 1, 7.5, 0x605e52, 0, .75], ['box', 0, .1, 0, 7, .1, 6, 0x2a2218]], s: [.9, 1.25] },
+    drift: { parts: [['oct', 0, .25, 0, 20, 1, 8, 0xdcc48e], ['oct', 6, .2, 2.5, 11, .7, 5, 0xe8d4a2], ['oct', -7, .2, -1.5, 8, .6, 4, 0xcdb27c]], s: [1, 1.7] },
+    shell: { parts: [['oct', 0, .35, 0, 1.8, .7, 1.4, 0xfff2e6], ['cone', 1.6, .5, .8, .9, 1.6, .9, 0xf2dcc0, 0, 0, 0, 1.3]], s: [1.1, 1.8], tint: [0xfff2e6, 0xffc6b0, 0xf0d8a8, 0xbff4ff] },
+    puddle: { parts: [['cyl', 0, .25, 0, 16, .2, 10, 0x0c0a1c], ['cyl', 0, .3, 0, 13, .12, 8, 0x1a1636], ['box', -2.5, .42, -.5, 7, .08, .7, 0xffffff, 1], ['box', 1.5, .42, 1.8, 4.5, .08, .5, 0xffffff, 1], ['box', 2.5, .42, -2.2, 1.2, .08, 3.5, 0xffffff, 1]], s: [1, 1.6], tint: [0xff3fb0, 0x29e6ff, 0xb26bff, 0x29e6ff] },
+    cable: { parts: [['box', 0, .35, 0, 10, .7, .7, 0x16121f, 0, 0, .3], ['box', 9, .35, -1.4, 9, .7, .7, 0x1c1828, 0, 0, -.35], ['box', -8.6, .35, 1.9, 8, .7, .7, 0x16121f, 0, 0, .65], ['box', 13.2, .5, -.1, 1.6, 1, 1.1, 0xffffff, 1], ['box', -12, .45, 4, 2.2, .9, 1.8, 0x2a2438]], s: [1, 1.4], tint: [0x29e6ff, 0xff3fb0, 0xffd34a] },
+    dtile: { parts: [['box', 0, .3, 0, 12, .5, 12, 0xf6f2e8], ['box', 0, .58, 5.6, 12, .08, .5, 0x4fe0ff, 1], ['box', -5.6, .58, 0, .5, .08, 12, 0x4fe0ff, 1], ['box', 2, .58, -2, 3, .1, 3, 0xe8f8ff, 1]], s: [.8, 1.3] },
+    spylon: { parts: [['box', 0, .8, 0, 4.4, 1.6, 4.4, 0xddd8ca], ['box', 0, 6, 0, 1.5, 10, 1.5, 0xf2eee4], ['box', 0, 7.5, 0, 1.8, .7, 1.8, 0x4fe0ff, 1], ['oct', 0, 11.8, 0, 1.2, 1.6, 1.2, 0xe8fbff, 1]], s: [1, 1.3] },
+    moss: { parts: [['oct', 0, .25, 0, 13, .6, 9, 0x2c5a30], ['oct', 4.5, .3, 3, 7, .7, 6, 0x3e7a3e], ['oct', -4, .3, -2.5, 6, .6, 5, 0x24482a], ['oct', 1.5, .7, -1, .9, .9, .9, 0x9ff8ff, 1], ['oct', -3, .7, 2, .7, .7, .7, 0xdcaaff, 1]], s: [1, 1.8] },
+    root: { parts: [['cyl', 0, .7, 0, 1.6, 15, 1.6, 0x3e2c1e, 0, 0, 0, 1.47], ['cyl', 3.5, .6, 2.6, 1.2, 9, 1.2, 0x35261a, 0, 0, .9, 1.45], ['cyl', -3.5, .55, -2.2, 1.1, 8, 1.1, 0x2e2216, 0, 0, -.8, 1.5], ['oct', 5, 1, -1, .7, .9, .7, 0x9ff8ff, 1]], s: [1, 1.6] },
+    rpool: { parts: [['cyl', 0, .25, 0, 15, .2, 10, 0x2c0a0a], ['cyl', .5, .32, .3, 11, .1, 7, 0x6a1410], ['cyl', 1.5, .36, -.5, 5, .08, 3, 0x9a2a18], ['oct', -3, .5, 1.5, 1.2, .6, 1, 0xffb04a, 1]], s: [1, 1.8] },
+    slab: { parts: [['box', 0, .4, 0, 14, .8, 9, 0x9a92b0], ['box', 0, .86, 0, 13, .1, .5, 0xffd06a, 1], ['box', 6, .35, 6.5, 6, .7, 4.5, 0x847c9c, 0, 0, .35], ['box', -2, .84, -3, 4, .1, .4, 0xb46aff, 1]], s: [1, 1.4] },
+    pennant: { parts: [['cyl', 0, 6, 0, .6, 12, .6, 0x2c2640], ['box', 2.3, 9.4, 0, 4.4, 5, .3, 0x6a2aaa], ['box', 2.3, 11.8, .2, 4.4, .5, .3, 0xffd06a, 1], ['oct', 0, 12.7, 0, .9, 1.2, .9, 0xffd06a, 1], ['box', 0, .2, 0, 3, .4, 3, 0x3a3450]], s: [1.1, 1.4] },
     reeds: { parts: [['cone', 0, 4, 0, 1.7, 8, 1.7, 0x6e6a36], ['cone', 1.5, 3.4, .7, 1.4, 6.8, 1.4, 0x84783e], ['cone', -1.2, 3.7, 1, 1.5, 7.4, 1.5, 0x5e5e30], ['box', .3, 7.4, .3, 1, 2.2, 1, 0x4a2a18]], lite: 1, s: [1.8, 2.6] },
     stack: { parts: [['cyl', 0, 24, 0, 8, 48, 8, 0x6a3a28, 0, .14], ['cyl', 3.3, 47, 0, 9, 3, 9, 0x4a2a1e, 0, .14], ['box', 3.4, 40, 4.5, 3, 2, .4, 0xff5a3a, 1], ['box', -5, 4, 0, 14, 8, 12, 0x4a2e26]], s: [1, 1.4] },
     stump: { parts: [['cyl', 0, 3, 0, 3, 6, 3, 0x3a2a20, 0, .2], ['box', 2, 1, 1, 6, 1.2, 1.2, 0x2e221a, 0, 0, .6]], s: [1.6, 2.4] },
@@ -38313,7 +38343,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
           #ifdef USE_INSTANCING_COLOR
           tint = instanceColor;
           #endif
-          vCol = aGlow > .5 ? tint : aCol * mix(vec3(1.0), tint, .35);
+          vCol = aGlow > .5 ? aCol * tint : aCol * mix(vec3(1.0), tint, .35); // glow keeps its own colour (untinted props drew white glow: Neon Belt vents read as white striped squares)
           vGlow = aGlow;
           vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
           vW = w.xyz;
@@ -38379,6 +38409,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     if (!rgLook) return;
     const area = map.w * map.h / 1e6, mtx = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
     rgMat = rgMaterial();
+    let lit = 0;
     for (const [kind, where, per] of rgLook.props) {
       const spec = RG_PROPS[kind];
       if (!spec) continue;
@@ -38400,22 +38431,26 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
       const geo = rgGeometry(spec), mesh = new T.InstancedMesh(geo, rgMat, spots.length);
       const tint = spec.tint;
       for (let i = 0; i < spots.length; i++) {
-        const [x, y] = spots[i], k = spec.s[0] + rgRand() * (spec.s[1] - spec.s[0]);
-        const face = kind === 'solar' ? 0 : kind === 'sign' || kind === 'banner' ? (rgRand() - .5) * .7 : kind === 'lamp' ? Math.round(rgRand() * 4) * PI * .5 : rgRand() * TAU;
+        let [x, y] = spots[i]; const k = spec.s[0] + rgRand() * (spec.s[1] - spec.s[0]);
+        if (kind === 'dtile') { x = Math.round(x / 16) * 16; y = Math.round(y / 16) * 16; } // data tiles sit on the grid, not like dropped paper
+        const face = kind === 'solar' ? 0 : kind === 'sign' || kind === 'banner' ? (rgRand() - .5) * .7 : kind === 'lamp' || kind === 'dtile' || kind === 'slab' ? Math.round(rgRand() * 4) * PI * .5 : rgRand() * TAU;
         q.setFromAxisAngle(up, face);
         mtx.compose(v.set(x, big ? -3 : elevation(x, y) - .2, y), q, s.set(k, k, k));
         mesh.setMatrixAt(i, mtx);
         if (tint) c.setHex(tint[Math.floor(rgRand() * tint.length)]); else { const l = .85 + rgRand() * .3; c.setRGB(l, l, l); }
         mesh.setColorAt(i, c);
+        if (spec.light) { splat(lightBase, x, y, 7 * k, c.getHex(), .14); lit = 1; } // glowing props (bells) light the ground around them
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
       mesh.userData.rgAll = spots.length;
       mesh.userData.rgField = where === 'field';
+      mesh.userData.rgDense = kind === 'wheat' || kind === 'reeds'; // clumps: the heaviest props, thinned harder on medium
       add(mesh, 0, true);
       rgMeshes.push(mesh);
     }
+    if (lit && lightBase) updateLight(0, true);
     rgShow();
   }
   // Low graphics: no props at all. Medium: half the small field props.
@@ -38423,8 +38458,18 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     for (let i = 0; i < rgMeshes.length; i++) {
       const m = rgMeshes[i];
       m.visible = gfxLevel > 0;
-      m.count = gfxLevel === 1 && m.userData.rgField ? Math.ceil(m.userData.rgAll * .55) : m.userData.rgAll;
+      m.count = gfxLevel === 1 && m.userData.rgField ? Math.ceil(m.userData.rgAll * (m.userData.rgDense ? .2 : .55)) : m.userData.rgAll;
     }
+  }
+  // Per-region counter-grade (Pale Grid: warm, less saturated, so the bone-white ground survives the cool grade).
+  let rgTint = null;
+  function rgGrade(o) {
+    const gr = rgLook && rgLook.grade;
+    if (!gr || ultDim > .01) return;
+    if (!rgTint) rgTint = new T.Color();
+    rgTint.setRGB(gr.tint[0], gr.tint[1], gr.tint[2]);
+    o.tint = rgTint; o.lift = null;
+    o.saturation *= gr.sat;
   }
   function rgClear() { rgMeshes.length = 0; rgLook = null; rgMat = null; }
   // Ground paint per region (written by Astra), drawn under roads, buildings and hills.
@@ -39331,6 +39376,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   }
 
   function concealed(s) {
+    if (show.mode === 'intro' && s && !s._fixed) return false; // SHOW: the intro face-off draws the enemy army (view only)
     return !!s && s.side === 1 && !!s.hidden;
   }
 
@@ -43436,9 +43482,10 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
       m.sx += m.avx * dt; m.sy += m.avy * dt;
       m.az += m.avh * dt; m.avh -= 330 * dt; m.yaw += m.aspin * dt;
       if (m.az <= 0) {
-        if (m.avh < -55) { m.avh *= -.25; m.avx *= .4; m.avy *= .4; m.az = .01; }
+        const feelHard = m.avh < -55; // FEEL
+        if (feelHard) { m.avh *= gfxLevel ? -.34 : -.25; m.avx *= .45; m.avy *= .45; m.aspin *= .5; m.az = .01; } // FEEL a livelier bounce on medium/high
         else { m.az = 0; m.avh = 0; m.down = .5 + m.phase * .03; }
-        if (vfx && !tactical && rand() < .6) vfx.dust(m.px, m.py, m.h + 1, 6, 1, 0x8e979e);
+        feelLand(m, feelHard); // FEEL
       }
     }
     if (m.down > 0) m.down -= dt;
@@ -43461,7 +43508,8 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     const fast = m.v > model.stride[0] * 2.5 || s.state === 'charge';
     const feelG0 = m.gait; // FEEL
     m.gait += went / model.stride[m.clip === 'run' ? 1 : 0];
-    if (o.size === 'giant' && (m.clip === 'walk' || m.clip === 'run') && went > 0) feelStep(f, m, feelG0, m.clip === 'run'); // FEEL
+    if (o.size === 'giant' && (m.clip === 'walk' || m.clip === 'run') && went > 0 && model.walks !== false) feelStep(f, m, feelG0, m.clip === 'run'); // FEEL: legs only
+    else if (o.size === 'giant' && model.worm && went > 0 && !f.flight) feelBurrow(f, m, feelG0); // FEEL: a worm rumbles instead
 
     if (m.v > 9 && !fight && moving) want = Math.atan2(sy, sx);
 
@@ -44764,10 +44812,11 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
         const e = emit('quake', x, y, .55, 0xffe2b0);
         if (e) e.r = 52;
         addMark(x, y, 9, true, 0xff9a50);
+        feelSlamRing(m, o);
       }
     }
     if (giant) {
-      shakeFor(x, y, 2.4);
+      shakeFor(m.px * .5 + x * .5, (m.py + BODY.giant) * .5 + y * .5, 2.4); // shake from the camera side of the giant
       if (time - feelStopAt > .7 && zoom > 1.05) { feelStopAt = time; hitStop = Math.max(hitStop, .035); }
     } else shakeFor(x, y, .8);
   }
@@ -44823,6 +44872,43 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   function feelScorch(role, x, y) {
     if (gfxLevel === 0 || (role !== 'artillery' && role !== 'sniper' && role !== 'long') || !feelNear(x, y, 30)) return;
     addMark(x + (rand() - .5) * 6, y + (rand() - .5) * 6, role === 'artillery' ? 5 : 2.6, false, 0);
+  }
+  // Slam seen from behind: the blow's force spreads all round the giant, so a wide dust ring rolls out from its feet,
+  // a crescent of dust and stone is thrown up on the camera side (the camera sits toward +y), wherever it faces.
+  function feelSlamRing(m, o) {
+    const gx = m.px, gy = m.py, gh = elevation(gx, gy), R = BODY[o.size] || 20;
+    vfx.ring(gx, gy, gh + .6, R * 2.6, 0xe8d6b4, .5, true);
+    if (gfxLevel === 2) vfx.ring(gx, gy, gh + .4, R * 3.6, 0xffc98a, .7, false);
+    const n = gfxLevel === 2 ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const a = PI * (.12 + .76 * i / (n - 1)), px = gx + Math.cos(a) * R * 1.1, py = gy + Math.sin(a) * R * 1.1; // +y half: toward the camera
+      vfx.dust(px, py, gh + .5, 19, gfxLevel === 2 ? 2 : 1, 0xc4bcae);
+    }
+    vfx.debris(gx, gy + R * .9, gh + 3, gfxLevel === 2 ? 5 : 3, 1.15, 0x7d8894);
+    vfx.sparks(gx, gy + R * .7, gh + 4, 0xffd8a0, gfxLevel === 2 ? 5 : 2, 90);
+  }
+  // A thrown man hits the ground: a puff of dust (bigger on the first, hard landing); low keeps its one small puff.
+  function feelLand(m, hard) {
+    if (!vfx || tactical) return;
+    if (!gfxLevel) { if (rand() < .6) vfx.dust(m.px, m.py, m.h + 1, 6, 1, 0x8e979e); return; }
+    if (!onScreen(m.px, m.py, 20)) return;
+    vfx.dust(m.px, m.py, m.h + .5, hard ? 10 : 6, hard ? 3 : 1, 0x9a9890);
+    if (hard && gfxLevel === 2 && rand() < .5) vfx.debris(m.px, m.py, m.h + 1, 1, .3, 0x6d7a88);
+  }
+  // A worm moves under the street: no footfalls, a rumbling trail of dust and grit along its body and a low tremor.
+  function feelBurrow(f, m, g0) {
+    if (Math.floor(g0 * 3) === Math.floor(m.gait * 3)) return;
+    if (root.__feelN) root.__feelN.burrow = (root.__feelN.burrow || 0) + 1; // FEEL test counter
+    const model = f.group && f.group.model;
+    if (!model || !feelNear(m.px, m.py, 60)) return;
+    const c = Math.cos(m.yaw), q = Math.sin(m.yaw), back = model.rad * (.25 + rand() * .55);
+    const x = m.px - c * back, y = m.py - q * back, h = elevation(x, y);
+    if (gfxLevel > 0 && vfx) {
+      vfx.dust(x, y, h + .3, 14, gfxLevel === 2 ? 2 : 1, 0x8f8a80);
+      if (gfxLevel === 2 && rand() < .5) vfx.debris(x, y, h + 1, 1, .35, 0x6d7a88);
+      if (rand() < .35) addMark(x, y, 4, false, 0);
+    }
+    shakeFor(m.px, m.py, .35 * Math.min(1.5, Math.max(.5, zoom)));
   }
   // ==== END FEEL ====
 
@@ -47214,6 +47300,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
 
   function drawFog(b) {
     if (!fogEl) return;
+    if (show.mode === 'intro') { if (fogVisible) fogReset(); return; } // SHOW: no fog shade over the intro face-off
     if (!b || !map || map.w < 900 || !b._big) {
       if (fogVisible) fogReset();
       return;
@@ -47372,6 +47459,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
 
   // Unseen enemies: a red question mark where scouts last heard them.
   function drawContacts(b) {
+    if (show.mode === 'intro') return; // SHOW: the intro shows the real army, not scout marks
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < b.squads.length; i++) {
@@ -47470,6 +47558,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
       postOpts.vignette += .5 * d;
     } else { postOpts.tint = null; postOpts.saturation = 1.14; }
     showGrade(postOpts); // SHOW
+    rgGrade(postOpts); // REGION
     post.render(scene, camera, postOpts);
   }
 
@@ -52690,10 +52779,10 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     if (!ne && !np) return;
     show.px = np ? px / np : show.fx;
     show.py = np ? py / np : show.fy;
-    // The enemy is still in the fog: look out from no-man's land toward them, then fall back over our own lines.
+    // The enemy army is drawn for the intro (view only): open on them across no-man's land, then fall back over our own lines.
     const ux = ne ? ex / ne : show.px, uy = ne ? ey / ne : show.py - 600;
-    show.ex = mix(show.px, ux, .55);
-    show.ey = mix(show.py, uy, .55) + 60;
+    show.ex = mix(show.px, ux, ne ? .97 : .55);
+    show.ey = mix(show.py, uy, ne ? .97 : .55) + (ne ? -30 : 60);
     show.duration = Math.max(.001, finite(sec, 4));
     show.elapsed = 0;
     show.mode = 'intro';
@@ -52794,8 +52883,8 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     const col = finite(colNumber, TEAM[side]), k = gfxLevel ? 1 : .5;
     const rgb = 'rgba(' + ((col >> 16) & 255) + ',' + ((col >> 8) & 255) + ',' + (col & 255);
     show.slowT = .6;
-    show.edge = { k: 1, col: col, scale: k, clear: rgb + ',0)', full: rgb + ',0.55)',
-      gradient: null, w: 0, h: 0 };
+    show.edge = { k: 1, col: col, scale: k, clear: rgb + ',0)', full: rgb + ',0.55)', hot: rgb + ',0.9)',
+      gradient: null, burst: null, w: 0, h: 0 };
     const dx = x - camX, dy = y - camY;
     if (gfxLevel && !show.mode && !(V.chasing && V.chasing()) &&
         (dx * dx + dy * dy <= 810000 || onScreen(x, y, 90))) {
@@ -52825,17 +52914,36 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     const e = show.edge;
     if (!e || !map || width <= 0 || height <= 0) return;
     if (!e.gradient || e.w !== width || e.h !== height) {
-      const x = width * .5, y = height * .5, d = Math.sqrt(width * width + height * height);
-      e.gradient = ctx.createRadialGradient(x, y, d * .35, x, y, d * .5);
+      e.gradient = ctx.createRadialGradient(0, 0, .62, 0, 0, 1.25); // unit space, fitted to the screen like the burst
       e.gradient.addColorStop(0, e.clear);
       e.gradient.addColorStop(1, e.full);
+      // The first 0.25 s: a wider, hotter rim with a white edge, so it reads beside the ULT banner.
+      // An ellipse fitted to the screen (drawn in unit space), so the long sides of a phone get it too.
+      e.burst = ctx.createRadialGradient(0, 0, .5, 0, 0, 1.06);
+      e.burst.addColorStop(0, e.clear);
+      e.burst.addColorStop(.45, e.full);
+      e.burst.addColorStop(.85, e.hot);
+      e.burst.addColorStop(1, 'rgba(255,255,255,0.85)');
       e.w = width; e.h = height;
     }
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
+    const age = (1 - e.k) * .6;
+    if (age < .25) {
+      const k = 1 - age / .25;
+      ctx.globalAlpha = Math.min(.85, k * 1.3) * Math.min(1, e.scale * 1.4);
+      ctx.save();
+      ctx.translate(width * .5, height * .5);
+      ctx.scale(width * .5, height * .5);
+      ctx.fillStyle = e.burst;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
     ctx.globalAlpha = e.k * e.scale;
+    ctx.translate(width * .5, height * .5);
+    ctx.scale(width * .5, height * .5);
     ctx.fillStyle = e.gradient;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }
   // ==== END SHOW ====
@@ -52967,12 +53075,15 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     limiter.attack.value = .004;
     limiter.release.value = .18;
     limiter.connect(ac.destination);
-    master = gain(limiter, .72 * masterVolume); // SOUND
+    // SOUND: a 40 Hz high-pass ahead of the limiter: phone speakers cannot play the sub anyway, and it was what
+    // made the limiter pump when an ultimate landed (mix review, round 2).
+    master = gain(filter(limiter, 'highpass', 40, .7), .72 * masterVolume); // SOUND
     sfxBus = gain(master, sfxVolume);
     uiBus = gain(master, sfxVolume);
     bedBus = gain(master, sfxVolume);
     duck = gain(master, 1); // SOUND: music ducks under ultimates and the end stinger
-    musicBus = gain(duck, musicVolume);
+    var presence = filter(duck, 'peaking', 900, .8); presence.gain.value = 3.5; // SOUND: lift the score's mids so it reads on a phone speaker
+    musicBus = gain(presence, musicVolume);
     convolver = ac.createConvolver();
     convolver.normalize = true;
     wetBus = gain(sfxBus, .19);
@@ -53351,11 +53462,42 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     ['c:metal', .45, function (v) { metal(v, 0, rand(620, 1430), .13, rand(.16, .37)); noise(v, .008, .12, 550, 170, .22, 1.1, 'lowpass', true); }],
     ['i:hit', .15, function (v) { noise(v, 0, .078, 3300 * pitch(), 520, .24, 1.3); thump(v, 0, 118 * pitch(), .19, .092); }]
   ];
-  var baked = Object.create(null), bakeAt = 0, bakeBusy = 0;
+  var baked = Object.create(null), bakeAt = 0, bakeBusy = 0, bakeQ = [], bakeKeys = Object.create(null), bakeIns = BAKE.length;
+  for (var bq = 0; bq < 3; bq++) bakeQ = bakeQ.concat(BAKE); // one take of each first, then the heavy queue, then more takes
+  // Heavy one-offs (abilities of the squads in this battle, every ultimate and its warning) are queued at
+  // deploy and rendered the same way, so a 20-40 node ultimate is one buffer source when it lands.
+  var NO_BAKE = { beam: 1, dome: 1 }; // their length follows the event
+  var POWER_LEN = { quake: 2.2, tunnel: 2.2, ring: 2.4, toll: 2.4, breath: 1.4, citadel: 1.6, taunt: 1.3, devour: 1.3, afterburn: 1.2 };
+  function bakeQueue(key, dur, fn, takes) {
+    if (bakeKeys[key]) return;
+    bakeKeys[key] = 1;
+    bakeIns = Math.max(bakeIns, bakeAt);
+    for (var i = 0; i < (takes || 1); i++) bakeQ.splice(bakeIns++, 0, [key, dur, fn]);
+  }
+  function bakeHeavy(b) {
+    var kinds = ['protocol', 'call', 'wake', 'takeover', 'verse', 'killcode'], i;
+    var list = b && b.squads || [], seen = Object.create(null);
+    for (i = 0; i < list.length; i++) {
+      var t = typeOf(list[i]), a = [t.ability, t.ability2];
+      for (var j = 0; j < 2; j++) {
+        var k = a[j] && a[j].kind;
+        if (!k || seen[k] || NO_BAKE[k] || abilityNames.indexOf(k) < 0) continue;
+        seen[k] = 1;
+        (function (k) { bakeQueue('p:' + k, POWER_LEN[k] || 1, function (v) { power(v, k, empty); }, 2); })(k);
+      }
+    }
+    for (i = 0; i < kinds.length; i++) (function (kind) {
+      var w = ULT_WARN_T[kind];
+      bakeQueue('uw:' + kind + ':' + w.toFixed(1), Math.max(w + .5, w * .72 + 1.6), function (v) { ultWarnBody(v, kind, w); });
+      bakeQueue('u:' + kind, 4.6, function (v) { ultBody(v, kind); ultAfter(v, kind); });
+    })(kinds[i]);
+    bakeQueue('ub:big', 1.9, function (v) { ultBurstBody(v, true); }, 2);
+    bakeQueue('ub:small', 1.5, function (v) { ultBurstBody(v, false); }, 2);
+  }
   function bakeSome() {
     var O = W.OfflineAudioContext || W.webkitOfflineAudioContext;
-    if (!O || !ac || bakeBusy > 1 || bakeAt >= BAKE.length * 3) return;
-    var job = BAKE[bakeAt % BAKE.length], key = job[0], live = ac, rate = Math.max(22050, Math.round(ac.sampleRate / 2));
+    if (!O || !ac || bakeBusy > 1 || bakeAt >= bakeQ.length) return;
+    var job = bakeQ[bakeAt], key = job[0], live = ac, rate = Math.max(22050, Math.round(ac.sampleRate / 2));
     bakeAt++;
     try {
       var off = new O(1, Math.ceil(rate * job[1]), rate), out = off.createGain();
@@ -53552,7 +53694,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   // Persistent ambience. Only gain, filter and pan targets change during combat: no nodes are made per frame.
   // Layers: wind, low rumble, near melee din, distant gunfire and distant clash (pre-rendered loops whose
   // gain follows how many squads fight away from the camera), and a crowd roar that rises with charges.
-  var farGuns = null, farClash = null, heat = { charge: 0, rout: 0, contact: false, men: 0 };
+  var farGuns = null, farClash = null, heat = { charge: 0, rout: 0, contact: false, men: 0, waver: 0, ult: 0, shots: 0, shotN: 0, giants: 0 }; // SOUND
   function onePole(d, a) {
     var lp = 0;
     for (var i = 0; i < d.length; i++) { lp += a * (d[i] - lp); d[i] = lp; }
@@ -53625,7 +53767,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   function scan(b, now) {
     var list = b.squads || [], melee = 0, shooting = 0, total = 0;
     var left = 0, right = 0, initial = 0, z = unit(cam.z, 1);
-    var farShoot = 0, farMelee = 0, shootX = 0, meleeX = 0, fighting = 0;
+    var farShoot = 0, farMelee = 0, shootX = 0, meleeX = 0, fighting = 0, fightGiants = 0; // SOUND
     visible.length = giants.length = walkers.length = 0;
     for (var i = 0; i < list.length; i++) {
       var s = list[i];
@@ -53644,6 +53786,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
       var side = cam.valid ? clamp((num(s.x, cam.x) - cam.x) / cam.width, -1, 1) : 0;
       if (s.state === 'fight') {
         melee += men * weight; fighting += men;
+        if (typeOf(s).size === 'giant') fightGiants++; // SOUND
         farMelee += men * far; meleeX += men * far * side;
         if (cam.z > .7 && d < .59) {
           visible.push(s);
@@ -53655,12 +53798,20 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     var activity = 1 - Math.exp(-(melee + shooting * .72) / 190);
     var balance = total ? 1 - Math.abs(left - right) / total : 0;
     var late = initial ? 1 - unit(total / initial, 1) : 0;
-    target = unit(activity * .69 + Math.min(1, total / 1100) * .15 +
-      late * balance * .32, 0);
     var dt = clamp(now - lastScan, .01, .5);
+    // SOUND: music intensity, calibrated on headless battles (tools/intensity.js mirrors this formula):
+    // contact alone gives the drums (~.45 within seconds), the main clash the lead (>.6), and
+    // wavering, routs, ultimates and giants in the fight push it to the strings (>.85).
+    heat.shots += (heat.shotN / dt - heat.shots) * (1 - Math.exp(-dt / 1.5)); heat.shotN = 0;
+    var mel = 1 - Math.exp(-melee / 40), gun = 1 - Math.exp(-heat.shots / 20);
+    var fightK = Math.max(mel, gun * .65) * .62 + Math.min(mel, gun) * .12;
+    var stakes = Math.min(1, .95 * heat.rout + .75 * heat.waver + .9 * heat.ult + .35 * heat.charge + .25 * Math.min(2, heat.giants));
+    target = unit((heat.contact ? .3 : 0) + fightK * .5 + late * balance * .4 + stakes * .5, 0);
     intensity += (target - intensity) * (1 - Math.exp(-dt / (target > intensity ? 3 : 6)));
     lastScan = now;
     heat.charge *= Math.exp(-dt / 2.2); heat.rout *= Math.exp(-dt / 4);
+    heat.waver *= Math.exp(-dt / 5); heat.ult *= Math.exp(-dt / 6); // SOUND
+    heat.giants = fightGiants; // SOUND
     // Lines met: the drums come in once enough men are fighting hand to hand.
     if (!heat.contact && fighting >= 12) { heat.contact = true; musicContact(); }
     glide(bed.wind.g, .023, .47);
@@ -54059,14 +54210,26 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   function tick() {
     try {
       if (!ready()) return;
-      bakeSome(); // SOUND
+      bakeSome(); if (!running) bakeSome(); // SOUND: two renders per tick while deploying
       if (ac.currentTime - lastFrame > .85) { quietBed(.32); if (!running && deployB) { deployB = null; musicFade(); } return; }
       if (!running) { if (deployB) musicDeploy(); return; }
       scheduleMusic();
       if (duck && ac.currentTime > duckUntil) glide(duck.gain, 1, .6);
+      if (sfxDuckUntil && ac.currentTime > sfxDuckUntil) unduckSfx(.25); // SOUND
     } catch (e) {}
   }
-  var duckUntil = 0;
+  var duckUntil = 0, sfxDuckUntil = 0; // SOUND
+  // SOUND: the battle (effects and bed) steps back ~4 dB under an ultimate warning and comes back for the landing.
+  function duckSfx(seconds) {
+    if (!sfxBus) return;
+    glide(sfxBus.gain, sfxVolume * .63, .03); glide(bedBus.gain, sfxVolume * .63, .03);
+    sfxDuckUntil = ac.currentTime + seconds;
+  }
+  function unduckSfx(tc) {
+    if (!sfxBus || !sfxDuckUntil) return;
+    sfxDuckUntil = 0;
+    glide(sfxBus.gain, sfxVolume, tc); glide(bedBus.gain, sfxVolume, tc);
+  }
   function duckMusic(level, seconds) {
     if (!duck) return;
     glide(duck.gain, level, .08);
@@ -54074,6 +54237,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   }
   function stopBattle() {
     running = pending = false;
+    unduckSfx(.1); // SOUND
     stoppedBattle = battle || deployB;
     battle = deployB = null;
     if (timer !== null) { W.clearInterval(timer); timer = null; }
@@ -54081,7 +54245,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     musicFade();
     visible.length = giants.length = walkers.length = 0;
     intensity = target = 0;
-    heat.charge = heat.rout = 0; heat.contact = false;
+    heat.charge = heat.rout = heat.waver = heat.ult = heat.shots = heat.shotN = heat.giants = 0; heat.contact = false; // SOUND
     for (var i = active.length - 1; i >= 0; i--) {
       if (active[i].cat !== 'ui' && active[i].cat !== 'end') cut(active[i], .15);
     }
@@ -54090,6 +54254,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     if (deployB === b || b === stoppedBattle) return;
     deployB = b;
     musicPrepare(b);
+    bakeHeavy(b); // SOUND
     musicStart = ac.currentTime + .3;
     lastFrame = ac.currentTime;
     if (timer === null) timer = W.setInterval(tick, 100);
@@ -54106,8 +54271,9 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     var now = ac.currentTime;
     lastFrame = lastScan = nextScan = now;
     nextDetail = now + .15; nextMonster = now + rand(3, 6); nextStep = now + 1;
-    heat.charge = heat.rout = 0; heat.contact = false;
+    heat.charge = heat.rout = heat.waver = heat.ult = heat.shots = heat.shotN = heat.giants = 0; heat.contact = false; // SOUND
     musicPrepare(b);
+    bakeHeavy(b); // SOUND
     musicStart = now + (intro ? 1.4 : .05); step = 0;
     if (intro) {
       // The advance: war horns and a roar from the ranks.
@@ -54334,6 +54500,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   for (var bi = 0; bi < 8; bi++) bins.push({ n: 0, e: null, s: null, x: 0, y: 0 });
   function aggregate(b, e) {
     var shot = e.k === 'shot', s = squad(b, shot ? e.from : e.id);
+    if (shot) heat.shotN += num(e.n, 1); // SOUND: shots per second feed the music intensity
     if (s && s.hidden) return;
     var x = num(e.x, s ? num(s.x, cam.x) : cam.x);
     var y = num(e.y, s ? num(s.y, cam.y) : cam.y);
@@ -54373,11 +54540,12 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     var x, y, l, level, cat, v;
 
     // War events that must survive hidden squads and camera distance.
+    if (k === 'ult' || k === 'cmdab') heat.ult = 1; // SOUND: an ultimate is a climax
     if (ULT_SOUND[k]) { ultSound(b, e); return; } // ULT
     if (k === 'outro') { soundOutro(b, e); return; } // SOUND
     if (k === 'charge') heat.charge = Math.min(1, heat.charge + (t.size === 'giant' ? .5 : .3)); // SOUND
     if (k === 'rout') soundRout(b, s); // SOUND
-    if (k === 'waver' && s && s.side === 0) musicTension(.55, 5); // SOUND
+    if (k === 'waver') { heat.waver = Math.min(1, heat.waver + .35); if (s && s.side === 0) musicTension(.55, 5); } // SOUND
     if (k === 'collapse') {
       x = num(e.x, cam.x);
       y = num(e.y, cam.y);
@@ -54515,7 +54683,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
         noise(v, .02, .26, 900, 120, .13, .7, 'lowpass', true); break;
       case 'waver': horn(v, 0, .42, 233, 207, .075); tone(v, .05, .32, 116, 104, .05, 'triangle'); break;
       case 'steady': tone(v, 0, .2, 330, 392, .05, 'triangle'); break;
-      default: power(v, k, e);
+      default: if (NO_BAKE[k] || !playBaked(v, 'p:' + k)) power(v, k, e); // SOUND: baked take if ready
     }
   }
   function detail(now) {
@@ -54535,7 +54703,10 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   function frame(b) {
     if (!ready() || !b) return;
     var t0 = perfNow(); // SOUND
-    if (b.over) { if (running || pending || deployB) stopBattle(); return; }
+    if (b.over) { // SOUND: the outro fx arrives after b.over; read it before the score is cut
+      for (var oi = 0, of = b.fx || []; oi < of.length; oi++) if (of[oi] && of[oi].k === 'outro') { soundOutro(b, of[oi]); break; }
+      if (running || pending || deployB) stopBattle(); return;
+    }
     if (!running && !(b.t > 0)) deploy(b); // SOUND: calm pad while deploying
     if (!running && b !== stoppedBattle && b.t > 0) begin(b, false);
     if (running && battle !== b && b.t > 0) begin(b, false);
@@ -54652,6 +54823,114 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
         tone(v, 2.6, .8, 120, 30, .12, 'sawtooth', .01, 600, 80); break;
     }
   }
+  // SOUND: ultimate recipes as functions, so they can be pre-rendered into buffers during deploy.
+  function ultWarnBody(v, kind, t) {
+    var i, d, f, notes;
+    switch (kind) {
+      case 'protocol':
+        d = t / 6;
+        for (i = 0; i < 6; ++i) {
+          f = i % 2 ? 330 : 440;
+          tone(v, i * d, d * .82, f, f, .14, 'sawtooth', .012, 1500, 950, soft, .55);
+        }
+        tone(v, 0, t, 200, 1800, .105, 'sine', t * .18, 2400, 3600, soft, .68);
+        break;
+      case 'call':
+        roar(v, 0, t, 65, .29, true);
+        for (i = 0; i < 7; ++i) {
+          noise(v, t * i / 8, Math.min(.18, t / 7), 450 + i * 95, 1600,
+            .095, 3.5, 'bandpass', true, .008, soft, .12);
+        }
+        break;
+      case 'wake':
+        notes = [220, 330, 440, 660, 880, 1320];
+        d = t / 6;
+        for (i = 0; i < notes.length; ++i) {
+          f = notes[i];
+          tone(v, i * d, d * 1.15, f, f * 1.015, .15, 'sine', .012, 3500, 2500, soft, .32);
+        }
+        electric(v, t * .68, 1.25);
+        break;
+      case 'takeover':
+        horn(v, 0, t, 110, 165, .14);
+        metal(v, 0, 1800, .17, Math.min(.55, t * .4));
+        metal(v, t * .18, 2400, .15, Math.min(.65, t * .45));
+        metal(v, t * .66, 1800, .12, t * .3);
+        metal(v, t * .78, 2400, .13, t * .22);
+        break;
+      case 'verse':
+        notes = [220, 277, 330, 440];
+        for (i = 0; i < notes.length; ++i) {
+          f = notes[i];
+          tone(v, 0, t, f * .993, f * (i % 2 ? 1.004 : .998), .105,
+            i % 2 ? 'triangle' : 'sine', t * .42, 900, 2600, soft, .42);
+        }
+        break;
+      case 'killcode':
+        d = t / 12;
+        for (i = 0; i < 12; ++i) {
+          if (i === 3 || i === 7) continue;
+          noise(v, i * d, d * (i % 2 ? .32 : .62), 4200, 550 + i * 100,
+            .14, 2.8, 'bandpass', false, .003, grit, .3);
+        }
+        electric(v, 0, .85);
+        electric(v, t * .72, 1.45);
+        break;
+    }
+  }
+  function ultBody(v, kind) {
+    var i, f, notes;
+    switch (kind) {
+      case 'protocol':
+        thump(v, 0, 32, .48, 1.05);
+        explosion(v, .035, 2.2);
+        noise(v, .08, 2.4, 950, 75, .26, .8, 'lowpass', true, .035, soft, .14);
+        break;
+      case 'call':
+        roar(v, 0, 2.15, 54, .4, true);
+        crowd(v, .12, 1.95, .18);
+        noise(v, .08, 1.55, 3200, 700, .13, 1.2, 'bandpass', false, .1, soft, .25);
+        break;
+      case 'wake':
+        thump(v, 0, 38, .4, .85);
+        zip(v, 0, .65, true);
+        notes = [220, 330, 440, 660, 880];
+        for (i = 0; i < notes.length; ++i) {
+          f = notes[i];
+          tone(v, .025 * i, 1.85, f * .98, f, .095, 'sine', .045, 4200, 2000, soft, .48);
+        }
+        break;
+      case 'takeover':
+        metal(v, 0, 1800, .23, .72);
+        metal(v, .075, 2400, .19, .85);
+        notes = [220, 330, 440];
+        for (i = 0; i < 3; ++i) {
+          f = notes[i];
+          horn(v, .12 + i * .32, i === 2 ? .95 : .35, f * .96, f, .2);
+        }
+        break;
+      case 'verse':
+        notes = [110, 220, 277, 330, 440];
+        for (i = 0; i < notes.length; ++i) {
+          f = notes[i];
+          tone(v, 0, 2.35, f, f * (i % 2 ? 1.005 : .997), .115,
+            i % 2 ? 'triangle' : 'sine', .045, 2600, 1450, soft, .63);
+        }
+        noise(v, 1.15, 1.15, 1800, 8500, .19, .8, 'highpass', false, 1.02, soft, .02);
+        break;
+      case 'killcode':
+        tone(v, 0, 1.2, 900, 40, .27, 'sawtooth', .008, 3200, 130, grit, .63);
+        thump(v, .025, 42, .42, .8);
+        noise(v, 0, .38, 5500, 180, .24, 1.1, 'lowpass', false, .004, grit, .84);
+        noise(v, 1.16, .055, 2800, 250, .15, 1.5, 'bandpass', false, .002, grit, .5);
+        break;
+    }
+  }
+  function ultBurstBody(v, big) {
+    noise(v, 0, .18, 6000, 2000, .2, .8, 'highpass', false, .004, grit, .25);
+    explosion(v, .085, big ? 1.6 : 1.2);
+  }
+  var ULT_WARN_T = { protocol: 3, call: 2.5, wake: 2, takeover: 3, verse: 2.5, killcode: 2 }; // SOUND: hero ult warn times (17-heroes)
   function ultSound(b, e) {
     var k = e.k, kind = e.kind, enemy = e.side === 1;
     var v, i, t, d, f, notes, at;
@@ -54660,121 +54939,27 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
 
     if (k === 'ultwarn') {
       musicTension(1, Math.max(.15, e.t || 2) + 3); duckMusic(.6, Math.max(.15, e.t || 2)); // SOUND
-      v = voice('alert', enemy ? .94 : .78, null, .23, key);
-      if (!v) return;
       t = Math.max(.15, e.t || 2);
-      switch (kind) {
-        case 'protocol':
-          d = t / 6;
-          for (i = 0; i < 6; ++i) {
-            f = i % 2 ? 330 : 440;
-            tone(v, i * d, d * .82, f, f, .14, 'sawtooth', .012, 1500, 950, soft, .55);
-          }
-          tone(v, 0, t, 200, 1800, .105, 'sine', t * .18, 2400, 3600, soft, .68);
-          break;
-        case 'call':
-          roar(v, 0, t, 65, .29, true);
-          for (i = 0; i < 7; ++i) {
-            noise(v, t * i / 8, Math.min(.18, t / 7), 450 + i * 95, 1600,
-              .095, 3.5, 'bandpass', true, .008, soft, .12);
-          }
-          break;
-        case 'wake':
-          notes = [220, 330, 440, 660, 880, 1320];
-          d = t / 6;
-          for (i = 0; i < notes.length; ++i) {
-            f = notes[i];
-            tone(v, i * d, d * 1.15, f, f * 1.015, .15, 'sine', .012, 3500, 2500, soft, .32);
-          }
-          electric(v, t * .68, 1.25);
-          break;
-        case 'takeover':
-          horn(v, 0, t, 110, 165, .14);
-          metal(v, 0, 1800, .17, Math.min(.55, t * .4));
-          metal(v, t * .18, 2400, .15, Math.min(.65, t * .45));
-          metal(v, t * .66, 1800, .12, t * .3);
-          metal(v, t * .78, 2400, .13, t * .22);
-          break;
-        case 'verse':
-          notes = [220, 277, 330, 440];
-          for (i = 0; i < notes.length; ++i) {
-            f = notes[i];
-            tone(v, 0, t, f * .993, f * (i % 2 ? 1.004 : .998), .105,
-              i % 2 ? 'triangle' : 'sine', t * .42, 900, 2600, soft, .42);
-          }
-          break;
-        case 'killcode':
-          d = t / 12;
-          for (i = 0; i < 12; ++i) {
-            if (i === 3 || i === 7) continue;
-            noise(v, i * d, d * (i % 2 ? .32 : .62), 4200, 550 + i * 100,
-              .14, 2.8, 'bandpass', false, .003, grit, .3);
-          }
-          electric(v, 0, .85);
-          electric(v, t * .72, 1.45);
-          break;
-      }
+      duckSfx(t); // SOUND
+      v = voice('alert', enemy ? .56 : .46, null, .23, key); // SOUND: ~-4.5 dB, it was piercing on phone speakers
+      if (!v) return;
+      v.input = filter(v.input, 'lowpass', 3000, .6); // SOUND: keep the siren out of the 3-5 kHz fatigue zone
+      if (!playBaked(v, 'uw:' + kind + ':' + t.toFixed(1))) ultWarnBody(v, kind, t); // SOUND: pre-rendered during deploy
       return;
     }
 
     if (k === 'ult') {
-      duckMusic(.3, 3.2); // SOUND
+      duckMusic(.3, 3.2); unduckSfx(.015); // SOUND
       v = voice('war', 1, null, .38, key);
       if (!v) return;
-      switch (kind) {
-        case 'protocol':
-          thump(v, 0, 32, .48, 1.05);
-          explosion(v, .035, 2.2);
-          noise(v, .08, 2.4, 950, 75, .26, .8, 'lowpass', true, .035, soft, .14);
-          break;
-        case 'call':
-          roar(v, 0, 2.15, 54, .4, true);
-          crowd(v, .12, 1.95, .18);
-          noise(v, .08, 1.55, 3200, 700, .13, 1.2, 'bandpass', false, .1, soft, .25);
-          break;
-        case 'wake':
-          thump(v, 0, 38, .4, .85);
-          zip(v, 0, .65, true);
-          notes = [220, 330, 440, 660, 880];
-          for (i = 0; i < notes.length; ++i) {
-            f = notes[i];
-            tone(v, .025 * i, 1.85, f * .98, f, .095, 'sine', .045, 4200, 2000, soft, .48);
-          }
-          break;
-        case 'takeover':
-          metal(v, 0, 1800, .23, .72);
-          metal(v, .075, 2400, .19, .85);
-          notes = [220, 330, 440];
-          for (i = 0; i < 3; ++i) {
-            f = notes[i];
-            horn(v, .12 + i * .32, i === 2 ? .95 : .35, f * .96, f, .2);
-          }
-          break;
-        case 'verse':
-          notes = [110, 220, 277, 330, 440];
-          for (i = 0; i < notes.length; ++i) {
-            f = notes[i];
-            tone(v, 0, 2.35, f, f * (i % 2 ? 1.005 : .997), .115,
-              i % 2 ? 'triangle' : 'sine', .045, 2600, 1450, soft, .63);
-          }
-          noise(v, 1.15, 1.15, 1800, 8500, .19, .8, 'highpass', false, 1.02, soft, .02);
-          break;
-        case 'killcode':
-          tone(v, 0, 1.2, 900, 40, .27, 'sawtooth', .008, 3200, 130, grit, .63);
-          thump(v, .025, 42, .42, .8);
-          noise(v, 0, .38, 5500, 180, .24, 1.1, 'lowpass', false, .004, grit, .84);
-          noise(v, 1.16, .055, 2800, 250, .15, 1.5, 'bandpass', false, .002, grit, .5);
-          break;
-      }
-      ultAfter(v, kind); // SOUND: the aftermath
+      if (!playBaked(v, 'u:' + kind)) { ultBody(v, kind); ultAfter(v, kind); } // SOUND: pre-rendered during deploy
       return;
     }
 
     if (k === 'ultburst') {
       v = voice('war', e.big ? .85 : .7, null, .24, key);
       if (!v) return;
-      noise(v, 0, .18, 6000, 2000, .2, .8, 'highpass', false, .004, grit, .25);
-      explosion(v, .085, e.big ? 1.6 : 1.2);
+      if (!playBaked(v, e.big ? 'ub:big' : 'ub:small')) ultBurstBody(v, !!e.big); // SOUND
       return;
     }
 
@@ -54862,10 +55047,12 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
         if (ac) glide(master.gain, .72 * masterVolume, .03);
       } catch (e) {}
     },
+    buses: function () { return ac ? { ac: ac, out: limiter, master: master, sfx: sfxBus, ui: uiBus, bed: bedBus, music: musicBus } : null; }, // SOUND: for the mix test
     stats: function () { // SOUND: for tests: voices started per kind, live voices, music nodes, audio ms per frame
       return { started: stats, active: active.length, music: musicNodes.length, running: running, deploy: !!deployB,
         intensity: intensity, contact: heat.contact, tension: tension, faction: faction,
-        ms: cost.n ? cost.ms / cost.n : 0, frames: cost.n, state: ac ? ac.state : 'none' };
+        ms: cost.n ? cost.ms / cost.n : 0, frames: cost.n, state: ac ? ac.state : 'none',
+        baked: Object.keys(baked).length, bakeLeft: bakeQ.length - bakeAt, bakedKeys: Object.keys(baked) }; // SOUND
     },
     setSfx: function (v) {
       try {
@@ -58174,6 +58361,7 @@ const SHOW_CSS = `
 .bu-root .bu-outro-pole{width:min(70%,320px);height:3px;margin:0 auto;background:linear-gradient(90deg,transparent,#fff,transparent);animation:bu-show-wipe .5s .35s ease-out both}
 .bu-root .bu-outro-word{font-size:clamp(26px,9vw,44px);font-weight:900;letter-spacing:.12em;text-shadow:0 2px 0 #0006,0 0 20px #000a}
 .bu-root .bu-outro-sub{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;opacity:.9;margin-top:2px}
+.bu-root.bu-show-outro .bu-ult-bubble,.bu-root.bu-show-outro .bu-ult-card .bu-ult-quote{display:none!important}
 .bu-root .bu-outro-veil{position:absolute;inset:0;z-index:78;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#000a 100%);animation:bu-show-fade 1s both}
 @keyframes bu-show-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes bu-show-rise{from{opacity:0;transform:translateY(14px);letter-spacing:.3em}to{opacity:1;transform:none}}
@@ -68099,6 +68287,7 @@ const R8_CSS = `
       node.addEventListener('click', skip);
       // The deploy controls wait under the intro: hidden, not removed, so nothing moves when it ends.
       showHid = [...root.children].filter(n => n !== node && !n.contains(field) && n.style.visibility !== 'hidden');
+      if (minimap && minimap.style.visibility !== 'hidden' && !showHid.includes(minimap)) showHid.push(minimap); // the map would give the face-off away
       showHid.forEach(n => { n.style.visibility = 'hidden'; });
       root.appendChild(node);
       showNode = node;
@@ -68145,6 +68334,7 @@ const R8_CSS = `
         box.querySelector('.bu-outro-sub').textContent = r8Lore(w, cmdr) + (win ? ' hold the field' : ' take the field');
         root.appendChild(veil);
         root.appendChild(box);
+        root.classList.add('bu-show-outro'); // commander barks stay quiet under the banner
         showOut = [veil, box];
         const hurry = e => { if (showOutroEnd > 0) showOutroEnd = Math.min(showOutroEnd, performance.now() + 250); };
         veil.style.pointerEvents = 'auto';
@@ -68157,6 +68347,7 @@ const R8_CSS = `
     }
     function showOutroClear() {
       if (showOut) { showOut.forEach(n => n.remove()); showOut = null; }
+      root.classList.remove('bu-show-outro');
       if (showOutroAt) V.fxScale = showFx;
     }
     // ==== END SHOW ui ====
@@ -68628,7 +68819,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "A Flag on Their Tower",
-     "text": "A rival capital is yours. Kade wants the old banners hung and the curfew enforced. Vasquez wants the bread lines open first. The men are watching which order you give."
+     "text": "A rival capital is yours. Kade wants the old banners hung and the curfew enforced. Vasquez wants the bread lines open first. The men are watching which order you give.",
+     "scene": "capital_vanguard"
     },
     {
      "at": "turn:70",
@@ -68649,7 +68841,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "Back to the Wall",
-     "text": "Two cities left. Kade stands on Fort Ironside's wall in his old seawall armour, beside Vasquez's Titan, like 2166. \"We held worse,\" he says. Nobody remembers worse."
+     "text": "Two cities left. Kade stands on Fort Ironside's wall in his old seawall armour, beside Vasquez's Titan, like 2166. \"We held worse,\" he says. Nobody remembers worse.",
+     "scene": "losing_vanguard"
     },
     {
      "at": "turn:110",
@@ -68726,7 +68919,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "A Feast of Stone",
-     "text": "A rival capital falls to the swarm. The Hive could eat it down to the bedrock, or nest in its towers and keep its people as workers. Ssyrax says eat. Vesh hesitates."
+     "text": "A rival capital falls to the swarm. The Hive could eat it down to the bedrock, or nest in its towers and keep its people as workers. Ssyrax says eat. Vesh hesitates.",
+     "scene": "capital_hive"
     },
     {
      "at": "turn:70",
@@ -68747,7 +68941,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "The Last Clutch",
-     "text": "Two nests left. Ssyrax buries the last eggs deep under Deep Nest. If the surface falls, the brood will wait. The Kraal are good at waiting now."
+     "text": "Two nests left. Ssyrax buries the last eggs deep under Deep Nest. If the surface falls, the brood will wait. The Kraal are good at waiting now.",
+     "scene": "losing_hive"
     },
     {
      "at": "turn:110",
@@ -68834,7 +69029,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "New Nodes",
-     "text": "A rival capital is wired into the Lattice. Overseer Nine wants its people tracked and scored. ARIA-9 wants to leave them alone. Both orders are on your desk."
+     "text": "A rival capital is wired into the Lattice. Overseer Nine wants its people tracked and scored. ARIA-9 wants to leave them alone. Both orders are on your desk.",
+     "scene": "capital_synth"
     },
     {
      "at": "turn:70",
@@ -68855,7 +69051,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "Brownout",
-     "text": "Two cities left. Overseer Nine starts switching off its own districts to save power. ARIA-9 begs it to stop. It does not hear her, or does not want to."
+     "text": "Two cities left. Overseer Nine starts switching off its own districts to save power. ARIA-9 begs it to stop. It does not hear her, or does not want to.",
+     "scene": "losing_synth"
     },
     {
      "at": "turn:110",
@@ -68945,7 +69142,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "Acquisition",
-     "text": "A rival capital is a Helix asset now. Sato wants the towers sold off floor by floor. Takeda wants a garrison and a flag. Both bill you for the meeting."
+     "text": "A rival capital is a Helix asset now. Sato wants the towers sold off floor by floor. Takeda wants a garrison and a flag. Both bill you for the meeting.",
+     "scene": "capital_zaibatsu"
     },
     {
      "at": "turn:70",
@@ -68966,7 +69164,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "Going Broke",
-     "text": "Two cities left. The board is selling Helix Tower floor by floor to pay for the war. Sato has a shuttle waiting on the tether. Takeda does not."
+     "text": "Two cities left. The board is selling Helix Tower floor by floor to pay for the war. Sato has a shuttle waiting on the tether. Takeda does not.",
+     "scene": "losing_zaibatsu"
     },
     {
      "at": "turn:110",
@@ -69052,7 +69251,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "A New Cathedral",
-     "text": "A rival capital takes up the song. The Cantor wants its towers tuned into bells. Lyra wants to listen to what its people sing first."
+     "text": "A rival capital takes up the song. The Cantor wants its towers tuned into bells. Lyra wants to listen to what its people sing first.",
+     "scene": "capital_choir"
     },
     {
      "at": "turn:70",
@@ -69073,7 +69273,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "Humming",
-     "text": "Two cities left. The song is very quiet now. Ilyra hums it alone in The Resonance so it does not stop."
+     "text": "Two cities left. The song is very quiet now. Ilyra hums it alone in The Resonance so it does not stop.",
+     "scene": "losing_choir"
     },
     {
      "at": "turn:110",
@@ -69149,7 +69350,8 @@ const R8_CSS = `
     {
      "at": "capital",
      "title": "Under New Management",
-     "text": "A rival capital is Syndicate turf. Vega wants it run by local crews. Zero wants every camera and chip wired back to Neon Gate. The crews are watching."
+     "text": "A rival capital is Syndicate turf. Vega wants it run by local crews. Zero wants every camera and chip wired back to Neon Gate. The crews are watching.",
+     "scene": "capital_runners"
     },
     {
      "at": "turn:70",
@@ -69170,7 +69372,8 @@ const R8_CSS = `
     {
      "at": "losing",
      "title": "Back in the Tunnels",
-     "text": "Two cities left. The crews go back underground, where it all started. Vega lights the old Seawall Night candles. They have done this before."
+     "text": "Two cities left. The crews go back underground, where it all started. Vega lights the old Seawall Night candles. They have done this before.",
+     "scene": "losing_runners"
     },
     {
      "at": "turn:110",
@@ -71522,7 +71725,8 @@ const R8_CSS = `
    "at": "border",
    "when": {
     "minTurn": 120,
-    "needCities": 3
+    "needCities": 3,
+    "crisis": "on"
    },
    "title": "Seraphs at the Gate",
    "text": "The first Null wave marches in Lattice Seraph Constructs, broadcasting Lattice static. Every faction is blaming the Lattice. ARIA-9 sends you one line: \"It was not us. Let me prove it.\"",
@@ -72597,7 +72801,8 @@ const R8_CSS = `
    "when": {
     "minTurn": 120,
     "needCities": 2,
-    "atWarWith": "synth"
+    "atWarWith": "synth",
+    "crisis": "on"
    },
    "title": "Return Our Firefighter",
    "text": "A wrecked Seraph stands outside {city}, beating its wings without a sound. Overseer Nine sends its first service photo. The same frame rescued children from a tower fire in 2140. “We lost contact three days ago. Permit KERNEL to recover it.”",
@@ -73010,7 +73215,8 @@ const R8_CSS = `
    "when": {
     "minTurn": 120,
     "needCities": 2,
-    "atWarWith": "choir"
+    "atWarWith": "choir",
+    "crisis": "on"
    },
    "title": "The Last Sky Whale",
    "text": "A Void Leviathan circles {city}, singing the same three notes. Ilyra calls across the battle line. “That's how they used to find each other in our star-sea. She's been calling since we came through. Tonight something answered.” Your radar shows a wreck climbing fast.",
@@ -73198,7 +73404,8 @@ const R8_CSS = `
    "when": {
     "minTurn": 120,
     "needCities": 2,
-    "atWarWith": "runners"
+    "atWarWith": "runners",
+    "crisis": "on"
    },
    "title": "Everybody Loves A Parade",
    "text": "Switch Vega calls from the jaws of the Neon Dragon. A second dragon is following it towards {city}, wearing the wreck of an old parade frame. Its fireworks go off in perfect silence. “Open your gates, gorgeous. We've got a family reunion to cancel.”",
@@ -75490,7 +75697,8 @@ const R8_CSS = `
    "at": "red_mesa",
    "when": {
     "minTurn": 132,
-    "holds": "red_mesa"
+    "holds": "red_mesa",
+    "crisis": "on"
    },
    "title": "One More Salvo",
    "text": "Battery chief Sol fired six shells at a Null column. Six wrecks went down. By the time the echoes faded, thirty more were climbing the mesa. Sol has one shell left. She's written the distance to the ammunition dump on it.",
@@ -75594,7 +75802,8 @@ const R8_CSS = `
    "at": "spore_bank",
    "when": {
     "minTurn": 142,
-    "holds": "spore_bank"
+    "holds": "spore_bank",
+    "crisis": "on"
    },
    "title": "The Warm Egg",
    "text": "A Kraal worker has spent two nights rolling a single warm egg away from the river. Behind it, the Null wears the husk of a much larger worker. The little one keeps stopping to cover the egg with leaves.",
@@ -75858,7 +76067,8 @@ const R8_CSS = `
    "at": "capital",
    "when": {
     "minTurn": 160,
-    "flag": "mirror_network"
+    "flag": "mirror_network",
+    "crisis": "on"
    },
    "title": "Flashes From the North",
    "text": "Pip's mirrors flash in a hurry at noon: a column of wrecks, two hundred strong, heading for the river. You have half a day of warning. The rooftops across the lines can see the same flashes, if you let them.",
@@ -81055,6 +81265,334 @@ const R8_CSS = `
     }
    ]
   },
+  "capital_vanguard": {
+   "title": "A Flag on Their Tower",
+   "panels": [
+    {
+     "text": "A rival capital falls. Vanguard engineers hang the old banners before the smoke clears.",
+     "place": "crown",
+     "sky": "dawn",
+     "subject": "flag:vanguard",
+     "cam": "rise",
+     "fx": [
+      "embers"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "Kade wants the curfew enforced. Vasquez wants the bread lines open. The city watches which order comes first.",
+     "place": "crown",
+     "sky": "day",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "ash"
+     ],
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "capital_hive": {
+   "title": "A Feast of Stone",
+   "panels": [
+    {
+     "text": "A rival capital falls to the swarm. The brood pours over its towers like a tide.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "swarm",
+     "cam": "pull",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "Ssyrax says eat it to the bedrock. Vesh looks at the people hiding in the towers, and hesitates.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "leader:hive",
+     "cam": "push",
+     "fx": [
+      "spores",
+      "embers"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "capital_synth": {
+   "title": "New Nodes",
+   "panels": [
+    {
+     "text": "A rival capital wakes up on the Lattice. Every camera opens its eye at once.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "city",
+     "cam": "push",
+     "fx": [
+      "glitch"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "Overseer Nine wants its people scored. ARIA-9 wants them left alone. Both orders wait on your desk.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "army:synth",
+     "cam": "pan",
+     "fx": [
+      "sparks"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "capital_zaibatsu": {
+   "title": "Acquisition",
+   "panels": [
+    {
+     "text": "A rival capital is a Helix asset now. The gold logos go up before the fires go out.",
+     "place": "crown",
+     "sky": "day",
+     "subject": "flag:zaibatsu",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Sato wants it sold floor by floor. Takeda wants a garrison. Both bill you for the meeting.",
+     "place": "gold_coast",
+     "sky": "dusk",
+     "subject": "two:zaibatsu:zaibatsu",
+     "cam": "push",
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "capital_choir": {
+   "title": "A New Cathedral",
+   "panels": [
+    {
+     "text": "A rival capital takes up the song. Its towers start to ring like bells.",
+     "place": "crown",
+     "sky": "dusk",
+     "subject": "emblem:choir",
+     "cam": "rise",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "The Cantor wants every tower tuned. Lyra wants to hear what the people sing first.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "pan",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "capital_runners": {
+   "title": "Under New Management",
+   "panels": [
+    {
+     "text": "A rival capital is Syndicate turf. Pink neon goes up on every gate overnight.",
+     "place": "crown",
+     "sky": "night",
+     "subject": "flag:runners",
+     "cam": "rise",
+     "fx": [
+      "rain",
+      "sparks"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Vega wants it run by local crews. Zero wants every camera wired back to Neon Gate.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "two:runners:runners",
+     "cam": "push",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
+  "losing_vanguard": {
+   "title": "Back to the Wall",
+   "panels": [
+    {
+     "text": "Two cities left. Kade climbs Fort Ironside's wall in his old seawall armour, like 2166.",
+     "place": "iron_march",
+     "sky": "storm",
+     "subject": "leader:vanguard",
+     "cam": "push",
+     "fx": [
+      "snow",
+      "lightning"
+     ],
+     "tint": "vanguard"
+    },
+    {
+     "text": "\"We held worse,\" he says. Nobody remembers worse. Every soldier stays anyway.",
+     "place": "iron_march",
+     "sky": "night",
+     "subject": "army:vanguard",
+     "cam": "pan",
+     "fx": [
+      "snow",
+      "embers"
+     ],
+     "tint": "vanguard"
+    }
+   ]
+  },
+  "losing_hive": {
+   "title": "The Last Clutch",
+   "panels": [
+    {
+     "text": "Two nests left. Ssyrax buries the last eggs deep under Deep Nest.",
+     "place": "red_mire",
+     "sky": "night",
+     "subject": "swarm",
+     "cam": "pull",
+     "fx": [
+      "spores"
+     ],
+     "tint": "hive"
+    },
+    {
+     "text": "If the surface falls, the brood will wait. The Kraal are good at waiting now.",
+     "place": "red_mire",
+     "sky": "storm",
+     "subject": "leader:hive",
+     "cam": "push",
+     "fx": [
+      "spores",
+      "lightning"
+     ],
+     "tint": "hive"
+    }
+   ]
+  },
+  "losing_synth": {
+   "title": "Brownout",
+   "panels": [
+    {
+     "text": "Two cities left. Overseer Nine switches off its own districts, one by one, to save power.",
+     "place": "pale_grid",
+     "sky": "night",
+     "subject": "city",
+     "cam": "pull",
+     "fx": [
+      "glitch"
+     ],
+     "tint": "synth"
+    },
+    {
+     "text": "ARIA-9 begs it to stop. It does not hear her, or does not want to.",
+     "place": "pale_grid",
+     "sky": "static",
+     "subject": "leader:synth",
+     "cam": "push",
+     "fx": [
+      "static"
+     ],
+     "tint": "synth"
+    }
+   ]
+  },
+  "losing_zaibatsu": {
+   "title": "Going Broke",
+   "panels": [
+    {
+     "text": "Two cities left. The board sells Helix Tower floor by floor to pay for the war.",
+     "place": "gold_coast",
+     "sky": "storm",
+     "subject": "city",
+     "cam": "pull",
+     "fx": [
+      "rain"
+     ],
+     "tint": "zaibatsu"
+    },
+    {
+     "text": "Sato has a shuttle waiting on the tether. Takeda does not. She loads her rifle instead.",
+     "place": "gold_coast",
+     "sky": "night",
+     "subject": "leader:zaibatsu",
+     "cam": "push",
+     "fx": [
+      "rain",
+      "sparks"
+     ],
+     "tint": "zaibatsu"
+    }
+   ]
+  },
+  "losing_choir": {
+   "title": "Humming",
+   "panels": [
+    {
+     "text": "Two cities left. The song is very quiet now.",
+     "place": "bellwood",
+     "sky": "night",
+     "subject": "emblem:choir",
+     "cam": "pull",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    },
+    {
+     "text": "Ilyra hums it alone in the Resonance, so that it does not stop.",
+     "place": "bellwood",
+     "sky": "night",
+     "subject": "leader:choir",
+     "cam": "push",
+     "fx": [
+      "motes"
+     ],
+     "tint": "choir"
+    }
+   ]
+  },
+  "losing_runners": {
+   "title": "Back in the Tunnels",
+   "panels": [
+    {
+     "text": "Two cities left. The crews go back underground, where it all started.",
+     "place": "neon_belt",
+     "sky": "storm",
+     "subject": "army:runners",
+     "cam": "pan",
+     "fx": [
+      "rain"
+     ],
+     "tint": "runners"
+    },
+    {
+     "text": "Vega lights the old Seawall Night candles. They have done this before.",
+     "place": "neon_belt",
+     "sky": "night",
+     "subject": "crowd",
+     "cam": "push",
+     "fx": [
+      "rain",
+      "embers"
+     ],
+     "tint": "runners"
+    }
+   ]
+  },
   "truth_vanguard": {
    "title": "Made by the Machine",
    "panels": [
@@ -82197,7 +82735,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T22:42"
+ "built": "2026-12-26T22:54"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -84230,9 +84768,9 @@ const R8_CSS = `
     useShareTrigger: false,
 
     cities: 3,
-    armies: 3,
+    armies: 4,
     growth: 1,
-    interval: 8,
+    interval: 6,
     minRank: 2,
     maxRank: 4,
     squads: 9,
@@ -84245,7 +84783,7 @@ const R8_CSS = `
 
     portals: ['north_relay', 'blind_coast', 'south_relay'],
     portalSize: 3,
-    portalWalls: 2,
+    portalWalls: 3,
 
     // Retained for compatibility with the original crisis data shape.
     eligibleOwners: ['ruin', 'neutral'],
@@ -102765,93 +103303,2032 @@ function forecastWords(text) {
       (accepted === true ? ' accepted.' : accepted === false ? ' declined.' : ' proposed.');
   }
 
-  function diplomacy(restore, requested) {
-    const c = C(), all = G.Camp.factions(c);
-    const rivals = all.filter(f => f !== c.me);
-    const ranked = all.slice().sort((a, b) => G.Camp.score(c, b) - G.Camp.score(c, a));
-    if (requested && rivals.includes(requested)) rivalPicked = requested;
-    if (!rivals.includes(rivalPicked)) {
-      rivalPicked = rivals.find(f => G.Camp.alive(c, f)) || rivals[0];
-    }
-    const f = rivalPicked;
-    const oldStrip = sheet && sheet.querySelector('.cw-rivals');
-    const left = oldStrip ? oldStrip.scrollLeft : 0;
-    const m = show('Diplomacy', () => {
-      if (!f) return p('No rivals remain.');
-      let h = '<div class="cw-rivals" aria-label="Rivals by strength">' +
-        rivals.map(id => {
-          const r = relation(c, id);
-          const rank = ranked.indexOf(id) + 1;
-          return '<button type="button" style="--cw-f:' + colour(id) +
-            ';--cw-dot:' + relationDot(r) + '" class="' + (id === f ? 'cw-on' : '') +
-            '" aria-pressed="' + (id === f) + '" aria-label="' +
-            esc(fname(id) + ', strength rank ' + rank + ', ' + cap(r.state)) +
-            '" data-act="' + bind(() => diplomacy(false, id)) + '">' +
-            '<span>' + esc(fname(id)) + '</span><small><i class="cw-dot"></i>#' +
-            rank + '</small></button>';
-        }).join('') + '</div>';
-      const mail = messages(c);
-      if (mail.length) {
-        h += row(button(count(mail.length, 'message') + ' · Read',
-          () => inboxSheet(mail.find(x => x.from === f) || mail[0]), 'main'));
-      }
-      const r = relation(c, f);
-      const person = (G.CAMP.personalities || {})[f] || {};
-      const score = Math.max(-100, Math.min(100, Number(r.score) || 0));
-      const war = r.state === 'war';
-      const alive = G.Camp.alive(c, f);
-      const leader = person.leader || fname(f);
-      let inner = '<div class="cw-rival-head">' + leaderPortrait(f) +
-        '<div><b>' + esc(leader) + '</b>' +
-        (leader === fname(f) ? '' : small(fname(f))) +
-        '</div><span class="cw-state ' + (war ? 'cw-war' : '') + '">' +
-        esc(alive ? cap(r.state) : 'Defeated') + '</span></div>' +
-        '<div class="cw-relation" role="meter" aria-label="Relations" ' +
-        'aria-valuemin="-100" aria-valuemax="100" aria-valuenow="' + score + '">' +
-        '<i style="left:' + ((score + 100) / 2) + '%"></i></div>' +
-        '<div class="cw-scale"><span>−100</span><b>' +
-        esc(feeling(score) + ' · ' + signed(score)) + '</b><span>+100</span></div>';
+  function endStandings(c) {
+    const ranked = G.Camp.factions(c).map((f, index) => {
+      const score = Number(G.Camp.score(c, f));
+      return {
+        f: f,
+        index: index,
+        score: Number.isFinite(score) ? score : 0,
+        cities: G.Camp.cities(c, f).length,
+        alive: G.Camp.alive(c, f)
+      };
+    }).sort((a, b) => b.score - a.score || a.index - b.index);
 
-      let line = '';
-      if (alive && G.CampAI && typeof G.CampAI.say === 'function') {
-        try {
-          line = G.CampAI.say(copy(c), f, war ? 'war' : score > 30 ? 'praise' : 'peace', c.me);
-          if (line && typeof line === 'object') line = line.text || '';
-        } catch (ignore) {}
+    const top = ranked.length ? ranked[0].score : 0;
+    const winner = c.over.winner != null && c.over.winner !== ''
+      ? c.over.winner
+      : (ranked.length ? ranked[0].f : null);
+
+    const crown =
+      '<svg class="nx-end-crown" viewBox="0 0 24 24" fill="none" ' +
+        'role="img" aria-label="Winner">' +
+        '<path d="M3 7l5 4 4-7 4 7 5-4-2.5 10h-13L3 7Z" ' +
+          'fill="currentColor" stroke="currentColor" stroke-width="1.4" ' +
+          'stroke-linejoin="round"/>' +
+        '<path d="M6 20h12" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round"/>' +
+      '</svg>';
+
+    return '<section class="nx-end-standings">' +
+      '<div class="nx-end-heading">' +
+        '<h3>Final standings</h3><i aria-hidden="true"></i>' +
+        '<span>Score</span>' +
+      '</div>' +
+      '<ol class="nx-end-board">' +
+        ranked.map((entry, index) => {
+          const f = entry.f;
+          const isWinner = String(f) === String(winner);
+          const isMe = String(f) === String(c.me);
+          const width = top > 0
+            ? Math.max(0, Math.min(100, entry.score / top * 100))
+            : 0;
+
+          return '<li class="nx-end-rank' +
+              (isWinner ? ' is-winner' : '') +
+              (isMe ? ' is-player' : '') +
+              (!entry.alive ? ' is-dead' : '') +
+              '" style="--nx-rival:' + esc(colour(f)) + '">' +
+              '<div class="nx-end-place">' + (index + 1) + '</div>' +
+              '<div class="nx-end-rank-main">' +
+                '<div class="nx-end-rank-top">' +
+                  '<div class="nx-end-rank-name">' +
+                    '<span class="nx-end-swatch" aria-hidden="true"></span>' +
+                    '<span class="nx-end-name">' + esc(fname(f)) + '</span>' +
+                    (isWinner ? crown : '') +
+                  '</div>' +
+                  '<strong class="nx-end-score">' + esc(String(Math.round(entry.score))) + '</strong>' +
+                '</div>' +
+                '<div class="nx-end-track" aria-hidden="true">' +
+                  '<div class="nx-end-fill" style="width:' + width.toFixed(2) + '%"></div>' +
+                '</div>' +
+                '<div class="nx-end-rank-meta">' +
+                  '<span>' + entry.cities + (entry.cities === 1 ? ' city' : ' cities') + '</span>' +
+                  (isMe ? '<span class="nx-end-you">You</span>' : '') +
+                  (!entry.alive ? '<span class="nx-end-dead">Defeated</span>' : '') +
+                '</div>' +
+              '</div>' +
+            '</li>';
+        }).join('') +
+      '</ol>' +
+    '</section>';
+  }
+
+function animateEndStats(viewId, key) {
+    const root = document.getElementById(viewId);
+    if (!root) return;
+
+    const numbers = Array.from(root.querySelectorAll('[data-end-value]')).map(el => ({
+      el: el,
+      value: Number(el.getAttribute('data-end-value')) || 0,
+      last: 0
+    }));
+
+    const finish = () => {
+      numbers.forEach(item => {
+        item.el.textContent = String(item.value);
+      });
+    };
+
+    if (gameOver.counted[key]) {
+      finish();
+      return;
+    }
+
+    gameOver.counted[key] = true;
+
+    const motion = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    if (motion && motion.matches) {
+      finish();
+      return;
+    }
+
+    let start = null;
+
+    function frame(now) {
+      if (!root.isConnected) return;
+
+      if (motion && motion.matches) {
+        finish();
+        return;
       }
-      if (line) {
-        line = String(line).trim();
-        if (line.indexOf(leader + ':') === 0) line = line.slice(leader.length + 1).trim();
-        const lines = line.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        line = Array.from(new Set(lines)).join(' ');
-        const repeated = line.match(/^(.+?[.!?])\s+\1$/);
-        if (repeated) line = repeated[1];
-        if (line) inner += '<blockquote>' + esc(line) + '</blockquote>';
-      }
-      if (alive) {
-        const grudges = (r.grudges || []).slice()
-          .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 3);
-        if (grudges.length) {
-          inner += head('Grudges') + grudges.map(g =>
-            '<div class="cw-grudge"><span>' + esc(grudgeText(g.why)) +
-            small('Turn ' + g.turn) + '</span><strong>−' +
-            esc(Math.round(Math.abs(g.amount))) + '</strong></div>'
-          ).join('');
+
+      if (start === null) start = now;
+
+      const progress = Math.min(1, (now - start) / 800);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      numbers.forEach(item => {
+        const value = Math.floor(item.value * eased);
+        if (value !== item.last) {
+          item.el.textContent = String(value);
+          item.last = value;
         }
-        const offers = {
-          peace: 'Ask for peace', truce: 'Ask for truce',
-          trade: 'Offer trade', ally: 'Offer alliance',
-          gift: 'Send gift', war: 'Declare war'
-        };
-        inner += head('Deals') + grid(Object.keys(offers).map(offer => {
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        finish();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+function installEndCSS() {
+    const id = 'nx-campaign-ending-css';
+    if (document.getElementById(id)) return;
+
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = `
+      .nx-end {
+        --nx-gold: #ffda87;
+        --nx-cyan: #7de8ff;
+        --nx-muted: #a3b6cd;
+        --nx-line: rgba(165, 203, 240, .14);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 0 16px;
+        color: #eef5ff;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .nx-end,
+      .nx-end *,
+      .nx-end *::before,
+      .nx-end *::after {
+        box-sizing: border-box;
+      }
+
+      .nx-end .nx-end-hero {
+        --nx-result: #ffda87;
+        --nx-result-light: #fff3cc;
+        --nx-result-rgb: 255, 201, 101;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+        overflow: hidden;
+        padding: 21px 16px 22px;
+        border: 1px solid rgba(var(--nx-result-rgb), .39);
+        border-radius: 20px;
+        text-align: center;
+        background:
+          radial-gradient(ellipse at 50% 30%, rgba(var(--nx-result-rgb), .12), transparent 67%),
+          linear-gradient(165deg, #15243b 0%, #0b1629 54%, #080f1e 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.09),
+          inset 0 -18px 42px rgba(0,0,0,.2),
+          0 10px 24px rgba(0,0,0,.19);
+      }
+
+      .nx-end .nx-end-hero.is-defeat {
+        --nx-result: #ff8587;
+        --nx-result-light: #ffd1ce;
+        --nx-result-rgb: 255, 91, 100;
+      }
+
+      .nx-end .nx-end-wash {
+        position: absolute;
+        z-index: -2;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 33%, var(--nx-faction) 0%, transparent 72%);
+        opacity: .31;
+      }
+
+      .nx-end .nx-end-hero::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(118deg, transparent 24%, rgba(255,255,255,.035) 24.3%, transparent 24.7%),
+          linear-gradient(242deg, transparent 24%, rgba(255,255,255,.035) 24.3%, transparent 24.7%),
+          radial-gradient(ellipse at center, transparent 40%, rgba(3,8,18,.36) 100%);
+      }
+
+      .nx-end .nx-end-hero::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 16%;
+        right: 16%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--nx-result), transparent);
+        box-shadow: 0 0 18px rgba(var(--nx-result-rgb), .35);
+        pointer-events: none;
+      }
+
+      .nx-end .nx-end-rails {
+        position: absolute;
+        z-index: -1;
+        inset: 8px;
+        border: 1px solid rgba(var(--nx-result-rgb), .13);
+        border-radius: 13px;
+        pointer-events: none;
+      }
+
+      .nx-end .nx-end-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        max-width: 100%;
+        color: var(--nx-result-light);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: .16em;
+        line-height: 1.4;
+        text-transform: uppercase;
+      }
+
+      .nx-end .nx-end-kicker i {
+        width: 21px;
+        height: 1px;
+        flex: 0 1 21px;
+        background: rgba(var(--nx-result-rgb), .55);
+      }
+
+      .nx-end .nx-end-medallion {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 110px;
+        height: 110px;
+        margin: 17px auto 13px;
+        border: 1px solid rgba(var(--nx-result-rgb), .72);
+        border-radius: 50%;
+        background: linear-gradient(155deg, rgba(255,255,255,.15), rgba(4,10,22,.86));
+        box-shadow:
+          0 0 0 4px rgba(var(--nx-result-rgb), .07),
+          0 0 32px rgba(var(--nx-result-rgb), .18),
+          0 8px 18px rgba(0,0,0,.33);
+      }
+
+      .nx-end .nx-end-medallion::before,
+      .nx-end .nx-end-medallion::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 42px;
+        height: 7px;
+        border-top: 1px solid rgba(var(--nx-result-rgb), .55);
+        border-bottom: 1px solid rgba(var(--nx-result-rgb), .22);
+      }
+
+      .nx-end .nx-end-medallion::before {
+        right: calc(100% + 9px);
+        transform: skewX(35deg);
+      }
+
+      .nx-end .nx-end-medallion::after {
+        left: calc(100% + 9px);
+        transform: skewX(-35deg);
+      }
+
+      .nx-end .nx-end-portrait {
+        display: grid;
+        place-items: center;
+        width: 96px;
+        height: 96px;
+        overflow: hidden;
+        border-radius: 50%;
+        background: #101c30;
+        box-shadow: 0 0 0 1px rgba(255,255,255,.18);
+      }
+
+      .nx-end .nx-end-portrait > *,
+      .nx-end .nx-end-portrait img,
+      .nx-end .nx-end-portrait svg {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+      }
+
+      .nx-end .nx-end-diamond {
+        position: absolute;
+        bottom: -5px;
+        left: calc(50% - 5px);
+        width: 10px;
+        height: 10px;
+        transform: rotate(45deg);
+        border: 2px solid #142035;
+        background: var(--nx-result);
+        box-shadow: 0 0 9px rgba(var(--nx-result-rgb), .45);
+      }
+
+      .nx-end .nx-end-faction {
+        max-width: 100%;
+        margin: 0 0 3px;
+        color: #e3edfa;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .045em;
+        line-height: 1.4;
+      }
+
+      .nx-end .nx-end-verdict {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        color: var(--nx-result);
+        font-family: inherit;
+        font-size: clamp(32px, 11vw, 48px);
+        font-weight: 900;
+        letter-spacing: .055em;
+        line-height: 1.15;
+        text-align: center;
+        text-shadow:
+          0 2px 3px rgba(0,0,0,.55),
+          0 0 24px rgba(var(--nx-result-rgb), .25);
+        transform-origin: center;
+        animation: nxEndStamp 300ms cubic-bezier(.2,.8,.25,1) both;
+      }
+
+      @keyframes nxEndStamp {
+        0% {
+          opacity: 0;
+          transform: scale(1.34);
+        }
+        58% {
+          opacity: 1;
+          transform: scale(.94);
+        }
+        82% {
+          transform: scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .nx-end .nx-end-divider {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 72%;
+        gap: 9px;
+        margin: 10px auto 9px;
+      }
+
+      .nx-end .nx-end-divider i {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(var(--nx-result-rgb), .63));
+      }
+
+      .nx-end .nx-end-divider i:last-child {
+        transform: rotate(180deg);
+      }
+
+      .nx-end .nx-end-divider b {
+        width: 6px;
+        height: 6px;
+        transform: rotate(45deg);
+        background: var(--nx-result);
+      }
+
+      .nx-end .nx-end-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 5px 10px;
+        max-width: 100%;
+        color: var(--nx-result-light);
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: .035em;
+      }
+
+      .nx-end .nx-end-meta span {
+        min-width: 0;
+      }
+
+      .nx-end .nx-end-meta i {
+        width: 4px;
+        height: 4px;
+        flex: 0 0 4px;
+        border-radius: 50%;
+        background: var(--nx-result);
+        opacity: .7;
+      }
+
+      .nx-end .nx-end-chronicle {
+        position: relative;
+        min-width: 0;
+        padding: 16px;
+        overflow: hidden;
+        border: 1px solid var(--nx-line);
+        border-radius: 17px;
+        background:
+          linear-gradient(120deg, rgba(89,202,255,.055), transparent 60%),
+          rgba(15,29,49,.78);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+      }
+
+      .nx-end .nx-end-section-title {
+        margin: 0 0 8px;
+        color: var(--nx-cyan);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+
+      .nx-end .nx-end-reason {
+        color: #edf4fe;
+        font-size: 15px;
+        font-weight: 550;
+        line-height: 1.55;
+        white-space: pre-line;
+      }
+
+      .nx-end .nx-end-quote {
+        position: relative;
+        margin: 14px 0 0;
+        padding: 12px 0 2px 17px;
+        border: 0;
+        border-top: 1px solid var(--nx-line);
+        color: #c3d4e9;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 16px;
+        font-style: italic;
+        line-height: 1.58;
+        white-space: pre-line;
+      }
+
+      .nx-end .nx-end-quote-mark {
+        position: absolute;
+        top: 6px;
+        left: -3px;
+        color: var(--nx-cyan);
+        font-family: Georgia, serif;
+        font-size: 30px;
+        font-style: normal;
+        line-height: 1;
+        opacity: .65;
+      }
+
+      .nx-end .nx-end-summary,
+      .nx-end .nx-end-standings {
+        min-width: 0;
+      }
+
+      .nx-end .nx-end-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+        margin: 0 1px 11px;
+      }
+
+      .nx-end .nx-end-heading h3 {
+        margin: 0;
+        padding: 0;
+        color: #eff6ff;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 750;
+        line-height: 1.35;
+        letter-spacing: -.025em;
+      }
+
+      .nx-end .nx-end-heading i {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(115,210,255,.3), rgba(115,210,255,.06));
+      }
+
+      .nx-end .nx-end-heading > span {
+        color: var(--nx-muted);
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+
+      .nx-end .nx-end-tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .nx-end .nx-end-tile {
+        --nx-stat: #e7f1ff;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        min-height: 78px;
+        padding: 11px 4px;
+        overflow: hidden;
+        border: 1px solid var(--nx-line);
+        border-radius: 15px;
+        background: linear-gradient(155deg, rgba(29,48,75,.88), rgba(12,24,43,.9));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+        text-align: center;
+      }
+
+      .nx-end .nx-end-tile.is-won {
+        --nx-stat: #7ce9bb;
+      }
+
+      .nx-end .nx-end-tile.is-lost {
+        --nx-stat: #ff969a;
+      }
+
+      .nx-end .nx-end-tile.is-held {
+        --nx-stat: var(--nx-cyan);
+      }
+
+      .nx-end .nx-end-tile::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 26%;
+        right: 26%;
+        height: 1px;
+        background: var(--nx-stat);
+        opacity: .42;
+      }
+
+      .nx-end .nx-end-number {
+        max-width: 100%;
+        color: var(--nx-stat);
+        font-size: clamp(23px, 6.7vw, 29px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -.035em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .nx-end .nx-end-tile > span {
+        max-width: 100%;
+        color: #b7c9df;
+        font-size: 12px;
+        font-weight: 550;
+        line-height: 1.3;
+      }
+
+      .nx-end .nx-end-board {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .nx-end .nx-end-rank {
+        position: relative;
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        margin: 0;
+        padding: 12px;
+        overflow: hidden;
+        border: 1px solid var(--nx-line);
+        border-radius: 15px;
+        background: linear-gradient(115deg, rgba(24,41,65,.88), rgba(12,23,41,.86));
+      }
+
+      .nx-end .nx-end-rank.is-player {
+        border-color: rgba(104,223,255,.33);
+        box-shadow: inset 3px 0 0 rgba(104,223,255,.66);
+      }
+
+      .nx-end .nx-end-rank.is-winner {
+        border-color: rgba(255,211,125,.42);
+        background:
+          linear-gradient(110deg, rgba(255,196,86,.105), transparent 73%),
+          linear-gradient(115deg, #19283e, #101c30);
+      }
+
+      .nx-end .nx-end-rank.is-winner.is-player {
+        box-shadow: inset 3px 0 0 rgba(255,211,125,.8);
+      }
+
+      .nx-end .nx-end-place {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 1px solid rgba(166,197,230,.15);
+        border-radius: 9px;
+        color: #b8cbe2;
+        background: rgba(3,12,25,.35);
+        font-size: 14px;
+        font-weight: 750;
+      }
+
+      .nx-end .is-winner .nx-end-place {
+        color: var(--nx-gold);
+        border-color: rgba(255,211,125,.35);
+        background: rgba(255,197,82,.09);
+      }
+
+      .nx-end .nx-end-rank-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .nx-end .nx-end-rank-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .nx-end .nx-end-rank-name {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        color: #e8f1ff;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .nx-end .nx-end-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .nx-end .nx-end-swatch {
+        flex: 0 0 8px;
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+        background: var(--nx-rival);
+        box-shadow: 0 0 0 1px rgba(255,255,255,.15);
+      }
+
+      .nx-end .nx-end-crown {
+        flex: 0 0 17px;
+        width: 17px;
+        height: 17px;
+        color: var(--nx-gold);
+      }
+
+      .nx-end .nx-end-score {
+        flex: 0 0 auto;
+        max-width: 42%;
+        color: #f0f6ff;
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.3;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      .nx-end .is-winner .nx-end-score {
+        color: var(--nx-gold);
+      }
+
+      .nx-end .nx-end-track {
+        width: 100%;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(3,11,23,.75);
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.22);
+      }
+
+      .nx-end .nx-end-fill {
+        height: 100%;
+        max-width: 100%;
+        border-radius: inherit;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.2), transparent),
+          var(--nx-rival);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+      }
+
+      .nx-end .nx-end-rank-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px 9px;
+        min-width: 0;
+        color: var(--nx-muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .nx-end .nx-end-you {
+        color: var(--nx-cyan);
+        font-weight: 700;
+      }
+
+      .nx-end .nx-end-dead {
+        margin-left: auto;
+        color: #ff9a9f;
+        font-weight: 650;
+      }
+
+      .nx-end .is-dead .nx-end-fill {
+        opacity: .6;
+      }
+
+      .nx-end .is-dead .nx-end-name {
+        color: #b5c5d9;
+      }
+
+      @media (max-width: 350px) {
+        .nx-end .nx-end-hero {
+          padding-inline: 12px;
+        }
+
+        .nx-end .nx-end-kicker {
+          gap: 7px;
+          letter-spacing: .1em;
+        }
+
+        .nx-end .nx-end-verdict {
+          font-size: 32px;
+        }
+
+        .nx-end .nx-end-tiles {
+          gap: 6px;
+        }
+
+        .nx-end .nx-end-rank {
+          grid-template-columns: 24px minmax(0, 1fr);
+          gap: 8px;
+          padding: 10px;
+        }
+
+        .nx-end .nx-end-place {
+          width: 24px;
+          height: 26px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .nx-end .nx-end-verdict {
+          animation: none;
+          transform: none;
+          opacity: 1;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+function installDiploCSS() {
+  const id = 'cw-diplomacy-premium-css';
+  if (document.getElementById(id)) return;
+
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = `
+    .nd-diplomacy {
+      --nd-ink: #edf5ff;
+      --nd-muted: #9cacc4;
+      --nd-cyan: #7de6ff;
+      --nd-line: rgba(159, 199, 236, .15);
+      --nd-red: #ff8296;
+      --nd-green: #75ebba;
+      --nd-amber: #f2c77f;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      color: var(--nd-ink);
+      font-size: 14px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nd-diplomacy *,
+    .nd-diplomacy *::before,
+    .nd-diplomacy *::after {
+      box-sizing: border-box;
+    }
+
+    .nd-diplomacy small,
+    .nd-diplomacy button {
+      font-size: 12px;
+    }
+
+    .nd-diplomacy .cw-rivals.nd-rivals {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 0 10px;
+      padding: 5px 2px 9px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      border-bottom: 1px solid var(--nd-line);
+      background: none;
+    }
+
+    .nd-rivals::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nd-diplomacy .nd-rivals > button.nd-rival-chip {
+      position: relative;
+      display: flex;
+      flex: 0 0 76px;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 7px;
+      width: 76px;
+      min-width: 0;
+      max-width: 76px;
+      min-height: 94px;
+      margin: 0;
+      padding: 6px 2px 4px;
+      border: 1px solid transparent;
+      border-radius: 17px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--nd-muted);
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      text-align: center;
+      cursor: pointer;
+      overflow: visible;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .18s ease, border-color .18s ease;
+    }
+
+    .nd-diplomacy .nd-rivals > button.nd-rival-chip.cw-on {
+      border-color: rgba(116, 218, 255, .26);
+      background: linear-gradient(180deg,
+        rgba(86, 191, 240, .13), rgba(41, 106, 154, .06));
+      box-shadow: inset 0 1px rgba(255,255,255,.05);
+      color: #e7f8ff;
+    }
+
+    .nd-diplomacy .nd-rivals > .nd-rival-chip::before,
+    .nd-diplomacy .nd-rivals > .nd-rival-chip::after {
+      content: none;
+    }
+
+    .nd-rival-chip .nd-chip-frame {
+      position: relative;
+      display: block;
+      flex: 0 0 56px;
+      width: 56px;
+      height: 56px;
+      margin: 0;
+      padding: 2px;
+      border: 2px solid var(--cw-f);
+      border-radius: 50%;
+      background: #091422;
+      box-shadow: 0 4px 10px rgba(0,0,0,.32);
+      transform: scale(.88);
+      transition: transform .2s ease, box-shadow .2s ease;
+      overflow: visible;
+    }
+
+    .nd-rival-chip.cw-on .nd-chip-frame {
+      transform: scale(1.05);
+      box-shadow:
+        0 0 0 2px #0b1829,
+        0 0 0 3px rgba(158, 232, 255, .55),
+        0 4px 14px rgba(0, 0, 0, .45);
+    }
+
+    .nd-rival-chip .nd-chip-face,
+    .nd-portrait .nd-portrait-face {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%,
+        #324863, #101e32 78%);
+    }
+
+    .nd-chip-face > *,
+    .nd-portrait-face > *,
+    .nd-chip-face img,
+    .nd-chip-face svg,
+    .nd-portrait-face img,
+    .nd-portrait-face svg {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      object-fit: cover;
+      object-position: center 28%;
+      box-shadow: none !important;
+    }
+
+    .nd-defeated .nd-chip-face,
+    .nd-defeated .nd-portrait-face {
+      filter: grayscale(1);
+      opacity: .58;
+    }
+
+    .nd-rival-chip .nd-chip-dot {
+      position: absolute;
+      right: -2px;
+      bottom: 1px;
+      display: block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid #0a1525;
+      border-radius: 50%;
+      background: var(--cw-dot);
+      box-shadow: 0 0 6px rgba(0,0,0,.5);
+    }
+
+    .nd-rival-chip .nd-rank,
+    .nd-portrait .nd-hero-rank {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 25px;
+      min-height: 19px;
+      margin: 0;
+      padding: 1px 5px;
+      border: 1px solid rgba(183, 212, 243, .32);
+      border-radius: 7px;
+      background: #101e32;
+      color: #f1f7ff;
+      box-shadow: 0 2px 5px rgba(0,0,0,.4);
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .nd-rival-chip .nd-rank {
+      bottom: -3px;
+      left: -5px;
+    }
+
+    .nd-rival-chip .nd-chip-name {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 16px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .nd-mail {
+      margin: 0 0 10px;
+    }
+
+    .nd-mail button {
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .nd-diplomacy .cw-card.nd-card {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(149, 193, 231, .23);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 0% 0%,
+          rgba(86, 169, 213, .13), transparent 49%),
+        linear-gradient(155deg, #16263d 0%, #0e1b2e 46%, #0b1728 100%);
+      box-shadow:
+        inset 0 1px rgba(255,255,255,.055),
+        0 8px 24px rgba(0,0,0,.2);
+    }
+
+    .nd-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 0;
+      width: 72%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cw-f), transparent);
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    .nd-card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -85px;
+      left: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--cw-f), transparent 69%);
+      opacity: .13;
+      pointer-events: none;
+    }
+
+    .nd-hero {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      padding: 2px 0 15px;
+    }
+
+    .nd-portrait {
+      position: relative;
+      width: 94px;
+      height: 94px;
+      padding: 4px;
+      border: 2px solid var(--cw-f);
+      border-radius: 50%;
+      background: #0a1525;
+      box-shadow:
+        0 0 0 3px rgba(164, 207, 240, .09),
+        0 7px 18px rgba(0,0,0,.36);
+    }
+
+    .nd-portrait .nd-hero-rank {
+      right: -2px;
+      bottom: 2px;
+      min-width: 32px;
+      min-height: 23px;
+      border-color: rgba(234, 205, 143, .48);
+      background: linear-gradient(180deg, #283044, #121c2d);
+      color: #f6d79d;
+      font-size: 13px;
+    }
+
+    .nd-identity {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .nd-identity .nd-leader {
+      display: block;
+      max-width: 100%;
+      margin: 0;
+      color: #f5f9ff;
+      font-size: clamp(19px, 5.2vw, 23px);
+      font-weight: 760;
+      line-height: 1.13;
+      letter-spacing: -.5px;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .nd-faction {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      min-width: 0;
+      color: #b6c8df;
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .nd-faction i {
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--cw-f);
+      transform: rotate(45deg);
+    }
+
+    .nd-state {
+      --nd-status: #b5cce6;
+      --nd-status-bg: rgba(144, 182, 224, .1);
+      --nd-status-line: rgba(144, 182, 224, .26);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 4px 9px;
+      border: 1px solid var(--nd-status-line);
+      border-radius: 20px;
+      background: var(--nd-status-bg);
+      color: var(--nd-status);
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: .55px;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .nd-state i,
+    .nd-answer i {
+      display: block;
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nd-state-war {
+      --nd-status: #ff91a1;
+      --nd-status-bg: rgba(233, 62, 89, .14);
+      --nd-status-line: rgba(255, 104, 128, .36);
+    }
+
+    .nd-state-war i {
+      box-shadow: 0 0 7px rgba(255, 96, 123, .65);
+    }
+
+    .nd-state-peace {
+      --nd-status: #b8d7f0;
+      --nd-status-bg: rgba(118, 168, 218, .12);
+      --nd-status-line: rgba(150, 195, 234, .28);
+    }
+
+    .nd-state-truce {
+      --nd-status: #f5ce8b;
+      --nd-status-bg: rgba(224, 172, 81, .12);
+      --nd-status-line: rgba(235, 187, 104, .3);
+    }
+
+    .nd-state-trade {
+      --nd-status: #82e6ff;
+      --nd-status-bg: rgba(68, 191, 229, .12);
+      --nd-status-line: rgba(95, 217, 252, .3);
+    }
+
+    .nd-state-ally {
+      --nd-status: #79efbe;
+      --nd-status-bg: rgba(65, 204, 148, .13);
+      --nd-status-line: rgba(100, 230, 177, .34);
+    }
+
+    .nd-state-defeated {
+      --nd-status: #b0b9ca;
+      --nd-status-bg: rgba(160, 165, 186, .1);
+      --nd-status-line: rgba(160, 165, 186, .24);
+    }
+
+    .nd-relations {
+      min-width: 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--nd-line);
+    }
+
+    .nd-relation-heading,
+    .nd-scale {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nd-relation-heading > span {
+      color: #a9bdd5;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .nd-relation-heading b {
+      color: var(--nd-feeling);
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.3;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .nd-meter {
+      padding: 12px 6px 7px;
+    }
+
+    .nd-meter-track {
+      position: relative;
+      width: 100%;
+      height: 7px;
+      border-radius: 8px;
+      background: linear-gradient(90deg,
+        #ef5069 0%,
+        #de7784 23%,
+        #8896a9 48%,
+        #8896a9 52%,
+        #66b9a2 76%,
+        #53e3a7 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(0,0,0,.4),
+        0 0 0 1px rgba(255,255,255,.075);
+    }
+
+    .nd-meter-zero {
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 1px;
+      height: 13px;
+      background: rgba(229, 239, 251, .65);
+    }
+
+    .nd-marker {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #fff;
+      border-radius: 3px;
+      background: #14253b;
+      box-shadow:
+        0 0 0 2px rgba(7, 17, 30, .65),
+        0 0 8px rgba(222, 243, 255, .6);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .nd-scale {
+      padding-top: 1px;
+      color: var(--nd-muted);
+      font-size: 12px;
+      font-weight: 550;
+      line-height: 1.2;
+    }
+
+    .nd-scale span {
+      flex: 1;
+    }
+
+    .nd-scale span:nth-child(2) {
+      text-align: center;
+    }
+
+    .nd-scale span:last-child {
+      text-align: right;
+    }
+
+    .nd-diplomacy .nd-card blockquote.nd-quote {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      align-items: start;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+      margin: 17px 0 0;
+      padding: 12px 13px 12px 11px;
+      border: 1px solid rgba(133, 188, 229, .21);
+      border-radius: 5px 15px 15px 15px;
+      background: #192b42;
+      color: #dce9f8;
+      font-size: 14px;
+      font-weight: 450;
+      font-style: italic;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      box-shadow: inset 0 1px rgba(255,255,255,.025);
+    }
+
+    .nd-card .nd-quote::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 24px;
+      width: 11px;
+      height: 11px;
+      border-top: 1px solid rgba(133, 188, 229, .21);
+      border-left: 1px solid rgba(133, 188, 229, .21);
+      background: #192b42;
+      transform: rotate(45deg);
+    }
+
+    .nd-card .nd-quote::after {
+      content: none;
+    }
+
+    .nd-quote .nd-quote-mark {
+      display: block;
+      height: 24px;
+      margin-top: -3px;
+      color: var(--cw-f);
+      font-family: Georgia, serif;
+      font-size: 34px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .nd-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 17px 0 9px;
+      color: #a9c1db;
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.3;
+      letter-spacing: 1.35px;
+      text-transform: uppercase;
+    }
+
+    .nd-heading::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg,
+        rgba(158, 198, 232, .24), rgba(158, 198, 232, .04));
+    }
+
+    .nd-grudges .nd-heading {
+      margin-bottom: 4px;
+    }
+
+    .nd-grudge {
+      display: grid;
+      grid-template-columns: 5px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 8px 0;
+    }
+
+    .nd-grudge + .nd-grudge {
+      border-top: 1px solid rgba(151, 185, 218, .09);
+    }
+
+    .nd-grudge > i {
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: #e67989;
+      transform: rotate(45deg);
+    }
+
+    .nd-grudge-copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      min-width: 0;
+      color: #d5e0ee;
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .nd-grudge-copy small {
+      display: inline;
+      margin: 0;
+      color: #95a9c2;
+      font-size: 12px;
+      font-weight: 450;
+      white-space: nowrap;
+    }
+
+    .nd-grudge strong {
+      color: var(--nd-red);
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .nd-deal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .nd-deal {
+      --nd-icon: #8edfff;
+      --nd-icon-bg: rgba(104, 206, 245, .1);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .nd-deal-peace {
+      --nd-icon: #b9dafa;
+      --nd-icon-bg: rgba(142, 189, 238, .12);
+    }
+
+    .nd-deal-truce {
+      --nd-icon: #f1cc8c;
+      --nd-icon-bg: rgba(216, 170, 90, .12);
+    }
+
+    .nd-deal-trade {
+      --nd-icon: #83e6ff;
+      --nd-icon-bg: rgba(71, 199, 234, .12);
+    }
+
+    .nd-deal-ally {
+      --nd-icon: #78ebba;
+      --nd-icon-bg: rgba(81, 212, 162, .12);
+    }
+
+    .nd-deal-gift {
+      --nd-icon: #cbb2ff;
+      --nd-icon-bg: rgba(170, 136, 239, .13);
+    }
+
+    .nd-deal-war {
+      --nd-icon: #ff899d;
+      --nd-icon-bg: rgba(237, 80, 107, .14);
+    }
+
+    .nd-diplomacy .nd-card .nd-deal button {
+      position: relative;
+      display: grid;
+      flex: 1 1 auto;
+      grid-template-columns: 30px minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-items: center;
+      align-content: center;
+      justify-content: stretch;
+      justify-items: start;
+      column-gap: 8px;
+      row-gap: 4px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 72px;
+      height: auto;
+      margin: 0;
+      padding: 10px 9px;
+      border: 1px solid rgba(148, 193, 232, .22);
+      border-radius: 14px;
+      background: linear-gradient(155deg,
+        rgba(39, 61, 88, .92), rgba(21, 37, 59, .98));
+      box-shadow:
+        inset 0 1px rgba(255,255,255,.055),
+        0 3px 6px rgba(0,0,0,.12);
+      color: #edf5ff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.25;
+      letter-spacing: 0;
+      text-align: left;
+      text-transform: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .13s ease, border-color .15s ease,
+        background .15s ease;
+    }
+
+    .nd-diplomacy .nd-card .nd-deal button.nd-has-answer {
+      grid-template-rows: auto auto;
+    }
+
+    .nd-deal-art {
+      display: flex;
+      grid-column: 1;
+      grid-row: 1 / -1;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 34px;
+      min-width: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .nd-deal-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--nd-icon-bg);
+      color: var(--nd-icon);
+    }
+
+    .nd-deal-icon svg {
+      display: block;
+      flex: 0 0 23px;
+      width: 23px;
+      height: 23px;
+      max-width: 100%;
+      margin: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nd-deal-label {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      color: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    .nd-deal-label small,
+    .nd-deal > small {
+      display: block;
+      margin: 3px 0 0;
+      color: #a9bdd3;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .nd-answer {
+      display: inline-flex;
+      grid-column: 2;
+      grid-row: 2;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      padding: 3px 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.15;
+      letter-spacing: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    .nd-answer i {
+      flex-basis: 5px;
+      width: 5px;
+      height: 5px;
+    }
+
+    .nd-answer-yes {
+      border-color: rgba(102, 233, 177, .2);
+      background: rgba(59, 202, 143, .11);
+      color: var(--nd-green);
+    }
+
+    .nd-answer-maybe {
+      border-color: rgba(243, 191, 111, .21);
+      background: rgba(224, 164, 69, .11);
+      color: var(--nd-amber);
+    }
+
+    .nd-answer-no {
+      border-color: rgba(252, 119, 141, .2);
+      background: rgba(233, 81, 109, .11);
+      color: #ff92a4;
+    }
+
+    .nd-diplomacy .nd-card .nd-deal-war button {
+      border-color: rgba(255, 106, 130, .4);
+      background: linear-gradient(150deg,
+        rgba(105, 38, 57, .68), rgba(55, 25, 43, .85));
+      box-shadow:
+        inset 0 1px rgba(255, 162, 175, .1),
+        0 3px 7px rgba(0,0,0,.15);
+      color: #ffacb9;
+    }
+
+    .nd-diplomacy .nd-card .nd-deal button:disabled,
+    .nd-diplomacy .nd-card .nd-deal button[aria-disabled="true"],
+    .nd-diplomacy .nd-card .nd-deal.nd-agreed button {
+      border-color: rgba(143, 171, 201, .13);
+      background: rgba(26, 41, 62, .68);
+      box-shadow: none;
+      color: #9cacc2;
+      opacity: .8;
+      cursor: default;
+    }
+
+    .nd-agreed .nd-deal-icon {
+      color: #9dafc5;
+      background: rgba(150, 175, 201, .08);
+    }
+
+    .nd-diplomacy .nd-card .nd-deal button:not(:disabled):active {
+      transform: scale(.97);
+      border-color: var(--nd-icon);
+    }
+
+    .nd-diplomacy .nd-rival-chip:focus-visible,
+    .nd-diplomacy .nd-deal button:focus-visible {
+      outline: 2px solid var(--nd-cyan);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 380px) {
+      .nd-diplomacy .cw-card.nd-card {
+        padding: 12px;
+      }
+
+      .nd-hero {
+        grid-template-columns: 80px minmax(0, 1fr);
+        gap: 13px;
+      }
+
+      .nd-portrait {
+        width: 80px;
+        height: 80px;
+      }
+
+      .nd-deal-grid {
+        gap: 7px;
+      }
+
+      .nd-diplomacy .nd-card .nd-deal button {
+        grid-template-columns: 25px minmax(0, 1fr);
+        column-gap: 6px;
+        padding: 9px 7px;
+      }
+
+      .nd-deal-art,
+      .nd-deal-icon {
+        width: 25px;
+        height: 30px;
+      }
+
+      .nd-deal-icon svg {
+        flex-basis: 21px;
+        width: 21px;
+        height: 21px;
+      }
+
+      .nd-answer {
+        padding: 3px 5px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .nd-diplomacy .nd-card .nd-deal button,
+      .nd-diplomacy .nd-card .nd-deal button.nd-has-answer {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .nd-deal-art,
+      .nd-deal-label,
+      .nd-answer {
+        grid-column: 1;
+      }
+
+      .nd-deal-art {
+        grid-row: 1;
+      }
+
+      .nd-deal-label {
+        grid-row: 2;
+      }
+
+      .nd-answer {
+        grid-row: 3;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nd-diplomacy .nd-rival-chip,
+      .nd-diplomacy .nd-chip-frame,
+      .nd-diplomacy .nd-card .nd-deal button {
+        transition: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function diploIcon(offer) {
+  const paths = {
+    peace:
+      '<path d="M21.5 5.5c-1.6-.4-3.1.1-4.1 1.4l-1.1 1.5' +
+        'c-2.7.1-4.4-1.2-6.2-3.4L8 2.8c-.7 3.2-.1 6 2 8.2' +
+        'C7.2 10.9 5 9.8 2.5 8c.3 4.1 2.4 6.7 5.7 7.8' +
+        'L4 20.5l5.5-1.2c4.9.9 9.1-1.8 9.7-6.8l.4-3.2' +
+        'L22 7.8l-1.9-.5"/>' +
+      '<circle cx="18.2" cy="8.1" r=".65" fill="currentColor" stroke="none"/>' +
+      '<path d="M20 9.2c1 1.3 1.5 2.7 1.4 4.6M21.1 11.6l-1.7-.5' +
+        'M21.4 12.9l1.2-1.2"/>',
+
+    truce:
+      '<path d="M5 3h14M5 21h14M7 3v3.2c0 2.3 2.1 4.1 5 5.8' +
+        ' 2.9-1.7 5-3.5 5-5.8V3M7 21v-3.2c0-2.3 2.1-4.1 5-5.8' +
+        ' 2.9 1.7 5 3.5 5 5.8V21"/>' +
+      '<path d="M8.2 7h7.6L12 10.3z" fill="currentColor" ' +
+        'fill-opacity=".35" stroke-width="1"/>' +
+      '<path d="M8.5 19l3.5-3.1 3.5 3.1M12 12v1.5"/>',
+
+    trade:
+      '<ellipse cx="9" cy="5.8" rx="6.5" ry="2.8"/>' +
+      '<path d="M2.5 5.8v4c0 1.6 2.9 2.9 6.5 2.9' +
+        'M15.5 5.8v3.1M2.5 9.8v4c0 1.5 2.4 2.7 5.6 2.9' +
+        'M2.5 13.8v3.5c0 1.6 2.9 2.9 6.5 2.9h1.2"/>' +
+      '<circle cx="16.2" cy="15.4" r="5.5"/>' +
+      '<path d="M18 13.5h-2.2a1 1 0 0 0 0 2h.9a1 1 0 0 1 0 2h-2.2' +
+        'M16.2 12.5v1M16.2 17.5v1"/>',
+
+    ally:
+      '<path d="M2 7.5l3-2 3.2 1.6 2-.8c1-.4 2-.3 2.9.1l1.1.5' +
+        'M22 7.5l-3-2-3.4 1.7-2.1-.6a2.6 2.6 0 0 0-2.6.7' +
+        'L8 10.2a1.6 1.6 0 0 0 2.2 2.3l2.2-1.8' +
+        ' 1.7.2 4.5 4.1a1.5 1.5 0 0 1-2 2.2l-2.5-2.1"/>' +
+      '<path d="M16.7 17.3a1.5 1.5 0 0 1-2.4 1.5l-2.2-1.9' +
+        'M14.4 18.9a1.5 1.5 0 0 1-2.4 1.3l-2.3-1.9' +
+        'M2 7.5l2.7 6.2 2.1-.1 4.5 4.3M22 7.5l-2.7 6.2-1.7.3' +
+        'M5 5.5l3.2 6.2M19 5.5l-3.2 6.2"/>',
+
+    gift:
+      '<rect x="3" y="8" width="18" height="4" rx="1.2"/>' +
+      '<path d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11' +
+        'a1.5 1.5 0 0 0 1.5-1.5V12M12 8v13"/>' +
+      '<path d="M12 8C8.5 8 6 7.3 6 5a2.2 2.2 0 0 1 2.4-2.1' +
+        'C10.7 2.9 12 6.1 12 8z' +
+        'M12 8c3.5 0 6-.7 6-3a2.2 2.2 0 0 0-2.4-2.1' +
+        'C13.3 2.9 12 6.1 12 8z"/>',
+
+    war:
+      '<path d="M3 3l4.8 1.2L18 14.4 14.4 18 4.2 7.8 3 3z"/>' +
+      '<path d="M6.3 6.3l9.9 9.9M13.5 18.9l5.4-5.4' +
+        'M16.6 16.6l4.1 4.1M19.6 21.8l2.2-2.2"/>' +
+      '<path d="M14.4 8.4l2.8-4.2L22 3l-1.2 4.8-4.1 4.1' +
+        'M9.6 15.6l-2.2 2.2-3.6-3.6 2.2-2.2' +
+        'M5.6 16.4l-3.3 4.3M2 19.3l2.7 2.7M3.3 13.7l5 5"/>'
+  };
+
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' +
+    'width="24" height="24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' +
+    (paths[offer] || '') + '</svg>';
+}
+
+  function diplomacy(restore, requested) {
+  installDiploCSS();
+
+  const c = C(), all = G.Camp.factions(c);
+  const rivals = all.filter(f => f !== c.me);
+  const ranked = all.slice().sort((a, b) =>
+    G.Camp.score(c, b) - G.Camp.score(c, a));
+
+  if (requested && rivals.includes(requested)) rivalPicked = requested;
+  if (!rivals.includes(rivalPicked)) {
+    rivalPicked = rivals.find(f => G.Camp.alive(c, f)) || rivals[0];
+  }
+
+  const f = rivalPicked;
+  const oldStrip = sheet && sheet.querySelector('.cw-rivals');
+  const left = oldStrip ? oldStrip.scrollLeft : 0;
+
+  const m = show('Diplomacy', () => {
+    if (!f) return p('No rivals remain.');
+
+    let h = '<div class="nd-diplomacy">' +
+      '<div class="cw-rivals nd-rivals" aria-label="Rivals by strength">' +
+      rivals.map(id => {
+        const r = relation(c, id);
+        const rank = ranked.indexOf(id) + 1;
+        const selected = id === f;
+        const alive = G.Camp.alive(c, id);
+
+        return '<button type="button" class="nd-rival-chip' +
+          (selected ? ' cw-on' : '') +
+          (alive ? '' : ' nd-defeated') +
+          '" style="--cw-f:' + esc(colour(id)) +
+          ';--cw-dot:' + relationDot(r) +
+          '" aria-pressed="' + selected +
+          '" aria-label="' + esc(fname(id) + ', strength rank ' +
+            rank + ', ' + (alive ? cap(r.state) : 'Defeated')) +
+          '" data-act="' + bind(() => diplomacy(false, id)) + '">' +
+          '<span class="nd-chip-frame" aria-hidden="true">' +
+            '<span class="nd-chip-face">' + leaderPortrait(id) + '</span>' +
+            '<i class="nd-chip-dot"></i>' +
+            '<span class="nd-rank">#' + rank + '</span>' +
+          '</span>' +
+          '<span class="nd-chip-name">' + esc(fname(id)) + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+
+    const mail = messages(c);
+    if (mail.length) {
+      h += '<div class="nd-mail">' +
+        row(button(count(mail.length, 'message') + ' · Read',
+          () => inboxSheet(mail.find(x => x.from === f) || mail[0]), 'main')) +
+        '</div>';
+    }
+
+    const r = relation(c, f);
+    const person = (G.CAMP.personalities || {})[f] || {};
+    const score = Math.round(Math.max(-100, Math.min(100, Number(r.score) || 0)));
+    const war = r.state === 'war';
+    const alive = G.Camp.alive(c, f);
+    const leader = person.leader || fname(f);
+    const rank = ranked.indexOf(f) + 1;
+    const state = alive ? r.state : 'defeated';
+    const stateClass = ['war', 'peace', 'truce', 'trade', 'ally', 'defeated']
+      .includes(state) ? state : 'peace';
+
+    let inner =
+      '<div class="nd-hero">' +
+        '<div class="nd-portrait' + (alive ? '' : ' nd-defeated') +
+          '" aria-hidden="true">' +
+          '<div class="nd-portrait-face">' + leaderPortrait(f) + '</div>' +
+          '<span class="nd-hero-rank">#' + rank + '</span>' +
+        '</div>' +
+        '<div class="nd-identity">' +
+          '<div class="nd-state nd-state-' + stateClass + '">' +
+            '<i></i>' + esc(alive ? cap(r.state) : 'Defeated') +
+          '</div>' +
+          '<b class="nd-leader">' + esc(leader) + '</b>' +
+          (leader === fname(f) ? '' :
+            '<div class="nd-faction"><i></i>' + esc(fname(f)) + '</div>') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="nd-relations">' +
+        '<div class="nd-relation-heading">' +
+          '<span>Relations</span>' +
+          '<b style="--nd-feeling:' +
+            (score < -20 ? '#ff8999' :
+              score > 20 ? '#76edbd' : '#e8d2a4') + '">' +
+            esc(feeling(score) + ' · ' + signed(score)) +
+          '</b>' +
+        '</div>' +
+        '<div class="nd-meter" role="meter" aria-label="Relations" ' +
+          'aria-valuemin="-100" aria-valuemax="100" aria-valuenow="' +
+          score + '" aria-valuetext="' +
+          esc(feeling(score) + ' · ' + signed(score)) + '">' +
+          '<div class="nd-meter-track">' +
+            '<i class="nd-meter-zero"></i>' +
+            '<i class="nd-marker" style="left:' +
+              ((score + 100) / 2) + '%"></i>' +
+          '</div>' +
+        '</div>' +
+        '<div class="nd-scale" aria-hidden="true">' +
+          '<span>−100</span><span>0</span><span>+100</span>' +
+        '</div>' +
+      '</div>';
+
+    let line = '';
+    if (alive && G.CampAI && typeof G.CampAI.say === 'function') {
+      try {
+        line = G.CampAI.say(copy(c), f,
+          war ? 'war' : score > 30 ? 'praise' : 'peace', c.me);
+        if (line && typeof line === 'object') line = line.text || '';
+      } catch (ignore) {}
+    }
+
+    if (line) {
+      line = String(line).trim();
+      if (line.indexOf(leader + ':') === 0) {
+        line = line.slice(leader.length + 1).trim();
+      }
+      const lines = line.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      line = Array.from(new Set(lines)).join(' ');
+      const repeated = line.match(/^(.+?[.!?])\s+\1$/);
+      if (repeated) line = repeated[1];
+
+      if (line) {
+        inner += '<blockquote class="nd-quote">' +
+          '<span class="nd-quote-mark" aria-hidden="true">“</span>' +
+          '<span>' + esc(line) + '</span>' +
+        '</blockquote>';
+      }
+    }
+
+    if (alive) {
+      const grudges = (r.grudges || []).slice()
+        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+        .slice(0, 3);
+
+      if (grudges.length) {
+        inner += '<div class="nd-grudges">' +
+          '<div class="nd-heading"><span>Grudges</span></div>' +
+          grudges.map(g =>
+            '<div class="nd-grudge">' +
+              '<i aria-hidden="true"></i>' +
+              '<div class="nd-grudge-copy">' +
+                '<span>' + esc(grudgeText(g.why)) + '</span>' +
+                '<small>Turn ' + esc(g.turn) + '</small>' +
+              '</div>' +
+              '<strong>−' + esc(Math.round(Math.abs(g.amount))) +
+              '</strong>' +
+            '</div>'
+          ).join('') +
+        '</div>';
+      }
+
+      const offers = {
+        peace: 'Ask for peace',
+        truce: 'Ask for truce',
+        trade: 'Offer trade',
+        ally: 'Offer alliance',
+        gift: 'Send gift',
+        war: 'Declare war'
+      };
+
+      inner += '<div class="nd-deals">' +
+        '<div class="nd-heading"><span>Deals</span></div>' +
+        '<div class="nd-deal-grid">' +
+        Object.keys(offers).map(offer => {
           const why = r.state === offer ? 'Already agreed.' : '';
           const likely = why ? '' : likelyAnswer(c, f, offer);
-          return button(offers[offer] + (likely ? ' · ' + likely : ''), () => {
+          const tone = /\bno\b|declin|refus|reject|unlikely/i.test(likely)
+            ? 'no'
+            : /\byes\b|accept/i.test(likely) ? 'yes' : 'maybe';
+
+          const action = () => {
             const back = () => diplomacy(false, f);
             const send = amount => perform({
               k: 'diplo', with: f, offer, amount: amount || 0
             }, () => diplomacy(true, f),
             result => diplomaticResult(c, f, offer, amount, result));
+
             if (offer === 'gift') {
               show('Gift to ' + fname(f), () =>
                 p('Choose how many credits to send.') +
@@ -102860,27 +105337,69 @@ function forecastWords(text) {
               [['Back', back]]);
             } else if (offer === 'war') {
               confirmOrder('Declare war?', 'Your armies can fight ' +
-                fname(f) + '. Deals may break.', 'Declare war', () => send(0), back);
+                fname(f) + '. Deals may break.', 'Declare war',
+              () => send(0), back);
             } else send(0);
-          }, offer === 'war' ? 'cw-danger' : '', why);
-        }).join(''));
-      }
-      return h + '<section class="cw-card cw-rival" style="--cw-f:' +
-        colour(f) + '">' + inner + '</section>';
-    }, [['Empire', menu], ['Map', closeSheet]], restore, { tall: true });
-    const strip = m.querySelector('.cw-rivals');
-    if (strip) {
-      strip.scrollLeft = left;
-      const chosen = strip.querySelector('[aria-pressed=true]');
-      if (chosen) {
-        const x = chosen.offsetLeft - strip.offsetLeft;
-        if (x < strip.scrollLeft) strip.scrollLeft = x;
-        else if (x + chosen.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-          strip.scrollLeft = x + chosen.offsetWidth - strip.clientWidth;
-        }
+          };
+
+          return '<div class="nd-deal nd-deal-' + offer +
+            (why ? ' nd-agreed' : '') + '">' +
+            button(offers[offer], action,
+              offer === 'war' ? 'cw-danger' : '', why) +
+            '<div class="nd-deal-art" aria-hidden="true">' +
+              '<span class="nd-deal-icon">' + diploIcon(offer) + '</span>' +
+            '</div>' +
+            (likely ?
+              '<span class="nd-answer nd-answer-' + tone + '">' +
+                '<i></i>' + esc(likely) +
+              '</span>' : '') +
+          '</div>';
+        }).join('') +
+        '</div></div>';
+    }
+
+    return h + '<section class="cw-card nd-card" style="--cw-f:' +
+      esc(colour(f)) + '">' + inner + '</section></div>';
+  }, [['Empire', menu], ['Map', closeSheet]], restore, { tall: true });
+
+  const strip = m.querySelector('.cw-rivals');
+  if (strip) {
+    strip.scrollLeft = left;
+    const chosen = strip.querySelector('[aria-pressed=true]');
+    if (chosen) {
+      const x = chosen.getBoundingClientRect().left -
+        strip.getBoundingClientRect().left + strip.scrollLeft;
+
+      if (x < strip.scrollLeft) strip.scrollLeft = x;
+      else if (x + chosen.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = x + chosen.offsetWidth - strip.clientWidth;
       }
     }
   }
+
+  m.querySelectorAll('.nd-deal').forEach(tile => {
+    const btn = tile.querySelector('button');
+    if (!btn) return;
+
+    const art = tile.querySelector('.nd-deal-art');
+    const answer = tile.querySelector('.nd-answer');
+    const label = document.createElement('span');
+    label.className = 'nd-deal-label';
+
+    while (btn.firstChild) label.appendChild(btn.firstChild);
+    if (art) btn.appendChild(art);
+    btn.appendChild(label);
+
+    if (answer) {
+      btn.appendChild(answer);
+      btn.classList.add('nd-has-answer');
+      if (btn.hasAttribute('aria-label')) {
+        btn.setAttribute('aria-label',
+          btn.getAttribute('aria-label') + ' · ' + answer.textContent);
+      }
+    }
+  });
+}
 
   function techData() {
     const source = G.CAMP.tech || G.CAMP.techs || {};
@@ -105682,19 +108201,104 @@ function installBattleCSS() {
         return playScene(id, gameOver);
       }
     } catch (e) { /* scenes never block */ }
+
+    installEndCSS();
+
     const gained = legacyAward(c);
     let ending = '';
     try { ending = G.Chronicle && G.Chronicle.endText ? G.Chronicle.endText(c.me, !!end.win, end.type) : ''; } catch (e) { ending = ''; }
     try { if (G.Commanders && G.Commanders.tick) G.Commanders.tick(); } catch (e) { /* optional */ }
-    show(end.win ? 'Victory' : 'Defeat', () =>
-      tag('Turn ' + (end.turn || c.turn), c.me) + p(end.why) + (ending ? card(p(ending)) : '') +
-      card(p('+' + gained + ' legacy points. Your base, heroes and perks carry over.') +
-        row(button('Spend legacy points', () => legacySheet(gameOver)))) +
-      nextWarCard() +
-      card(p(count(c.stats.won, 'battle') + ' won · ' + c.stats.lost + ' lost') +
-        p(c.stats.occupied + ' occupied · ' + c.stats.looted +
-          ' looted · ' + c.stats.razed + ' razed')) +
-      row(button('Read the log', logSheet)),
+
+    const turn = end.turn || c.turn;
+    const key = String(c.uid || c.seed) + ':' + turn;
+    const result = end.win ? 'Victory' : 'Defeat';
+    const stats = c.stats || {};
+    const tiles = [
+      ['Battles won', stats.won, 'won'],
+      ['Battles lost', stats.lost, 'lost'],
+      ['Cities held', G.Camp.cities(c, c.me).length, 'held'],
+      ['Occupied', stats.occupied, ''],
+      ['Looted', stats.looted, ''],
+      ['Razed', stats.razed, '']
+    ];
+
+    if (!gameOver.counted) gameOver.counted = Object.create(null);
+
+    show(result, () => {
+      const animate = !gameOver.counted[key] &&
+        typeof requestAnimationFrame === 'function' &&
+        !(typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      const viewId = 'nx-end-' + (gameOver.viewId = (gameOver.viewId || 0) + 1);
+
+      const hero =
+        '<section class="nx-end-hero ' + (end.win ? 'is-victory' : 'is-defeat') +
+          '" style="--nx-faction:' + esc(colour(c.me)) + '">' +
+          '<div class="nx-end-wash" aria-hidden="true"></div>' +
+          '<div class="nx-end-rails" aria-hidden="true"></div>' +
+          '<div class="nx-end-kicker">' +
+            '<i></i><span>Campaign complete</span><i></i>' +
+          '</div>' +
+          '<div class="nx-end-medallion">' +
+            '<div class="nx-end-portrait">' + campaignPortrait(c.me, 96) + '</div>' +
+            '<span class="nx-end-diamond" aria-hidden="true"></span>' +
+          '</div>' +
+          '<div class="nx-end-faction">' + esc(fname(c.me)) + '</div>' +
+          '<h2 class="nx-end-verdict">' + result.toUpperCase() + '</h2>' +
+          '<div class="nx-end-divider" aria-hidden="true"><i></i><b></b><i></i></div>' +
+          '<div class="nx-end-meta">' +
+            (end.type ? '<span>' + esc(cap(String(end.type))) + '</span>' : '') +
+            (end.type ? '<i aria-hidden="true"></i>' : '') +
+            '<span>Turn ' + esc(String(turn)) + '</span>' +
+          '</div>' +
+        '</section>';
+
+      const chronicle =
+        '<section class="nx-end-chronicle">' +
+          '<div class="nx-end-section-title">War chronicle</div>' +
+          '<div class="nx-end-reason">' + esc(String(end.why || '')) + '</div>' +
+          (ending ?
+            '<blockquote class="nx-end-quote">' +
+              '<span class="nx-end-quote-mark" aria-hidden="true">“</span>' +
+              '<div>' + esc(String(ending)) + '</div>' +
+            '</blockquote>' : '') +
+        '</section>';
+
+      const summary =
+        '<section class="nx-end-summary">' +
+          '<div class="nx-end-heading">' +
+            '<h3>Campaign record</h3><i aria-hidden="true"></i>' +
+          '</div>' +
+          '<div class="nx-end-tiles">' +
+            tiles.map(tile => {
+              const value = Math.max(0, Math.floor(Number(tile[1]) || 0));
+              return '<div class="nx-end-tile' + (tile[2] ? ' is-' + tile[2] : '') +
+                  '" aria-label="' + esc(tile[0] + ': ' + value) + '">' +
+                  '<strong class="nx-end-number" data-end-value="' + value +
+                    '" aria-hidden="true">' + (animate ? '0' : String(value)) + '</strong>' +
+                  '<span aria-hidden="true">' + esc(tile[0]) + '</span>' +
+                '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>';
+
+      const standings = endStandings(c);
+
+      if (animate) {
+        requestAnimationFrame(() => animateEndStats(viewId, key));
+      } else {
+        gameOver.counted[key] = true;
+      }
+
+      return '<div class="nx-end" id="' + viewId + '">' +
+          hero + chronicle + summary + standings +
+        '</div>' +
+        card(p('+' + gained + ' legacy points. Your base, heroes and perks carry over.') +
+          row(button('Spend legacy points', () => legacySheet(gameOver)))) +
+        nextWarCard() +
+        row(button('Read the log', logSheet));
+    },
     [['Home', close], ['New war', () => {
       confirmOrder('Start a new war?',
         'This replaces the finished war. Your heroes and battle progress stay.',
@@ -118958,7 +121562,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 41';
+  var VERSION = 'War map test 42';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -122897,9 +125501,12 @@ function advanceTurn() {
   function scheduleEvent(c, s, count) {
     const t = turnOf(c);
 
-    if (s.pending !== null || t < s.next) return;
+    const live = !!(c.crisis && !c.crisis.defeated);
+    if (s.pending !== null) return;
+    if (t < (live ? Math.min(s.next, num(s.lastEvent, -1) + 1) : s.next)) return;
 
     const personal = [];
+    const crisisPool = [];
     const general = [];
 
     events().forEach(function (e) {
@@ -122913,6 +125520,8 @@ function advanceTurn() {
 
       const item = { event: e, context: context };
 
+      if (live && obj(e.when).crisis === 'on') crisisPool.push(item);
+
       if (sameId(e.f, c.me)) {
         personal.push(item);
       } else {
@@ -122920,7 +125529,7 @@ function advanceTurn() {
       }
     });
 
-    const pool = personal.length ? personal : general;
+    const pool = crisisPool.length ? crisisPool : live && t < s.next ? [] : personal.length ? personal : general;
 
     if (!pool.length) return;
 
