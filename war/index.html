@@ -76547,7 +76547,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T07:10"
+ "built": "2026-12-26T07:46"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -82607,7 +82607,7 @@ const R8_CSS = `
     // Each rank costs about half a fresh squad, then more: rank 1 x0.5, rank 2 x0.8, rank 3 x1.1.
     const r = num(q.rank, 0), fresh = recruitPrice(c, a.owner, unit(q.type));
     const cost = { credits: Math.max(40, Math.round(num(fresh.credits, 60) * (.5 + .3 * r))), chips: 6 + 6 * r };
-    let why = num(a.mp, 0) <= 0 ? 'Already moved or drilled this turn.' : lack(c, a.owner, cost);
+    let why = num(a.mp, 0) < moves(c, a.owner) ? 'Drill needs an army that has not moved this turn.' : lack(c, a.owner, cost);
     return { why: why || null, cost, squad: q };
   }
 
@@ -83504,8 +83504,12 @@ const R8_CSS = `
       cities(c).forEach(x => {
         if (x.owner === c.me || x.owner === 'ruin' || x.owner === 'null') return;
         if (x.owner !== 'neutral' && !atWar(c, c.me, x.owner)) return;
-        const p = path(c, a.at, x.id, c.me);
+        // Plan the same safe route the move order will take.
+        const p = path(c, a.at, x.id, c.me, { avoidEnemies: true });
         if (!p || p.nodes.length < 3) return;
+        // Never park next to the target on a hostile city: that would start a different fight.
+        const sx = c.cities[p.nodes[p.nodes.length - 2]];
+        if (sx && sx.owner !== c.me && atWar(c, c.me, sx.owner)) return;
         let score = p.cost + list(x.garrison).length * 0.5 + list(armyAt(c, x.id)).length * 4;
         if (bounty && bounty.city === x.id) score -= 8;
         if (!goal || score < goal.score) goal = { x: x, p: p, score: score };
@@ -83555,8 +83559,9 @@ const R8_CSS = `
     const saving = field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled &&
       lack(c, c.me, musterCost(c, c.me));
     if (saving) {
-      const need = obj(musterCost(c, c.me)).credits;
-      return { text: 'Save credits for another army (' + Math.floor(num(c.res[c.me].credits, 0)) + '/' + Math.ceil(num(need, 0)) + '). End your turn.', act: null, at: null };
+      const need = obj(musterCost(c, c.me)), have = c.res[c.me];
+      const short = ['credits', 'power', 'chips', 'influence'].find(k => num(have[k], 0) < num(need[k], 0)) || 'credits';
+      return { text: 'Save ' + short + ' for another army (' + Math.floor(num(have[short], 0)) + '/' + Math.ceil(num(need[short], 0)) + '). End your turn.', act: null, at: null };
     }
 
 
@@ -89926,10 +89931,238 @@ function cityNameLayer() {
 
   // Region names use hard exclusions for every badge, city and label.
   // Search both axes, then try a smaller label before omitting it.
+  function convoyTint(owner) {
+  const steel = '#8c9bb0';
+
+  try {
+    const source = color(owner);
+    const cache = convoyTint.cache || (convoyTint.cache = new Map());
+    if (cache.has(source)) return cache.get(source);
+
+    let hex = String(source).trim();
+
+    // Normalize CSS colours once, outside the animation loop.
+    if (!/^#[0-9a-f]{6}$/i.test(hex) && pen) {
+      pen.save();
+      try {
+        pen.fillStyle = steel;
+        pen.fillStyle = hex;
+        hex = pen.fillStyle;
+      } finally {
+        pen.restore();
+      }
+    }
+
+    if (/^#[0-9a-f]{3}$/i.test(hex)) {
+      hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] +
+        hex[3] + hex[3];
+    }
+
+    let r, g, b;
+
+    if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
+      const rgb = parseInt(hex.slice(1, 7), 16);
+      r = (rgb >> 16) & 255;
+      g = (rgb >> 8) & 255;
+      b = rgb & 255;
+    } else {
+      const rgb = hex.match(
+        /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i
+      );
+      if (!rgb) return cachePut(cache, source, steel, 32);
+      r = clamp(Number(rgb[1]), 0, 255);
+      g = clamp(Number(rgb[2]), 0, 255);
+      b = clamp(Number(rgb[3]), 0, 255);
+    }
+
+    // Retain the owner's hue while giving logistics a steel base.
+    r = mix(140, r, 0.42);
+    g = mix(155, g, 0.42);
+    b = mix(176, b, 0.42);
+
+    // Cap HSL saturation so bright faction colours stay subdued.
+    const hi = Math.max(r, g, b);
+    const lo = Math.min(r, g, b);
+    const light = (hi + lo) * 0.5;
+    const chroma = hi - lo;
+    const maxChroma = 0.42 * (255 - Math.abs(2 * light - 255));
+
+    if (chroma > maxChroma && chroma > 0) {
+      const k = maxChroma / chroma;
+      r = mix(light, r, k);
+      g = mix(light, g, k);
+      b = mix(light, b, k);
+    }
+
+    const value = (Math.round(r) << 16) |
+      (Math.round(g) << 8) | Math.round(b);
+
+    return cachePut(cache, source,
+      '#' + (0x1000000 + value).toString(16).slice(1), 32);
+  } catch (ignore) {
+    return steel;
+  }
+}
+
+function armyLayer() {
+  if (!layer) return null;
+
+  try {
+    // Owned by the existing screen layer and released with it.
+    let image = layer.armies;
+
+    if (!image) {
+      image = surface(layer.width, layer.height);
+      layer.armies = image;
+    }
+
+    if (image.width !== layer.width) image.width = layer.width;
+    if (image.height !== layer.height) image.height = layer.height;
+
+    const g = image.getContext('2d');
+    if (!g) return null;
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, image.width, image.height);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    g.imageSmoothingEnabled = true;
+
+    return g;
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function prepareBattleReticles(labels) {
+  if (!layer) return;
+
+  layer.battleReticles = null;
+
+  if (!state || !labels.length) return;
+
+  try {
+    const targets = dict();
+    const pending = state.pending;
+    const armies = state.armies || {};
+
+    // Use confirmed pending battles independently of road availability.
+    // A battle can exist even when no incoming chevron fits.
+    if (Array.isArray(pending)) {
+      for (let i = 0; i < pending.length; i++) {
+        const b = pending[i];
+        if (!b) continue;
+
+        let id = nodeId(b.at);
+        if (id == null || !index[id]) {
+          id = nodeId(b.defender && b.defender.city);
+        }
+
+        const n = index[id];
+        if (!n || n.kind !== 'city') continue;
+
+        const attacker = b.attacker;
+        const defender = b.defender;
+        const ref = b.army || b.armyId || b.attackerArmy || b.by ||
+          (attacker && typeof attacker === 'object' ?
+            attacker.army || attacker.id : attacker);
+
+        const army = ref && typeof ref === 'object' ? ref : armies[ref];
+        const owner = (army && army.owner) ||
+          (attacker && attacker.faction) || b.faction || b.owner ||
+          (typeof attacker === 'string' && !army ? attacker : null);
+
+        if (!visible[id] && owner !== state.me &&
+            !(defender && defender.faction === state.me)) continue;
+
+        targets[id] = true;
+      }
+    }
+
+    // Existing attack records already enforce campaign visibility.
+    // A framed or selected siege can also be the open battle subject.
+    for (let i = 0; i < attacks.length; i++) {
+      const a = attacks[i];
+      const n = index[a.to];
+
+      if (!n || n.kind !== 'city') continue;
+
+      if (a.pending || (dimmed &&
+          ((framing && framing.ids.indexOf(n.id) >= 0) ||
+            selectedCity(n.id)))) {
+        targets[n.id] = true;
+      }
+    }
+
+    let list = null;
+
+    for (let i = 0; i < labels.length; i++) {
+      const l = labels[i];
+      if (!targets[l.n.id]) continue;
+
+      const radius = l.r + 6;
+      if (!onScreen(l.x, l.y, radius + 4)) continue;
+
+      if (!list) list = [];
+
+      // Fit a whole number of dashes around the circumference.
+      const count = clamp(Math.round(TAU * radius / 12), 8, 32);
+      const pitch = TAU * radius / count;
+
+      list.push({
+        x: l.x,
+        y: l.y,
+        radius,
+        dash: [pitch * 0.57, pitch * 0.43]
+      });
+    }
+
+    layer.battleReticles = list;
+  } catch (ignore) {
+    layer.battleReticles = null;
+  }
+}
+
+function drawBattleReticles(g, time) {
+  const list = layer && layer.battleReticles;
+  if (!state || !list || !list.length) return;
+
+  g.save();
+  try {
+    const wave = reduced ? 1 :
+      0.5 + 0.5 * Math.cos(TAU * time / PULSE_MS);
+
+    g.lineCap = 'butt';
+    g.lineJoin = 'round';
+    g.lineDashOffset = 0;
+
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+
+      g.setLineDash(p.dash);
+      g.beginPath();
+      g.arc(p.x, p.y, p.radius, 0, TAU);
+      g.closePath();
+
+      // A narrow dark backing separates red from bright territory.
+      g.globalAlpha = 0.68;
+      paint(g, null, '#160b19', 4.5);
+
+      g.globalAlpha = 0.64 + wave * 0.36;
+      paint(g, null, '#ff4d6a', 2.5);
+    }
+  } catch (ignore) {
+    // Battle decoration is independent of the existing attack markers.
+  } finally {
+    g.restore();
+  }
+}
+
   function drawRegions(g, occupied) {
   if (zoom >= 1.6 || !regions.length) return;
 
-  const opacity = clamp((1.6 - zoom) / 0.35, 0, 1);
+  const opacity = 0.30 * clamp((1.6 - zoom) / 0.35, 0, 1);
   const s = scale();
   const nominal = clamp(11.5 + s * 5, 12, 18);
 
@@ -89978,8 +90211,6 @@ function cityNameLayer() {
         const originX = clamp(x, left, right);
         const originY = clamp(y + 19, top, bottom);
 
-        // Bounded centre-out search, at most 49 candidates per pass.
-        // No temporary objects, callbacks or full-viewport grid scans.
         for (let candidate = 0; candidate < 49; candidate++) {
           let px = originX, py = originY;
 
@@ -90042,7 +90273,6 @@ function cityNameLayer() {
         }
       }
 
-      // Never force a region name through a city, icon or badge.
       if (!found) continue;
 
       const tint = r.owner ? color(r.owner) : '#c9d9eb';
@@ -90050,11 +90280,7 @@ function cityNameLayer() {
 
       g.save();
       try {
-        g.globalAlpha = opacity * (r.owner ? 0.84 : 0.57);
-        g.font = '800 ' + size + 'px system-ui,sans-serif';
-        g.lineWidth = 3.2;
-        g.strokeStyle = '#06101e';
-        g.strokeText(label, bestX, py, limit);
+        g.globalAlpha = opacity;
         g.fillStyle = tint;
         g.fillText(label, bestX, py, limit);
 
@@ -90068,12 +90294,17 @@ function cityNameLayer() {
           g.lineTo(bestX, yy + 5);
           g.lineTo(bestX - 9, yy + 3);
           g.closePath();
-          paint(g, tint, INK, 1);
+          paint(g, tint);
         }
 
-        occupied.push({
-          x: bestX, y: bestY, w: bestW, h: bestH
-        });
+        const bounds = r.labelBounds ||
+          (r.labelBounds = { x: 0, y: 0, w: 0, h: 0 });
+
+        bounds.x = bestX;
+        bounds.y = bestY;
+        bounds.w = bestW;
+        bounds.h = bestH;
+        occupied.push(bounds);
       } catch (ignore) {
         // Skip an individual region if its artwork fails.
       } finally {
@@ -91530,70 +91761,113 @@ function cityNameLayer() {
   }
 
   function prepareTrucks() {
-    trucks = [];
-    const lanes = dict();
-    Object.values(state.convoys || {}).forEach(v => {
-      const path = v.path || [];
-      const step = clamp(Math.floor(v.step || 0), 0, Math.max(0, path.length - 1));
-      const a = index[path[step]] || index[v.from];
-      const b = index[path[step + 1]] || index[v.to] || a;
-      if (!a || !b) return;
-      if (v.owner !== state.me && v.partner !== state.me &&
-          !visible[a.id] && !visible[b.id]) return;
-      const x = sx(a.x), y = sy(a.y), X = sx(b.x), Y = sy(b.y);
-      if (Math.max(x, X) < -30 || Math.min(x, X) > width + 30 ||
-          Math.max(y, Y) < -30 || Math.min(y, Y) > height + 30) return;
-      const key = [a.id, b.id].sort().join('|');
-      const lane = lanes[key] || 0;
-      lanes[key] = lane + 1;
-      trucks.push({
-        id: v.id, tint: color(v.owner), x, y, X, Y, lane,
-        angle: Math.atan2(Y - y, X - x),
-        distance: Math.hypot(X - x, Y - y),
-        phase: (hash(v.id) % 1000) / 1000
-      });
+  trucks = [];
+  const lanes = dict();
+
+  Object.values(state.convoys || {}).forEach(v => {
+    const path = v.path || [];
+    const step = clamp(Math.floor(v.step || 0), 0,
+      Math.max(0, path.length - 1));
+    const a = index[path[step]] || index[v.from];
+    const b = index[path[step + 1]] || index[v.to] || a;
+
+    if (!a || !b) return;
+    if (v.owner !== state.me && v.partner !== state.me &&
+        !visible[a.id] && !visible[b.id]) return;
+
+    const x = sx(a.x), y = sy(a.y);
+    const X = sx(b.x), Y = sy(b.y);
+
+    if (Math.max(x, X) < -30 || Math.min(x, X) > width + 30 ||
+        Math.max(y, Y) < -30 || Math.min(y, Y) > height + 30) return;
+
+    const key = [a.id, b.id].sort().join('|');
+    const lane = lanes[key] || 0;
+    lanes[key] = lane + 1;
+
+    const angle = Math.atan2(Y - y, X - x);
+    const distance = Math.hypot(X - x, Y - y);
+    const offset = distance > 1 ?
+      (lane % 2 ? -1 : 1) * (5 + Math.floor(lane / 2) * 13) : 0;
+
+    trucks.push({
+      id: v.id,
+      tint: convoyTint(v.owner),
+      x, y, X, Y, lane, angle, distance,
+      offsetX: -Math.sin(angle) * offset,
+      offsetY: Math.cos(angle) * offset -
+        (distance > 1 ? 0 : 28 + lane * 16),
+      scale: clamp(Math.sqrt(scale() / 0.44), 0.95, 1.25) * 0.85,
+      phase: (hash(v.id) % 1000) / 1000,
+      hit: { kind: 'convoy', id: v.id, x: 0, y: 0, w: 44, h: 44 }
     });
-  }
+  });
+}
 
   function drawTruck(g, v, time) {
-    const moving = v.distance > 1;
-    const t = moving ? 0.31 + (reduced ? 0.5 : (time / 4300 + v.phase) % 1) * 0.38 : 0;
-    const offset = moving ?
-      (v.lane % 2 ? -1 : 1) * (5 + Math.floor(v.lane / 2) * 13) : 0;
-    const x = mix(v.x, v.X, t) - Math.sin(v.angle) * offset;
-    const y = mix(v.y, v.Y, t) + Math.cos(v.angle) * offset -
-      (moving ? 0 : 28 + v.lane * 16);
-    if (!onScreen(x, y, 22)) return;
-    truckHits.push({ kind: 'convoy', id: v.id, x, y, w: 44, h: 44 });
-    g.save();
+  const moving = v.distance > 1;
+  const t = moving ?
+    0.31 + (reduced ? 0.5 : (time / 4300 + v.phase) % 1) * 0.38 : 0;
+
+  const x = mix(v.x, v.X, t) + v.offsetX;
+  const y = mix(v.y, v.Y, t) + v.offsetY;
+
+  if (!onScreen(x, y, 22)) return;
+
+  // Preserve the original touch target and reuse its storage.
+  v.hit.x = x;
+  v.hit.y = y;
+  truckHits.push(v.hit);
+
+  g.save();
+  try {
     g.translate(x, y);
     g.rotate(v.angle);
-    const k = clamp(Math.sqrt(scale() / 0.44), 0.95, 1.25);
-    g.scale(k, k);
+    g.scale(v.scale, v.scale);
+
     if (moving) {
-      g.globalAlpha = 0.5;
+      g.globalAlpha = 0.38;
       line(g, -17, -2, -8, -2, v.tint, 1.4);
       line(g, -14, 2, -8, 2, v.tint, 1);
       g.globalAlpha = 1;
     }
-    box(g, -11, -7, 22, 14, 3, '#040b16', '#263e55', 1);
+
+    box(g, -11, -7, 22, 14, 3, '#101925', '#0e131e', 1 / v.scale);
+
+    // Cargo container.
     g.fillStyle = v.tint;
     g.fillRect(-9, -4.5, 11, 9);
-    poly(g, [3, -4, 6, -4, 10, -1, 10, 4, 3, 4], v.tint);
-    g.fillStyle = '#102338';
+
+    // Separate cab path avoids a temporary points array.
+    g.beginPath();
+    g.moveTo(3, -4);
+    g.lineTo(6, -4);
+    g.lineTo(10, -1);
+    g.lineTo(10, 4);
+    g.lineTo(3, 4);
+    g.closePath();
+    g.fill();
+
+    g.fillStyle = '#17283b';
     g.fillRect(4, -2.5, 2.5, 5);
     g.fillRect(-6, -2.5, 1, 5);
     g.fillRect(-3, -2.5, 1, 5);
-    g.fillStyle = WHITE;
+
+    g.fillStyle = '#d5dfeb';
     g.fillRect(8, -2.5, 1.5, 1.5);
     g.fillRect(8, 1, 1.5, 1.5);
-    [-5, 5].forEach(px => {
-      g.fillStyle = '#020610';
+
+    g.fillStyle = '#020610';
+    for (let px = -5; px <= 5; px += 10) {
       g.fillRect(px - 1.5, -6, 3, 2.5);
       g.fillRect(px - 1.5, 3.5, 3, 2.5);
-    });
+    }
+  } catch (ignore) {
+    // A failed convoy drawing must not interrupt tactical overlays.
+  } finally {
     g.restore();
   }
+}
 
   // Capture notices are anchored in a free space around their city.
   // Their positions are recalculated only when the screen layout changes.
@@ -91889,15 +92163,24 @@ function cityNameLayer() {
   g.globalCompositeOperation = 'source-over';
   g.imageSmoothingEnabled = true;
 
-  // Clear the upper label layer even when show(null) removes the state.
   let names = null;
+  let armies = null;
+
   layer.cityNamesReady = false;
+  layer.armiesReady = false;
+  layer.battleReticles = null;
 
   if (state) {
     try {
       names = cityNameLayer();
     } catch (ignore) {
       names = null;
+    }
+
+    try {
+      armies = armyLayer();
+    } catch (ignore) {
+      armies = null;
     }
 
     drawRoads(g);
@@ -91913,12 +92196,17 @@ function cityNameLayer() {
 
     drawRouteDots(g, occupied);
     prepareAttacks(occupied);
-    drawArmies(g, occupied);
-    drawOdds(g, occupied);
+    prepareBattleReticles(labels);
 
-    // Every eligible city gets its layout opportunity before any region.
-    // The shared occupied collection already contains city and badge boxes.
-    const namePen = names || g;
+    // Preserve placement, hit registration and forecast priority.
+    // Only the destination canvas changes.
+    const armyPen = armies || g;
+    drawArmies(armyPen, occupied);
+    drawOdds(armyPen, occupied);
+
+    if (armies) layer.armiesReady = true;
+
+    const namePen = names || armyPen;
     drawNames(namePen, labels, occupied, true);
     drawNames(namePen, labels, occupied, false);
 
@@ -91996,11 +92284,14 @@ function cityNameLayer() {
   } else if (!pointers.size && (vx || vy)) {
     cx -= vx * dt / scale();
     cy -= vy * dt / scale();
+
     const decay = Math.exp(-dt / 235);
     vx *= decay;
     vy *= decay;
+
     if (Math.abs(vx) < 0.012) vx = 0;
     if (Math.abs(vy) < 0.012) vy = 0;
+
     clampCamera();
     dirty = true;
   }
@@ -92038,6 +92329,21 @@ function cityNameLayer() {
     drawCaptures(ctx, time);
   }
 
+  const separateArmies = !!(state && layer.armiesReady && layer.armies);
+  const hasReticles = !!(state && layer.battleReticles &&
+    layer.battleReticles.length);
+
+  truckHits.length = 0;
+
+  // If the auxiliary canvas is unavailable, the original screen cache
+  // contains the banners. Put trucks underneath that cache.
+  if (!separateArmies) {
+    for (let i = 0; i < trucks.length; i++) {
+      drawTruck(ctx, trucks[i], time);
+    }
+    if (hasReticles) drawBattleReticles(ctx, time);
+  }
+
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(layer, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -92046,15 +92352,30 @@ function cityNameLayer() {
   drawBlackouts(ctx, time);
   drawAttacks(ctx, time);
 
-  truckHits.length = 0;
-  for (let i = 0; i < trucks.length; i++) {
-    drawTruck(ctx, trucks[i], time);
+  if (separateArmies) {
+    for (let i = 0; i < trucks.length; i++) {
+      drawTruck(ctx, trucks[i], time);
+    }
+
+    if (hasReticles) drawBattleReticles(ctx, time);
+
+    // Stationary figures, banners and squad counts cover every convoy.
+    ctx.save();
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(layer.armies, 0, 0);
+    } catch (ignore) {
+      // Keep the remaining map and playback available.
+    } finally {
+      ctx.restore();
+    }
   }
 
+  // Marching banners retain their existing priority.
   drawPlayback(ctx, time);
 
-  // One cached bitmap composite above stationary armies, their figures,
-  // moving banners and convoys. No text measurement or layout here.
   if (state && layer.cityNamesReady && layer.cityNames) {
     ctx.save();
     try {
@@ -92069,7 +92390,6 @@ function cityNameLayer() {
     }
   }
 
-  // Temporary notifications retain their existing topmost priority.
   drawEffects(ctx, time);
 
   let movingTruck = false;
@@ -92086,10 +92406,10 @@ function cityNameLayer() {
       (!reduced && (pulses.length || movingTruck))) {
     requestDraw();
 
-  } else if (!reduced && (attackMarks.length || glitches.length ||
-      blackouts.length || roadFlows.length ||
+  } else if (!reduced && (hasReticles || attackMarks.length ||
+      glitches.length || blackouts.length || roadFlows.length ||
       (state && nullLand.some(cellOnScreen)))) {
-    const delay = attackMarks.length ? 33 :
+    const delay = attackMarks.length || hasReticles ? 33 :
       roadFlows.length ? 50 :
         glitches.length || nullLand.some(cellOnScreen) ? 95 : 145;
 
@@ -92100,6 +92420,7 @@ function cityNameLayer() {
 
   } else if (reduced && pulses.length) {
     let delay = Infinity;
+
     for (let i = 0; i < pulses.length; i++) {
       const p = pulses[i];
       delay = Math.min(delay, Math.max(16, p.start + p.duration - time));
@@ -92109,8 +92430,8 @@ function cityNameLayer() {
       wake = null;
       requestDraw();
     }, Math.ceil(delay));
-    last = 0;
 
+    last = 0;
   } else {
     last = 0;
   }
@@ -93167,10 +93488,204 @@ function cityNameLayer() {
       pct(n) + '%"></i></div>';
   }
 
-  function odds(n) {
-    return '<div class="cw-odds">' + meter(n, 'cw-balance') +
-      '<b>Your odds ' + pct(n) + '%</b></div>';
+  function installCampaignPolish() {
+  if (el('cw-campaign-polish')) return;
+  try {
+    const style = document.createElement('style');
+    style.id = 'cw-campaign-polish';
+    style.textContent = `
+/* Battle odds */
+.cw-sheet .cw-odds{
+ position:relative;display:flex;align-items:center;
+ justify-content:space-between;height:28px;margin:9px 0;
+ padding:0 9px;overflow:hidden;border-radius:7px;
+ background:#e04364;isolation:isolate;
+ box-shadow:0 0 0 1px #ffffff20;
+ font-variant-numeric:tabular-nums
+}
+.cw-sheet .cw-odds::before{
+ content:"";position:absolute;inset:0 auto 0 0;
+ width:var(--cw-split);background:#24d8e8;z-index:-2
+}
+.cw-sheet .cw-odds::after{
+ content:"";position:absolute;top:0;bottom:0;
+ left:clamp(0px,calc(var(--cw-split) - 1px),calc(100% - 2px));
+ width:2px;background:#fff;box-shadow:0 0 4px #ffffffcc;
+ z-index:-1
+}
+.cw-sheet .cw-odds>b,
+.cw-sheet .cw-odds>span{
+ position:relative;inset:auto;display:block;
+ white-space:nowrap;font-size:13px;line-height:18px;
+ letter-spacing:.01em;text-shadow:none;
+ padding:0 4px;border-radius:4px
+}
+.cw-sheet .cw-odds>b{
+ color:#071827;font-weight:850;background:#24d8e8
+}
+.cw-sheet .cw-odds>span{
+ color:#ffe3ea;font-weight:600;background:#80243ed9
+}
+
+/* Forecast */
+.cw-sheet .cw-forecast .cw-outcome-loss{color:#ff6b7a}
+.cw-sheet .cw-forecast .cw-outcome-win{color:#5be3a0}
+.cw-sheet .cw-forecast .cw-outcome-close{color:#f0b95b}
+.cw-sheet .cw-forecast .cw-outcome-loss,
+.cw-sheet .cw-forecast .cw-outcome-win,
+.cw-sheet .cw-forecast .cw-outcome-close{
+ font-weight:750
+}
+
+/* Resource glyphs stay inside the existing value line. */
+#app.cw #top .cw-res b{
+ position:relative;padding-left:17px
+}
+#app.cw #top .cw-res b::before{
+ content:"";position:absolute;left:0;top:50%;
+ width:14px;height:14px;transform:translateY(-50%);
+ background:currentColor;pointer-events:none
+}
+#app.cw #top .cw-res:nth-child(1) b::before{
+ color:#f5c451;
+ clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,
+  6% 76%,6% 24%)
+}
+#app.cw #top .cw-res:nth-child(1) b::after{
+ content:"";position:absolute;left:5px;top:50%;
+ width:4px;height:6px;transform:translateY(-50%);
+ border:1px solid #795018;border-radius:1px;
+ box-sizing:border-box;pointer-events:none
+}
+#app.cw #top .cw-res:nth-child(2) b::before{
+ color:#4df0ff;
+ clip-path:polygon(55% 0,94% 0,65% 39%,96% 39%,
+  25% 100%,40% 56%,6% 56%)
+}
+#app.cw #top .cw-res:nth-child(3) b::before{
+ color:#4be38d;
+ clip-path:polygon(20% 0,32% 0,32% 14%,44% 14%,
+  44% 0,56% 0,56% 14%,68% 14%,68% 0,80% 0,
+  80% 14%,86% 14%,86% 20%,100% 20%,100% 32%,
+  86% 32%,86% 44%,100% 44%,100% 56%,86% 56%,
+  86% 68%,100% 68%,100% 80%,86% 80%,86% 86%,
+  80% 86%,80% 100%,68% 100%,68% 86%,56% 86%,
+  56% 100%,44% 100%,44% 86%,32% 86%,32% 100%,
+  20% 100%,20% 86%,14% 86%,14% 80%,0 80%,
+  0 68%,14% 68%,14% 56%,0 56%,0 44%,14% 44%,
+  14% 32%,0 32%,0 20%,14% 20%,14% 14%,20% 14%)
+}
+#app.cw #top .cw-res:nth-child(3) b::after{
+ content:"";position:absolute;left:5px;top:50%;
+ width:4px;height:4px;background:#124b38;
+ transform:translateY(-50%);pointer-events:none
+}
+#app.cw #top .cw-res:nth-child(4) b::before{
+ color:#b87cff;
+ clip-path:polygon(50% 0,64% 33%,100% 38%,73% 63%,
+  81% 100%,50% 81%,19% 100%,27% 63%,0 38%,36% 33%)
+}
+#app.cw #top .cw-res small{
+ font-size:10px;line-height:1.2
+}
+
+/* Army sheet stance selector */
+.cw-sheet .cw-stance-segments{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:3px;padding:4px;background:#0e1524;
+ border-radius:12px;margin:6px 0 0
+}
+.cw-sheet .cw-stance-segments button{
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:3px;min-width:0;min-height:44px;
+ margin:0;padding:4px 2px;border:1.5px solid transparent;
+ border-radius:8px;background:transparent;
+ box-shadow:none;color:#c5d5e9;font-size:12px;
+ font-weight:600;line-height:1.15
+}
+.cw-sheet .cw-stance-segments button b{
+ display:block;color:inherit;font-size:12px;
+ font-weight:650;line-height:1.15
+}
+.cw-sheet .cw-stance-segments button small{
+ display:block;margin:0;color:#8fa3bf;
+ font-size:10px;font-weight:500;line-height:1.2
+}
+.cw-sheet .cw-stance-segments button.cw-on{
+ background:#143a4a;border-color:#4df0ff;
+ color:#e8fcff;box-shadow:0 0 8px #4df0ff12
+}
+.cw-sheet .cw-stance-segments button.cw-on small{
+ color:#b3dce6
+}
+
+/* Army sheet navigation */
+.cw-sheet .cw-army-nav{
+ display:flex;gap:8px;margin:8px 0 7px;
+ padding-top:8px;border-top:1px solid #24324a
+}
+.cw-sheet .cw-army-nav button{
+ flex:1 1 0;min-width:0;min-height:44px;
+ padding:7px 10px;background:transparent;
+ border:1px solid #3c5070;border-radius:10px;
+ box-shadow:none;color:#d4e4f8;font-size:14px;
+ font-weight:600
+}
+.cw-sheet .cw-army-nav button:active{
+ background:#20334d;border-color:#6685ad
+}
+
+/* Affordable drill */
+.cw-sheet .cw-drill .cw-option button:not(:disabled){
+ background:#173a4a;border:1.5px solid #4df0ff;
+ border-radius:10px;color:#a8f7ff;
+ font-weight:750;padding:7px 16px;
+ box-shadow:0 0 8px #4df0ff12
+}
+.cw-sheet .cw-drill .cw-option button:not(:disabled):active{
+ background:#20546a;color:#fff
+}
+@media(max-width:360px){
+ #app.cw #top .cw-res b{padding-left:15px}
+ #app.cw #top .cw-res b::before{width:12px;height:12px}
+ #app.cw #top .cw-res:nth-child(1) b::after,
+ #app.cw #top .cw-res:nth-child(3) b::after{left:4px}
+ .cw-sheet .cw-stance-segments{gap:2px}
+ .cw-sheet .cw-stance-segments button small{font-size:10px}
+}
+`;
+    document.head.appendChild(style);
+  } catch (ignore) {
+    // Campaign controls remain usable if optional styling is unavailable.
   }
+}
+
+function forecastWords(text) {
+  const label = String(text == null ? '' : text);
+  let cls = '';
+  if (/\b(?:likely loss|almost certain loss|heavy(?: losses)?|high|severe)\b/i.test(label)) {
+    cls = 'cw-outcome-loss';
+  } else if (/\b(?:likely win|easy win)\b/i.test(label)) {
+    cls = 'cw-outcome-win';
+  } else if (/\b(?:close|could go either way)\b/i.test(label)) {
+    cls = 'cw-outcome-close';
+  }
+  return cls ? '<span class="' + cls + '">' + esc(label) + '</span>' : esc(label);
+}
+
+  function odds(n) {
+  const you = pct(n), enemy = 100 - you;
+  try {
+    return '<div class="cw-odds" style="--cw-split:' + you +
+      '%" role="img" aria-label="Battle odds: You ' + you +
+      '%, Enemy ' + enemy + '%">' +
+      '<b aria-hidden="true">You ' + you + '%</b>' +
+      '<span aria-hidden="true">' + enemy + '%</span></div>';
+  } catch (ignore) {
+    return '<div class="cw-odds">' + meter(n, 'cw-balance') +
+      '<b>Your odds ' + you + '%</b></div>';
+  }
+}
 
   function clearGroup(k) {
     Object.keys(actions).forEach(id => {
@@ -94064,21 +94579,28 @@ function cityNameLayer() {
   }
 
   function stanceButtons(a, compact, again) {
-    return stances.map(s => {
-      const current = a.stance === s[0];
-      const fn = () => {
-        if (current) return;
-        perform({ k: 'stance', army: a.id, stance: s[0] }, again,
-          armyName(a) + ' · ' + s[1] + '.');
-      };
-      if (!compact) return button(s[1] + ' · ' + s[3], fn, current ? 'cw-on' : '');
+  return stances.map(s => {
+    const current = a.stance === s[0];
+    const fn = () => {
+      if (current) return;
+      perform({ k: 'stance', army: a.id, stance: s[0] }, again,
+        armyName(a) + ' · ' + s[1] + '.');
+    };
+    if (!compact) {
       return '<button type="button" class="' + (current ? 'cw-on' : '') +
-        '" aria-label="' + s[1] + '" aria-pressed="' + current +
-        '" data-act="' + bind(fn) + '">' +
-        '<span aria-hidden="true">' + s[2] + '</span><b style="display:flex;flex-direction:column;line-height:1.1">' + s[1] +
-        '<small style="font-weight:500;font-size:11px;opacity:.75">' + s[3] + '</small></b></button>';
-    }).join('');
-  }
+        '" aria-pressed="' + current + '" data-act="' + bind(fn) + '">' +
+        '<b>' + esc(s[1]) + '</b>' + small(s[3]) + '</button>';
+    }
+    return '<button type="button" class="' + (current ? 'cw-on' : '') +
+      '" aria-label="' + s[1] + '" aria-pressed="' + current +
+      '" data-act="' + bind(fn) + '">' +
+      '<span aria-hidden="true">' + s[2] +
+      '</span><b style="display:flex;flex-direction:column;line-height:1.1">' +
+      s[1] +
+      '<small style="font-weight:500;font-size:11px;opacity:.75">' +
+      s[3] + '</small></b></button>';
+  }).join('');
+}
 
   function armyCard(a) {
     const c = C(), list = a.squads || [];
@@ -94104,49 +94626,67 @@ function cityNameLayer() {
   }
 
   function armySheet(id, restore) {
-    const c = C(), a = c.armies[id];
-    if (!a) return closeSheet();
-    const mine = a.owner === c.me;
-    const again = r => armySheet(id, r);
-    show(armyName(a), () => {
-      let h = tag(fname(a.owner), a.owner) + tag(place(a.at), a.owner) +
-        p(squadCount(a.squads.length) + ' · ' +
-          (a.stance === 'fort' ? 'Fortify' : a.stance === 'march' ? 'Normal' : cap(a.stance)) + ' · ' + moves(a.mp)) +
-        squads(a.squads);
-      if (!mine) return h;
-      h += head('Stance') + row(stanceButtons(a, false, again));
-      if (c.cities[a.at]) {
-        h += row((c.cities[a.at].owner === c.me ?
+  const c = C(), a = c.armies[id];
+  if (!a) return closeSheet();
+  const mine = a.owner === c.me;
+  const again = r => armySheet(id, r);
+  show(armyName(a), () => {
+    let h = tag(fname(a.owner), a.owner) + tag(place(a.at), a.owner) +
+      p(squadCount(a.squads.length) + ' · ' +
+        (a.stance === 'fort' ? 'Fortify' :
+          a.stance === 'march' ? 'Normal' : cap(a.stance)) +
+        ' · ' + moves(a.mp)) +
+      squads(a.squads);
+    if (!mine) return h;
+
+    h += head('Stance') +
+      '<div class="cw-stance-segments" role="group" aria-label="Stance">' +
+      stanceButtons(a, false, again) + '</div>';
+
+    if (c.cities[a.at]) {
+      h += '<div class="cw-army-nav">' +
+        (c.cities[a.at].owner === c.me ?
           button('Recruit', () => recruitSheet(id)) : '') +
-          button('City', () => citySheet(a.at)));
-        const d = c.cities[a.at].owner === c.me && G.Camp.drillOption ? G.Camp.drillOption(c, a) : null;
-        if (d && d.squad) {
-          h += head('Drill') + option(uname(d.squad.type) + ' to rank ' + ((+d.squad.rank || 0) + 1),
-            price(d.cost) + ' · uses this turn',
-            () => perform({ k: 'drill', army: id }, again, uname(d.squad.type) + ' drilled to rank ' + ((+d.squad.rank || 0) + 1) + '.'),
-            d.why, 'Drill');
-        } else if (d && d.why) h += small(d.why);
-      }
-      h += head('Army orders') + grid(
-        button('Split army', () => splitSheet(id, [])) +
-        button('Merge armies', () => mergeSheet(id)));
-      h += head('Disband a squad');
-      a.squads.forEach(q => {
-        h += option(uname(q.type), pct(q.hp) + '% strength · ' + count(q.rank, 'star'),
-          () => confirmOrder('Disband ' + uname(q.type) + '?',
-            'This squad and its stars will be lost.', 'Disband',
-            () => perform({ k: 'disband', army: id, squad: q.id }, again,
-              uname(q.type) + ' disbanded.'), again),
-          unit(q.type).cls === 'hero' ? 'Your general leads this army.' : '', 'Disband');
-      });
-      return h;
-    }, mine ? [['Close', closeSheet], ['Move', () => selectArmy(id), true]] : null,
-    restore, {
-      places: [a.at], tall: true,
-      cycle: mine ? cycleConfig('army', G.Camp.armies(c, c.me), id,
-        next => armySheet(next)) : null
+        button('City', () => citySheet(a.at)) + '</div>';
+
+      const d = c.cities[a.at].owner === c.me && G.Camp.drillOption ?
+        G.Camp.drillOption(c, a) : null;
+
+      if (d && d.squad) {
+        h += head('Drill') + '<div class="cw-drill">' +
+          option(uname(d.squad.type) + ' to rank ' +
+            ((+d.squad.rank || 0) + 1),
+          price(d.cost) + ' · uses this turn',
+          () => perform({ k: 'drill', army: id }, again,
+            uname(d.squad.type) + ' drilled to rank ' +
+            ((+d.squad.rank || 0) + 1) + '.'),
+          d.why, 'Drill') + '</div>';
+      } else if (d && d.why) h += small(d.why);
+    }
+
+    h += head('Army orders') + grid(
+      button('Split army', () => splitSheet(id, [])) +
+      button('Merge armies', () => mergeSheet(id)));
+
+    h += head('Disband a squad');
+    a.squads.forEach(q => {
+      h += option(uname(q.type),
+        pct(q.hp) + '% strength · ' + count(q.rank, 'star'),
+        () => confirmOrder('Disband ' + uname(q.type) + '?',
+          'This squad and its stars will be lost.', 'Disband',
+          () => perform({ k: 'disband', army: id, squad: q.id }, again,
+            uname(q.type) + ' disbanded.'), again),
+        unit(q.type).cls === 'hero' ?
+          'Your general leads this army.' : '', 'Disband');
     });
-  }
+    return h;
+  }, mine ? [['Close', closeSheet], ['Move', () => selectArmy(id), true]] : null,
+  restore, {
+    places: [a.at], tall: true,
+    cycle: mine ? cycleConfig('army', G.Camp.armies(c, c.me), id,
+      next => armySheet(next)) : null
+  });
+}
 
   function splitSheet(id, chosen, restore) {
     const a = C().armies[id];
@@ -95322,101 +95862,107 @@ function cityNameLayer() {
   }
 
   function battlePrompt(b) {
-    const c = C(), attack = b.attacker.faction === c.me;
-    const mine = attack ? b.attacker : b.defender;
-    const foe = attack ? b.defender : b.attacker;
-    const forecast = G.Camp.forecast(c, b);
-    const chance = attack ? forecast.odds : 1 - forecast.odds;
-    const risk = new Set(forecast.atRisk || []);
-    const canRetreat = attack || !b.defender.city;
-    const city = c.cities[b.defender.city] || c.cities[b.at];
-    const walls = b.siege && b.siege.walls != null ? b.siege.walls :
-      city ? city.walls : 0;
-    const canBesiege = attack && !!city && walls > 0 &&
-      !!(b.defender.city || b.kind === 'siege' || b.siege);
-    lastBattlePlaces = battlePlaces(c, b);
-    lastBattle = b;
+  const c = C(), attack = b.attacker.faction === c.me;
+  const mine = attack ? b.attacker : b.defender;
+  const foe = attack ? b.defender : b.attacker;
+  const forecast = G.Camp.forecast(c, b);
+  const chance = attack ? forecast.odds : 1 - forecast.odds;
+  const risk = new Set(forecast.atRisk || []);
+  const canRetreat = attack || !b.defender.city;
+  const city = c.cities[b.defender.city] || c.cities[b.at];
+  const walls = b.siege && b.siege.walls != null ? b.siege.walls :
+    city ? city.walls : 0;
+  const canBesiege = attack && !!city && walls > 0 &&
+    !!(b.defender.city || b.kind === 'siege' || b.siege);
+  lastBattlePlaces = battlePlaces(c, b);
+  lastBattle = b;
 
-    const controls = [['Retreat', () => {
-      if (!canRetreat) return;
-      confirmOrder('Retreat?', 'Lose 10% strength and give up the field.',
-        'Retreat', () => retreat(b), () => battlePrompt(b), true);
-    }]];
-    if (canBesiege) controls.push(['Besiege', () => {
-      const name = place(city.id);
-      if (perform({ k: 'besiege', army: b.attacker.army }, null,
-        'Siege continues at ' + name + '.')) {
-        if (!blocked(c)) {
-          lastBattle = null;
-          lastBattlePlaces = [];
-          if (report.length) showReport();
-          else focus(city.id);
-        }
+  const controls = [['Retreat', () => {
+    if (!canRetreat) return;
+    confirmOrder('Retreat?', 'Lose 10% strength and give up the field.',
+      'Retreat', () => retreat(b), () => battlePrompt(b), true);
+  }]];
+  if (canBesiege) controls.push(['Besiege', () => {
+    const name = place(city.id);
+    if (perform({ k: 'besiege', army: b.attacker.army }, null,
+      'Siege continues at ' + name + '.')) {
+      if (!blocked(c)) {
+        lastBattle = null;
+        lastBattlePlaces = [];
+        if (report.length) showReport();
+        else focus(city.id);
       }
-    }]);
-    controls.push(['Auto-resolve', () => resolveBattle(b, false)]);
-    controls.push(['Fight', () => resolveBattle(b, true), true]);
-
-    const walled = b.kind === 'siege' && ((c.cities[b.at] || {}).walls > 0 || (b.siege && b.siege.walls > 0));
-    const m = show((walled ? 'Siege of ' : 'Battle for ') + place(b.at), () => {
-      let h = tag(attack ? 'You attack' : 'You defend', mine.faction) +
-        tag(cap(b.terrain), foe.faction) + odds(chance);
-
-      // Keep both forces together, above the longer siege and support notes.
-      h += battleForce(c, mine, 'You', risk) +
-        battleForce(c, foe, 'Enemy', risk);
-
-      // The forecast describes the attacker, including the at-risk list.
-      h += '<div class="cw-forecast"><b>' +
-        esc((attack ? '' : 'Enemy attack · ') + plainOutcome(forecast.outcome, attack)) + '</b>' +
-        '<span>' + esc((attack ? 'Your' : 'Enemy') + ' losses · ' + forecast.losses) +
-        '</span></div>';
-      if (risk.size) {
-        h += '<small class="cw-warn">' +
-          esc((attack ? 'Your' : 'Enemy') +
-            ' red squads may be lost or fall below 30% strength on Auto-resolve.') + '</small>';
-      }
-      try {
-        const mu = G.LORE && G.LORE.matchups && G.LORE.matchups[c.me];
-        const line = mu && (mu[foe.faction] || mu[foe.faction === 'neutral' ? 'neutral' : '']);
-        if (line && (line.say || line.hear)) {
-          h += small([line.say, line.hear].filter(Boolean).join('  ·  '));
-        }
-      } catch (e) { /* lines are optional */ }
-
-      h += '<div class="cw-battle-details">';
-      if (walls > 0) {
-        const defenses = ['Walls ' + walls];
-        if (b.siege && b.siege.gates) defenses.push('Gates ' + b.siege.gates);
-        if (b.siege && b.siege.turrets) defenses.push('Turrets ' + b.siege.turrets);
-        if (b.siege && b.siege.gateOpen) defenses.push('Gate open');
-        h += p(defenses.join(' · '));
-      }
-      if (canBesiege) {
-        h += small('Besiege · Garrison loses 15% strength per turn. Walls lose 1 level every 2 turns. Assault or leave after 4 turns.');
-      }
-      if (b.ambush != null) {
-        h += p(b.ambush === (attack ? 0 : 1) ?
-          'You have the ambush.' : 'They caught you in an ambush.');
-      }
-      h += reinforcements(c, b, forecast, attack ? 0 : 1, risk, 'Your') +
-        reinforcements(c, b, forecast, attack ? 1 : 0, risk, 'Enemy');
-      h += small(canRetreat ?
-        'Retreat loses 10% strength and gives up the field.' :
-        'A city defender cannot retreat.');
-      return h + '</div>';
-    }, controls, false, { tall: true, locked: true, places: lastBattlePlaces });
-
-    m.classList.add('cw-battle-controls');
-    const buttons = m.querySelectorAll('.btns button');
-    buttons[buttons.length - 2].classList.add('cw-auto');
-    if (!canRetreat) buttons[0].disabled = true;
-    if (!G.BattleUI || !G.BattleUI.start || !G.CampBattle || !G.CampBattle.fight) {
-      const fight = buttons[buttons.length - 1];
-      fight.disabled = true;
-      fight.title = 'Live battles are unavailable.';
     }
+  }]);
+  controls.push(['Auto-resolve', () => resolveBattle(b, false)]);
+  controls.push(['Fight', () => resolveBattle(b, true), true]);
+
+  const walled = b.kind === 'siege' &&
+    ((c.cities[b.at] || {}).walls > 0 || (b.siege && b.siege.walls > 0));
+  const m = show((walled ? 'Siege of ' : 'Battle for ') + place(b.at), () => {
+    let h = tag(attack ? 'You attack' : 'You defend', mine.faction) +
+      tag(cap(b.terrain), foe.faction) + odds(chance);
+
+    // Keep both forces together, above the longer siege and support notes.
+    h += battleForce(c, mine, 'You', risk) +
+      battleForce(c, foe, 'Enemy', risk);
+
+    // Resolve the player's perspective before applying forecast colours.
+    const outcome = plainOutcome(forecast.outcome, attack);
+    h += '<div class="cw-forecast"><b>' +
+      (attack ? '' : 'Enemy attack · ') +
+      forecastWords(outcome) + '</b>' +
+      '<span>' + (attack ? 'Your' : 'Enemy') + ' losses · ' +
+      forecastWords(forecast.losses) + '</span></div>';
+
+    if (risk.size) {
+      h += '<small class="cw-warn">' +
+        esc((attack ? 'Your' : 'Enemy') +
+          ' red squads may be lost or fall below 30% strength on Auto-resolve.') +
+        '</small>';
+    }
+    try {
+      const mu = G.LORE && G.LORE.matchups && G.LORE.matchups[c.me];
+      const line = mu && (mu[foe.faction] ||
+        mu[foe.faction === 'neutral' ? 'neutral' : '']);
+      if (line && (line.say || line.hear)) {
+        h += small([line.say, line.hear].filter(Boolean).join('  ·  '));
+      }
+    } catch (e) { /* lines are optional */ }
+
+    h += '<div class="cw-battle-details">';
+    if (walls > 0) {
+      const defenses = ['Walls ' + walls];
+      if (b.siege && b.siege.gates) defenses.push('Gates ' + b.siege.gates);
+      if (b.siege && b.siege.turrets) defenses.push('Turrets ' + b.siege.turrets);
+      if (b.siege && b.siege.gateOpen) defenses.push('Gate open');
+      h += p(defenses.join(' · '));
+    }
+    if (canBesiege) {
+      h += small('Besiege · Garrison loses 15% strength per turn. Walls lose 1 level every 2 turns. Assault or leave after 4 turns.');
+    }
+    if (b.ambush != null) {
+      h += p(b.ambush === (attack ? 0 : 1) ?
+        'You have the ambush.' : 'They caught you in an ambush.');
+    }
+    h += reinforcements(c, b, forecast, attack ? 0 : 1, risk, 'Your') +
+      reinforcements(c, b, forecast, attack ? 1 : 0, risk, 'Enemy');
+    h += small(canRetreat ?
+      'Retreat loses 10% strength and gives up the field.' :
+      'A city defender cannot retreat.');
+    return h + '</div>';
+  }, controls, false, { tall: true, locked: true, places: lastBattlePlaces });
+
+  m.classList.add('cw-battle-controls');
+  const buttons = m.querySelectorAll('.btns button');
+  buttons[buttons.length - 2].classList.add('cw-auto');
+  if (!canRetreat) buttons[0].disabled = true;
+  if (!G.BattleUI || !G.BattleUI.start || !G.CampBattle || !G.CampBattle.fight) {
+    const fight = buttons[buttons.length - 1];
+    fight.disabled = true;
+    fight.title = 'Live battles are unavailable.';
   }
+}
 
   function retreat(b) {
     const c = C(), attacking = b.attacker.faction === c.me;
@@ -96278,40 +96824,42 @@ function cityNameLayer() {
   }
 
   function open() {
-    install();
-    if (active) return render();
-    if (G.Core.S.camp && !G.Core.S.camp.__ok) {
-      const skip = !!G.Core.S.camp.skipChecklist;
-      G.Core.S.camp = G.Camp.heal(G.Core.S.camp);
-      if (G.Core.S.camp && skip) G.Core.S.camp.skipChecklist = true;
-    }
-    active = true;
-    fighting = false;
-    G.UI.close();
-    G.UI.layout();
-    startToasts();
-    oldOverflow = {
-      html: document.documentElement.style.overflow,
-      body: document.body.style.overflow
-    };
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    el('app').classList.add('cw');
-    el('stage').className = '';
-    el('foot').className = 'bar';
-    deselect();
-    deferred.clear();
-    rivalPicked = null;
-    report = [];
-    lastBattle = null;
-    lastBattlePlaces = [];
-    if (!C()) startScreen();
-    else {
-      refresh();
-      viewCall('fit');
-      priority();
-    }
+  install();
+  installCampaignPolish();
+  if (active) return render();
+  if (G.Core.S.camp && !G.Core.S.camp.__ok) {
+    const skip = !!G.Core.S.camp.skipChecklist;
+    G.Core.S.camp = G.Camp.heal(G.Core.S.camp);
+    if (G.Core.S.camp && skip) G.Core.S.camp.skipChecklist = true;
   }
+  active = true;
+  fighting = false;
+  G.UI.close();
+  G.UI.layout();
+  startToasts();
+  oldOverflow = {
+    html: document.documentElement.style.overflow,
+    body: document.body.style.overflow
+  };
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  el('app').classList.add('cw');
+  el('stage').className = '';
+  el('foot').className = 'bar';
+  deselect();
+  deferred.clear();
+  rivalPicked = null;
+  report = [];
+  lastBattle = null;
+  lastBattlePlaces = [];
+  stopTransition();
+  if (!C()) startScreen();
+  else {
+    refresh();
+    viewCall('fit');
+    priority();
+  }
+}
 
   function render() {
     if (!active || fighting) return;
@@ -108702,7 +109250,7 @@ function cityNameLayer() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 30';
+  var VERSION = 'War map test 31';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -109972,7 +110520,7 @@ function cityNameLayer() {
     const k = s.contract;
     if (k) {
       const x = c.cities[k.city];
-      if (x && x.owner === f) {
+      if (x && x.owner === f && t <= k.until) {
         C.give(c, f, k.reward);
         log(c, 'Contract complete: ' + x.name + ' taken. Bounty paid: ' + costText(k.reward) + '.', 'economy', x.id);
         delete s.contract;
@@ -109993,7 +110541,7 @@ function cityNameLayer() {
       if (x.owner !== 'neutral' && !atWar(c, f, x.owner)) return;
       let near = Infinity;
       mine.forEach(y => {
-        if (near <= 3) return;
+        if (near <= 1) return;
         const p = C.path(c, y.id, x.id, f);
         if (p) near = Math.min(near, p.nodes.length - 1);
       });
