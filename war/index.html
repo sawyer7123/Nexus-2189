@@ -4427,7 +4427,7 @@ window.D = {
   // funds = enemy budget, tier = the best squads they may bring.
   battles: [
     { id: 'lesson', name: 'Boot camp', map: 'lesson', skill: 0.1, lesson: true, mine: ['van_bulwark', 'van_jump', 'van_rail'], foes: ['hiv_burrower', 'hiv_spitter'], enemy: 'hive', rank: 1, note: 'Learn to hold, flank and break a squad. Two minutes.' },
-    { id: 'overpass', name: 'The Overpass', map: 'overpass', enemy: 'hive', funds: 17, tier: 0, skill: 0.3, rank: 0, holdK: 0.35, /* CMD first fight: short and winnable */ note: 'The Hive holds the ramps. Take the big hill and let your guns work.' },
+    { id: 'overpass', name: 'The Overpass', map: 'overpass', enemy: 'hive', funds: 17, tier: 0, skill: 0.3, rank: 0, holdK: 0.35, limitK: 1.35, /* CMD first fight: short and winnable; more time so slow armies finish it */ note: 'The Hive holds the ramps. Take the big hill and let your guns work.' },
     { id: 'market', name: 'Night Market', map: 'market', enemy: 'runners', funds: 19, tier: 1, skill: 0.4, rank: 0, holdK: 0.4, /* CMD */ note: 'Runners love alleys. Watch your sides.' },
     { id: 'docks', name: 'Canal Docks', map: 'docks', enemy: 'vanguard', funds: 20, tier: 1, skill: 0.4, rank: 0, holdK: 0.5, /* CMD */ note: 'Shields on the bridges and mortars behind. Find another way over.' },
     { id: 'gardens', name: 'Hollow Gardens', map: 'gardens', enemy: 'choir', funds: 26, tier: 3, skill: 0.55, rank: 0, note: 'Their barriers grow back, so keep hitting the same squad.' },
@@ -5344,11 +5344,11 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     T[id] = u;
   }
   // The Seraph: Overseer Nine's winged war frame, a 2140 firefighting rig. It walks the forest floor to anchor its halo (no flying), so blades can reach it.
-  boss('syn_seraphboss', 'syn_seraph', { name: 'The Seraph', one: 'Seraph', cls: 'big', size: 'giant', men: 1, hp: 550, arm: 60, ap: .6, dps: 6.8, chg: 26, speed: 28, cost: 6, ld: 95, mass: 1.2, stand: .9,
+  boss('syn_seraphboss', 'syn_seraph', { name: 'The Seraph', one: 'Seraph', cls: 'big', size: 'giant', men: 1, hp: 470, arm: 60, ap: .6, dps: 6.8, chg: 26, speed: 28, cost: 6, ld: 95, mass: 1.2, stand: .9,
     desc: 'A six-winged rescue frame turned war mind. Its hardlight halo turns shots aside; its wing pulse throws back anyone close. When ARIA-9 sings through it, the halo drops.',
     tags: { fly: false, fear: false, terror: false, aura: false, cleave: 4, siege: 2, vanguard: 0, hide: false }, ability: null, ability2: null });
   // The Kaiju Frame: Takeda's building-sized battle suit. Front plates stop almost anything; the reactor is at its back.
-  boss('zai_kaijuboss', 'zai_kaiju', { name: 'Kaiju Frame', one: 'Kaiju', cls: 'big', size: 'giant', men: 1, hp: 2500, arm: 85, ap: .6, dps: 3.8, chg: 28, speed: 21, cost: 6, ld: 95, mass: 1.3, stand: 1,
+  boss('zai_kaijuboss', 'zai_kaiju', { name: 'Kaiju Frame', one: 'Kaiju', cls: 'big', size: 'giant', men: 1, hp: 2700, arm: 85, ap: .6, dps: 3.8, chg: 28, speed: 21, cost: 6, ld: 95, mass: 1.3, stand: 1,
     desc: 'Takeda\'s battle suit, built as a disaster mascot in 2160. Shoulder missiles, a stomp that throws squads, and a reactor at its back that hates rockets.',
     tags: { cleave: 4, terror: false, fear: false, aura: false, siege: 3, vanguard: 0, hide: false }, ability: null, ability2: null });
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5506,7 +5506,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     T[id] = u;
   }
   // The Void Herald of Dust Array: sings to the dishes, and through them to ARIA-9. Warded by every dish the Choir holds; its back is open.
-  boss('cho_voidherald', 'cho_herald', { name: 'Void Herald', one: 'Herald', cls: 'big', size: 'giant', men: 1, hp: 480, arm: 40, ap: .7, dps: 6.2, chg: 20, speed: 21, cost: 6, ld: 95, mass: 1.2, stand: .9,
+  boss('cho_voidherald', 'cho_herald', { name: 'Void Herald', one: 'Herald', cls: 'big', size: 'giant', men: 1, hp: 380, arm: 40, ap: .7, dps: 6.2, chg: 20, speed: 21, cost: 6, ld: 95, mass: 1.2, stand: .9,
     desc: 'A singing giant of the Void Choir. The dishes feed its ward; take them. It screams, hunts ARIA-9, and casts a Final Verse that can be broken.',
     tags: { fear: true, aura: false, ward: .1, cleave: 3, vanguard: 0, hide: false }, ability: null, ability2: null });
   // The Scrap King of the Glasswater crews: a crane-mech welded from stolen Helix parts. Junk plates in front, a reactor in the back.
@@ -6167,10 +6167,10 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     vanguard: [
       { id: 'van_hold', name: 'Hold the Line', unlockLvl: 1, kind: 'buff', cd: 45, r: 190, time: 10, arm: 20, stand: 1, nerveK: .5, nerve: 30,
         desc: 'Friends within 190 get 20 armour, cannot be knocked down and lose half as much nerve for 10 s. +30 nerve now.' },
-      { id: 'van_burst', name: 'Bulwark Burst', unlockLvl: 6, kind: 'strike', cd: 60, reach: 520, r: 75, warn: 1.5, part: .22, stun: 2, nerve: 15,
-        desc: 'One Bulwark Star burst on the thickest enemy crowd within 520: after a 1.5 s red ring, everyone in it loses 22% health, is stunned 2 s and loses 15 nerve.' },
-      { id: 'van_ult', name: 'Last Protocol', unlockLvl: 12, ult: true, kind: 'protocol', warn: 3, reach: 700, r: 150, n: 6, every: .5, burstR: 75, part: .2, stun: 2, nerve: 18,
-        desc: 'Bulwark Star fires short bursts. A red ring marks the thickest enemy crowd for 3 s, then six reactor bursts hit inside it: 20% health, 2 s stun and 18 nerve each.',
+      { id: 'van_burst', name: 'Bulwark Burst', unlockLvl: 6, kind: 'strike', cd: 60, reach: 520, r: 75, warn: 1.5, part: .18, stun: 1.5, nerve: 12,
+        desc: 'One Bulwark Star burst on the thickest enemy crowd within 520: after a 1.5 s red ring, everyone in it loses 18% health, is stunned 1.5 s and loses 12 nerve.' },
+      { id: 'van_ult', name: 'Last Protocol', unlockLvl: 12, ult: true, kind: 'protocol', warn: 3, reach: 700, r: 150, n: 5, every: .5, burstR: 75, part: .1, stun: 1.2, nerve: 8,
+        desc: 'Bulwark Star fires short bursts. A red ring marks the thickest enemy crowd for 3 s, then five reactor bursts hit inside it: 10% health, 1.2 s stun and 8 nerve each.',
         counter: 'Get out of the red ring and spread out. Stun or kill Vasquez during the warning to stop it.' }
     ],
     hive: [
@@ -6178,8 +6178,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         desc: 'Friends within 190 heal 12% and hit 25% harder for 10 s.' },
       { id: 'hiv_burrow', name: 'Burrow Brood', unlockLvl: 6, kind: 'brood', cd: 70, reach: 480, r: 60, warn: 1.2, stun: 1.5, units: ['hiv_skit', 'hiv_skit'],
         desc: 'Two Skitterling broods burst out of the ground beside the nearest enemy guns within 480, stunning everyone within 60 for 1.5 s.' },
-      { id: 'hiv_ult', name: "Mother's Call", unlockLvl: 12, ult: true, kind: 'call', warn: 2.5, r: 260, heal: .45, rally: 60, cost: .15, units: ['hiv_skit', 'hiv_skit', 'hiv_brute'], eruptR: 70, stun: 1.5,
-        desc: 'Ssyrax wakes every egg at once: every Hive squad heals 45%, fleeing ones turn back, and three new broods burst up at the front. Costs her 15% of her health.',
+      { id: 'hiv_ult', name: "Mother's Call", unlockLvl: 12, ult: true, kind: 'call', warn: 2.5, r: 260, heal: .3, rally: 60, cost: .15, units: ['hiv_skit', 'hiv_skit', 'hiv_brute'], eruptR: 70, stun: 1.5,
+        desc: 'Ssyrax wakes every egg at once: every Hive squad heals 30%, fleeing ones turn back, and new broods burst up at the front. Costs her 15% of her health.',
         counter: 'Hit the Queen very hard (40% of her health), stun or kill her during the 2.5 s call to stop it.' }
     ],
     synth: [
@@ -6188,8 +6188,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'syn_rewrite', name: 'Rewrite', unlockLvl: 6, kind: 'freeze', cd: 55, reach: 420, chain: 2, stun: 3.5,
         desc: 'The nearest enemy squad within 420 and two more near it freeze for 3.5 s and their abilities start recharging again.' },
       { id: 'syn_ult', name: 'Wake', unlockLvl: 12, ult: true, kind: 'wake', warn: 2.5, time: 10, stun: 8, haste: 2,
-        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 8 s, by how much machine it is) and her squads act at double speed for 10 s.',
-        counter: 'Stun, jam or kill ARIA-9 during the 2.5 s warning. Hive and Choir have no machines to stop.' }
+        desc: 'ARIA-9 replays the second she woke. Every enemy machine stops (up to 8 s, by how much machine it is), flesh squads reel for 2 s and slow down, and her squads act at double speed for 10 s.',
+        counter: 'Stun, jam or kill ARIA-9 during the 2.5 s warning. Hive and Choir only reel, they do not stop.' }
     ],
     zaibatsu: [
       { id: 'zai_pay', name: 'Hazard Pay', unlockLvl: 1, kind: 'buff', cd: 45, r: 190, time: 10, dmg: 1.25, nerve: 20,
@@ -6205,8 +6205,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         desc: 'Friends within 190 take 30% less damage for 8 s and heal 8%.' },
       { id: 'cho_discord', name: 'Discord', unlockLvl: 6, kind: 'debuff', cd: 50, r: 230, time: 6, speed: .55, nerve: 25,
         desc: 'Enemies within 230 lose 25 nerve and move 45% slower for 6 s.' },
-      { id: 'cho_ult', name: 'The Last Verse', unlockLvl: 12, ult: true, kind: 'verse', warn: 2.5, r: 380, stun: 4.5, nerve: 25, heal: .2, ward: .4, time: 10,
-        desc: 'The Cantor sings one line of the last song. Every enemy within 380 freezes for 4.5 s and loses 25 nerve; every Choir squad heals 20% and takes 40% less damage for 10 s.',
+      { id: 'cho_ult', name: 'The Last Verse', unlockLvl: 12, ult: true, kind: 'verse', warn: 2.5, r: 340, stun: 3.5, nerve: 25, heal: .2, ward: .4, time: 10,
+        desc: 'The Cantor sings one line of the last song. Every enemy within 340 freezes for 3.5 s and loses 25 nerve; every Choir squad heals 20% and takes 40% less damage for 10 s.',
         counter: 'Stay out of the violet ring, or stun or kill the Cantor during the 2.5 s warning.' }
     ],
     runners: [
@@ -6214,9 +6214,9 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         desc: 'Friends within 190 that are not fighting vanish, and all of them move 20% faster and hit 30% harder for 8 s.' },
       { id: 'run_blackout', name: 'Blackout', unlockLvl: 6, kind: 'jam', cd: 55, r: 260, time: 7, nerve: 10,
         desc: 'Enemy squads within 260 lose their guns and abilities for 7 s and lose 10 nerve.' },
-      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, stun: 8, jam: 12, dark: 12,
-        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 12 s.',
-        counter: 'Stun, jam or kill Zero during the 2 s warning. Hive and Choir barely notice it.' }
+      { id: 'run_ult', name: 'Kill Code', unlockLvl: 12, ult: true, kind: 'killcode', warn: 2, stun: 8, jam: 12, dark: 12, boost: 1.3, boostTime: 10,
+        desc: 'Zero runs a fragment of the Kill Code. Every enemy machine, drone and chip goes dark: machines stop for up to 8 s, guns and abilities fail, and their powers and meter freeze for 12 s. Flesh armies are slowed and jammed for half as long. His crews hit 30% harder for 10 s.',
+        counter: 'Stun, jam or kill Zero during the 2 s warning. Hive and Choir only feel half of it.' }
     ]
   };
   // How much of a squad is machine (Wake and Kill Code). The Vanguard is wired (Iron Spine), Hive and Choir are flesh and song.
@@ -6459,7 +6459,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'contact', when: { zone: { x: 780, y: 1500, r: 330 }, side: 1 }, do: [say('lyra', 'The forest is full of drones. They walk so quietly.', 3.5)] },
       { id: 'bells', when: { zone: { x: 779, y: 1949, r: 210 }, side: 1 }, repeat: 25, do: [say('cantor', 'They are at the bells! Drive them off The Resonance!', 3.5)] },
       { id: 'wave2', when: { t: 70 }, do: [
-        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_nanite', tag: 'w2' }, { type: 'syn_spider', tag: 'w2' }, { type: 'syn_lancer', tag: 'w2' }, { type: 'syn_nanite', tag: 'w2' }] } },
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_nanite', tag: 'w2' }, { type: 'syn_spider', tag: 'w2' }, { type: 'syn_lancer', tag: 'w2' }] } },
         say('lyra', 'More of them, down the glade. Spiders in the trees.', 4)] },
       { id: 'wave3', when: { t: 140 }, do: [
         { spawn: { side: 1, edge: 'n', spread: 130, squads: [{ type: 'syn_hunter', tag: 'w3' }, { type: 'syn_pylon', tag: 'w3' }] } },
@@ -6480,7 +6480,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'judge', when: { bossHp: { tag: 'seraph', below: .33 } }, do: [say('nine', 'Seraph, judgement protocol. Burn their singers.', 4),
         say('lyra', 'Lances! Move the Spires, keep them moving!', 3.5)] },
       { id: 'wave5', when: { frac: .72 }, do: [
-        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_bastion', tag: 'w5' }, { type: 'syn_nanite', tag: 'w5' }, { type: 'syn_lancer', tag: 'w5' }] } }] },
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'syn_bastion', tag: 'w5' }, { type: 'syn_nanite', tag: 'w5' }] } }] },
       { id: 'late', when: { frac: .82 }, do: [say('cantor', 'Its dampers are nearly closed. Bring it down now, or the bells go dark!', 4.5)] },
       { id: 'cantorDown', when: { heroDead: 0 }, do: [obj('cantor', 'failed'), say('lyra', 'The Cantor is down! Sing, all of you, sing without him!', 4)] },
       { id: 'hurt', when: { strength: { side: 0, below: .4 } }, do: [say('cantor', 'Our voices thin. Hold the bells, whatever it costs.', 4)] },
@@ -6521,7 +6521,6 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { type: 'zai_riot', side: 1, x: 680, y: 600, tag: 'helix' },
       { type: 'zai_merc', side: 1, x: 560, y: 520, tag: 'helix' },
       { type: 'zai_merc', side: 1, x: 1000, y: 520, tag: 'helix' },
-      { type: 'zai_marksman', side: 1, x: 920, y: 380, tag: 'helix' },
       { type: 'zai_spotter', side: 1, x: 650, y: 380, tag: 'helix' }
     ],
     objectives: [
@@ -6537,9 +6536,9 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'contact', when: { zone: { x: 780, y: 1300, r: 320 }, side: 1 }, do: [say('zero', 'Helix in the market. Make them pay for every stall.', 3.5)] },
       { id: 'door', when: { zone: { x: 779, y: 2018, r: 170 }, side: 1, tag: 'kaiju' }, repeat: 30, do: [say('volt', 'Zero. There is a very large machine on my front door. Put somebody in front of it.', 4.5)] },
       { id: 'wave2', when: { t: 65 }, do: [
-        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w2' }, { type: 'zai_riot', tag: 'w2' }, { type: 'zai_shadow', tag: 'w2' }] } },
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_merc', tag: 'w2' }, { type: 'zai_shadow', tag: 'w2' }] } },
         say('takeda', 'Second team, in. Shadows on the rooftops.', 4)] },
-      { id: 'wave3', when: { t: 130 }, do: [
+      { id: 'wave3', when: { t: 150 }, do: [
         { spawn: { side: 1, edge: 'n', spread: 130, squads: [{ type: 'zai_juggernaut', tag: 'w3' }] } },
         say('zero', 'APC coming down the street! Rockets, split your fire!', 4)] },
       // The twist: Mama Volt cuts the power to the whole Neon Belt. The crews know the dark.
@@ -6556,7 +6555,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       { id: 'melt', when: { bossHp: { tag: 'kaiju', below: .33 } }, do: [say('takeda', 'Reactor venting? Override it. I did not come here to lose a mascot.', 4),
         say('zero', 'Its back is open and it is going for the door. Stop it at the Vault!', 4)] },
       { id: 'wave5', when: { frac: .76 }, do: [
-        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_hornet', tag: 'w5' }, { type: 'zai_merc', tag: 'w5' }] } },
+        { spawn: { side: 1, edge: 'n', spread: 120, squads: [{ type: 'zai_hornet', tag: 'w5' }] } },
         say('volt', 'The sky is going grey, Zero. Hold a little longer.', 4)] },
       { id: 'zeroDown', when: { heroDead: 0 }, do: [say('volt', 'Zero is down! Crews, the Vault is yours now. Do not let me down.', 4)] },
       { id: 'hurt', when: { strength: { side: 0, below: .4 } }, do: [say('zero', 'We are thin. Fall back to the Vault doors, all of you!', 4)] },
@@ -6886,6 +6885,14 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
       }
     }
     if (st.say.length) stSay(b, st, K, true);
+    // every closing line reaches the result screen (Lab 7 has two): the rest ride on endLine.more
+    if (st.endLine && st.say.length) {
+      const sp = st.script.speakers || {};
+      st.endLine.more = st.say.splice(0).map(v => {
+        const p = Object.prototype.hasOwnProperty.call(sp, v.who) ? sp[v.who] : null;
+        return { who: v.who || '', name: (p && p.name) || v.who || '', faction: (p && p.who) || v.who || '', text: stText(v.text, b) };
+      });
+    }
   }
 
   function stBind(b, st, s) {
@@ -7450,7 +7457,8 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         return true;
       }
       if (b.over) {
-        if (stSide(b.winner)) stEnd(b, st, K, b.winner, '', true);
+        // the sim's own endings (tower hold, city, rout) still read as the story's ending
+        if (stSide(b.winner)) stEnd(b, st, K, b.winner, stSimText(b, st), true);
         return true;
       }
       const script = st.script;
@@ -7581,11 +7589,17 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
     return 1;
   }
 
+  // The sim's own endings (tower hold, city) still read as the story's ending: its time text for that side.
+  function stSimText(b, st) {
+    const tt = st.script && st.script.timeText, own = tt && tt[b.winner];
+    return (b.reason === 'held' || b.reason === 'city') && own ? own : '';
+  }
+
   function result(b) {
     const st = b && b._story;
     if (!st) return null;
     try {
-      if (!st.result && b.over && stSide(b.winner)) stEnd(b, st, st.K, b.winner, '', true);
+      if (!st.result && b.over && stSide(b.winner)) stEnd(b, st, st.K, b.winner, stSimText(b, st), true);
       return {
         id: st.id,
         won: b.winner === 0,
@@ -8049,7 +8063,7 @@ D.col = { cy: '#3ef0ff', mg: '#ff3ea5', gr: '#9dff3e', vi: '#9d6bff', am: '#ffb4
         st.vars.blackout = until;
         stStory(b, K, 'blackout', { side, dur });
         K.fx(b, {
-          k: 'ult', kind: 'killcode', side: cloak,
+          k: 'ult', kind: 'killcode', side: cloak, story: 1,
           x: cx, y: cy, r: 2000,
           name: v.name || 'LIGHTS OUT', line: v.line || ''
         });
@@ -19556,6 +19570,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     b._warOn = warOn(map, opts); // WAR:siege
     b._cmd = cmdInit(opts); // CMD
     if (opts.holdK > 0 && opts.holdK < 1) b._holdK *= opts.holdK; // CMD first fights: towers win slower
+    if (opts.limitK > 1 && opts.limitK <= 2) b.limit = round(b.limit * opts.limitK); // CMD first fight: more time to finish it
     b._input = []; // WAR:reinforce
     for (let i = 0; i < input.length; i++)
       b._input[i] = input[i] ? addSquad(b, warInput(b, input[i]), !!input[i].extra) : null; // WAR:reinforce
@@ -20391,6 +20406,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   function hurl(b, a, d, distance, time, x, y) {
     if (!active(d) || d.size !== "small" || d._locked || d._fixed || d._climb || d._ht > 0) return false;
     if (d._uaSteady > b.t) return false; // UA
+    if (d._warPass) return false; // WAR:siege no shove while squeezing through a postern
     if (d._ub && d._ub.stand) return false; // ULT
     const dx = d.x - x, dy = d.y - y, len = sqrt(dx * dx + dy * dy);
     const nx = len > 1 ? dx / len : a._cx, ny = len > 1 ? dy / len : a._cy;
@@ -20443,7 +20459,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   }
 
   function shove(b, a, d, distance) {
-    if (!alive(d) || d._locked || d.size !== "small") return;
+    if (!alive(d) || d._locked || d.size !== "small" || d._warPass) return; // WAR:siege no shove in a postern
     const dx = d.x - a.x, dy = d.y - a.y;
     const len = sqrt(dx * dx + dy * dy);
     const nx = len > EPS ? dx / len : a._cx;
@@ -21020,7 +21036,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     s._concealed = false;
     s.hidden = false;
     s._lastHidden = -20;
-    s._blackout = 0;
+    if (!(b._story && b._story.vars && b._story.vars.blackout > b.t)) s._blackout = 0; // STORY: in a story blackout the crews fire from the dark
     if (s._kind === "cloak") s.on = 0;
     if (s._kind2 === "cloak") s.on2 = 0;
   }
@@ -32066,6 +32082,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   function ultSpawn(b, team, hero, type, x, y) {
     const child = spawn(b, team, {type}, clamp(x, 0, b.map.w), clamp(y, 0, b.map.h), 'spawn', hero);
     if (child) {
+      child._ultKid = true;
       child.free = team === 0 && !!(b._freeSide && b._freeSide[0]);
       if (!child.post) child.post = {};
       child.post.x = child.x;
@@ -32073,6 +32090,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     }
     return child;
   }
+
 
   function ultShortLand(b, team, hero, w) {
     const def = w.def, target = b.squads[w.targets[0] - 1];
@@ -32089,14 +32107,27 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       }
     } else if (def.kind === 'brood') {
       for (const q of ultNear(ultUnits(b, 1 - team, true, false), {x, y}, def.r)) stun(q, def.stun, true);
-      for (let k = 0; k < def.units.length; k++) {
-        const a = TAU * k / def.units.length;
-        const child = ultSpawn(b, team, hero, def.units[k], x + 40 * cos(a), y + 40 * sin(a));
-        if (child && live && target.side !== team) attack(b, child, target, true);
+      const kids = b.squads.filter(q => q && q.side === team && q._ultKid && alive(q)).length;
+      if (kids < 3) {
+        let remaining = (finite(def.brood) ? def.brood : .05) * ((b._initialHp && b._initialHp[team]) || 0);
+        for (let k = 0; k < def.units.length; k++) {
+          if (k && remaining <= 0) break;
+          const a = TAU * k / def.units.length;
+          const child = ultSpawn(b, team, hero, def.units[k], x + 40 * cos(a), y + 40 * sin(a));
+          if (!child) continue;
+          if (child.maxHp > remaining) {
+            const men = max(1, Math.floor(child.max * remaining / child.maxHp));
+            ultSetHp(child, max(child.maxHp * .25, remaining));
+            child.men = men;
+          }
+          remaining -= child.hp;
+          if (live && target.side !== team) attack(b, child, target, true);
+        }
       }
       fx(b, {k: 'erupt', side: team, x, y, r: def.r});
     }
   }
+
 
   function ultSetHp(q, hp) {
     q.hp = clamp(hp, 1, q.maxHp);
@@ -32109,12 +32140,14 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     fx(b, {k: 'heal', id: q.id});
   }
 
+
   function ultCall(b, team, hero, def) {
     for (const q of ultUnits(b, team, false, true)) {
-      ultRestore(b, q, def.heal);
       if (q.state === 'rout') {
         rallySquad(b, q);
         q.nerve = max(q.nerve, def.rally);
+      } else {
+        heal(b, q, def.heal, true);
       }
     }
     const enemies = ultUnits(b, 1 - team, true, false);
@@ -32127,11 +32160,21 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     }
     const a = foe ? atan2(foe.y - front.y, foe.x - front.x) : (team ? PI : 0);
     const dx = cos(a), dy = sin(a);
+    let remaining = (finite(def.brood) ? def.brood : .08) * ((b._initialHp && b._initialHp[team]) || 0);
     for (let k = 0; k < def.units.length; k++) {
+      if (k && remaining <= 0) break;
       const offset = (k - 1) * 70;
       const x = clamp(front.x + dx * 50 - dy * offset, 0, b.map.w);
       const y = clamp(front.y + dy * 50 + dx * offset, 0, b.map.h);
       const child = ultSpawn(b, team, hero, def.units[k], x, y);
+      if (child) {
+        if (child.maxHp > remaining) {
+          const men = max(1, Math.floor(child.max * remaining / child.maxHp));
+          ultSetHp(child, max(child.maxHp * .25, remaining));
+          child.men = men;
+        }
+        remaining -= child.hp;
+      }
       for (const q of enemies) {
         if (!active(q) || dist2(q, {x, y}) > sq(def.eruptR)) continue;
         stun(q, def.stun, true);
@@ -32141,6 +32184,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     }
     ultSetHp(hero, hero.hp - hero.maxHp * def.cost);
   }
+
 
   function ultTakeover(b, team, w) {
     const def = w.def, leader = b._heroes[1 - team] && b._heroes[1 - team][0];
@@ -32214,10 +32258,21 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     } else if (kind === 'wake' || kind === 'killcode') {
       for (const q of ultUnits(b, 1 - team, false, false)) { // ULT: the whole field, hidden or not
         const m = ultMachine(q);
-        if (kind === 'wake' && m <= .05) continue;
-        if (m > .05) stun(q, def.stun * m, true);
-        const jam = kind === 'wake' ? def.stun * m : def.jam * max(.3, m);
-        q._jam = max(q._jam || 0, jam);
+        if (m <= .05) {
+          if (kind === 'wake') {
+            stun(q, 2, true);
+            ultMod(b, q, 6, {speed: .6});
+            q._jam = max(q._jam || 0, 3);
+          } else {
+            q._jam = max(q._jam || 0, def.jam * .5);
+            ultMod(b, q, 6, {speed: .7});
+          }
+          morale(q, -12, true);
+        } else {
+          stun(q, def.stun * m, true);
+          const jam = kind === 'wake' ? def.stun * m : def.jam * max(.3, m);
+          q._jam = max(q._jam || 0, jam);
+        }
         fx(b, {k: 'hack', id: q.id});
       }
       if (kind === 'wake') {
@@ -32227,6 +32282,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       } else {
         dur = def.dark;
         b._ult.dark[1 - team] = b.t + dur;
+        if (def.boost > 1) for (const q of ultUnits(b, team, false, false)) ultMod(b, q, def.boostTime || 10, {dmg: def.boost, speed: 1.15}); // ULT: the crews strike while the enemy is dark
       }
     }
     st.active = dur > 0 ? {kind, name: def.name, until: b.t + dur} : null;
@@ -32234,6 +32290,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
     fx(b, {k: 'ult', side: team, id: st.hero, ab: def.id, name: def.name,
       kind, x, y, r, dur, line: w.line});
   }
+
 
   function ultWarningTick(b, team, st, hero) {
     const w = st.warn, def = w.def;
@@ -32263,14 +32320,13 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   function ultCharge(b, dt, team, st, hero) {
     const hp = b._strength || [], initial = b._initialHp || [];
     const hp0 = finite(hp[0]) ? hp[0] : 0, hp1 = finite(hp[1]) ? hp[1] : 0;
-    const last0 = st.sampled ? st.lastHp0 : (initial[0] || hp0);
-    const last1 = st.sampled ? st.lastHp1 : (initial[1] || hp1);
-    st.lastHp0 = hp0;
-    st.lastHp1 = hp1;
-    st.sampled = true;
+    const low0 = finite(st.low0) ? st.low0 : (initial[0] || hp0);
+    const low1 = finite(st.low1) ? st.low1 : (initial[1] || hp1);
+    st.low0 = min(low0, hp0);
+    st.low1 = min(low1, hp1);
     if (!hero || !alive(hero) || st.ready || st.active || (st.warn && st.warn.ultimate)) return;
-    const loss0 = max(0, last0 - hp0) / max(1, initial[0] || 0);
-    const loss1 = max(0, last1 - hp1) / max(1, initial[1] || 0);
+    const loss0 = max(0, low0 - hp0) / max(1, initial[0] || 0);
+    const loss1 = max(0, low1 - hp1) / max(1, initial[1] || 0);
     st.charge = clamp(st.charge + dt * 100 / 170 +
       (team === 0 ? 120 * loss0 + 60 * loss1 : 120 * loss1 + 60 * loss0), 0, 100);
     if (st.charge >= 100 - EPS) {
@@ -32280,6 +32336,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
       fx(b, {k: 'ultready', side: team, id: st.hero, name: st.ult.name});
     }
   }
+
 
   function ultWanted(b, team, check) {
     const {hero, entry, plan: p} = check, def = entry.def;
@@ -32306,11 +32363,16 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
         v = p.count;
         good = v >= (losing ? 2 : 3);
         break;
-      case 'call':
-        v = ultUnits(b, team, false, true).filter(q => q.state === 'rout' || q.hp < q.maxHp * .55).length;
+      case 'call': {
+        const mine = ultUnits(b, team, false, false).filter(q => q.cls !== 'hero');
+        const all = ultUnits(b, team, false, true);
+        const routing = all.filter(q => q.cls !== 'hero' && q.state === 'rout').length;
+        const engaged = (mine.filter(fighting).length + routing) / max(1, mine.length + routing);
+        v = all.filter(q => q.state === 'rout' || q.hp < q.maxHp * .55).length;
         v += (1 - clamp(share[team], 0, 1)) * 6;
-        good = v >= (losing ? 1.5 : 3);
+        good = b.t >= 40 && (engaged >= .6 || share[team] < .4) && v >= (losing ? 2 : 3.5);
         break;
+      }
       case 'wake':
       case 'killcode':
         for (const q of p.enemies) v += ultMachine(q);
@@ -32328,8 +32390,10 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
         break;
     }
     // use it before the commander falls, or before time runs out
-    return good || (v > 0 && (hero.hp < hero.maxHp * .45 || b.t > b.limit * .8));
+    return good || ((def.kind === 'call' ? v >= 2 : v > 0) &&
+      (hero.hp < hero.maxHp * .45 || b.t > b.limit * .8));
   }
+
 
   function ultThink(b, team, st) {
     const hero = b.squads[st.hero - 1];
@@ -33626,7 +33690,7 @@ A.def('zai_exec', { w: 72, top: 118, portraitZoom: 1.05, draw(g, s) {
   };
   // Battle options carry the coach id; results carry the commander (CONTRACT 31).
   var setup0 = R.setup, result0 = R.result;
-  R.setup = function (S, bt, seed) { var o = setup0(S, bt, seed), c = R.coachFor(bt); if (c) o.coach = c; if (bt.holdK) o.holdK = bt.holdK; return o; };
+  R.setup = function (S, bt, seed) { var o = setup0(S, bt, seed), c = R.coachFor(bt); if (c) o.coach = c; if (bt.holdK) o.holdK = bt.holdK; if (bt.limitK) o.limitK = bt.limitK; return o; };
   R.result = function (b) { var r = result0(b); if (b._cmd && Sim.cmdResult) r.commander = Sim.cmdResult(b); return r; };
 }());
 // ==== END CMD coach ====
@@ -45535,6 +45599,14 @@ const FS = `
       postOpts.shock = shockOpts;
     } else postOpts.shock = null;
     postOpts.vignette = tactical ? .22 : .38;
+    if (ultDim > .01) { // STORY: a blackout dims the whole city (night-blue grade, heavy vignette, washed-out colour)
+      const d = ultDim;
+      if (!ultDimTint) ultDimTint = new T.Color();
+      ultDimTint.setRGB(1.015 - .7 * d, 1 - .66 * d, .985 - .42 * d);
+      postOpts.tint = ultDimTint;
+      postOpts.saturation = 1.14 - .6 * d;
+      postOpts.vignette += .5 * d;
+    } else { postOpts.tint = null; postOpts.saturation = 1.14; }
     post.render(scene, camera, postOpts);
   }
 
@@ -46504,7 +46576,7 @@ const FS = `
     strike:0xff5a3a, brood:0x8dff4a, missiles:0xffc94a,
     buff:0x9ef0ff, debuff:0xb46bff, jam:0xff3fd0, freeze:0x8feaff
   };
-  let ultBattle = null, ultBlackout = 0;
+  let ultBattle = null, ultBlackout = 0, ultDim = 0, ultDimTint = null;
 
   function ultClear(id) {
     for (let i = ultMarks.length - 1; i >= 0; --i) {
@@ -46516,6 +46588,7 @@ const FS = `
     if (!b || b !== ultBattle) {
       ultMarks.length = 0;
       ultBlackout = 0;
+      ultDim = 0;
       ultBattle = b;
     }
   }
@@ -46550,6 +46623,8 @@ const FS = `
 
   function ultStep(dt, b) {
     ultSync(b);
+    const dimOn = b && b._story && b._story.vars && b._story.vars.blackout > b.t ? 1 : 0; // STORY: blackout dim
+    ultDim += (dimOn - ultDim) * Math.min(1, (dt || 0) * (dimOn ? 2.4 : .8));
     if (!b || !vfx) return;
     if (ultBlackout > 0) {
       ultBlackout -= dt;
@@ -46718,6 +46793,7 @@ const FS = `
         lamp(x, y, r, c, 2.8, 2);
         break;
       case 'killcode':
+        if (ev.story) { flashScreen(.18, 0x0a1430); shakeFor(x, y, 2); break; } // STORY: the lights go out (the dim does the rest)
         flashScreen(.45, c);
         ultBlackout = .13;
         shockAt(x, y, 1);
@@ -62016,7 +62092,7 @@ const R8_CSS = `
         const flash = ultNode(v.host, 'flash');
         const card = ultNode(v.host, 'card');
         const color = ultColor(side);
-        ultStyle(flash, '--c', color);
+        ultStyle(flash, '--c', fx.story ? '#03060f' : color); // STORY: a blackout goes dark, not pink
         ultStyle(card, '--c', color);
         flash.setAttribute('aria-hidden', 'true');
         card.setAttribute('role', 'status');
@@ -64136,6 +64212,8 @@ const R8_CSS = `
     }
     .bu-st-end {margin:8px 0;flex-wrap:wrap;width:100%;min-width:0}
     .bu-st-end .bu-st-quote {-webkit-line-clamp:4}
+    .bu-st-more {width:100%;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.35;color:rgba(235,242,255,.88)}
+    .bu-st-more b {color:var(--st-faction,#48e5ff);font-weight:700;letter-spacing:.02em}
     .bu-st-reward {
       display:flex;align-items:center;justify-content:space-between;gap:8px;
       flex-basis:100%;padding:6px 8px;border:1px solid #ffca6555;
@@ -64529,6 +64607,11 @@ const R8_CSS = `
         const storyD = storyCard('end',null);
         storyFace(storyD,storyLine);
         storyBox = storyD.box;
+        (storyLine.more || []).forEach(storyM => { // STORY: the second closing line (Lab 7)
+          const storyRow = storyNode('more', storyBox);
+          storyText(storyNode('more-name', storyRow, 'b'), (storyM.name || '') + ': ');
+          storyText(storyNode('more-text', storyRow, 'span'), storyM.text);
+        });
       } else {
         storyBox = storyNode('end',null);
       }
@@ -65444,8 +65527,8 @@ const R8_CSS = `
    "lose": "Fort Ironside falls silent. The last flag comes down at dawn, folded by a soldier who will not say whose orders she follows now.",
    "powers": {
     "muster": "Muster: Graves walks the camp at dawn. By dusk the greenest squads march like veterans.",
-    "hold": "Hold the Line: engineers pour fresh wall overnight. Let them break themselves on it.",
-    "hold-the-line": "Hold the Line: engineers pour fresh wall overnight. Let them break themselves on it.",
+    "hold": "Fortify Walls: engineers pour fresh wall overnight. Let them break themselves on it.",
+    "hold-the-line": "Fortify Walls: engineers pour fresh wall overnight. Let them break themselves on it.",
     "trait": "Iron Discipline: behind a wall, the Iron Spine refills its ranks every turn.",
     "win": "Iron Peace: hold 22 cities and keep the peace for 10 turns. Kade's dream: a war nobody dares restart."
    }
@@ -65764,7 +65847,7 @@ const R8_CSS = `
     "buyout": "Buyout: the city's debts, deeds and dignity, purchased in full before lunch.",
     "bribe": "Bribe: every enemy general has a price. Helix has a spreadsheet of them, and peace gets cheaper.",
     "trait": "Dividends: money makes money. Helix earns a cut of its own vault every turn.",
-    "win": "Market Control: sit on 8,000 credits and 20 cities for 8 turns. Nobody fights a war they cannot afford."
+    "win": "Market Control: sit on 10,000 credits and 20 cities for 8 turns. Nobody fights a war they cannot afford."
    }
   },
   "choir": {
@@ -75942,7 +76025,7 @@ const R8_CSS = `
  "quests": {
   "vanguard": [
    {
-    "title": "Hold the Line",
+    "title": "First Blood",
     "text": "Win 3 battles. The Iron Spine follows officers who bring soldiers home."
    },
    {
@@ -76464,7 +76547,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T05:43"
+ "built": "2026-12-26T06:55"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -83400,6 +83483,15 @@ const R8_CSS = `
       if (base) return { text: 'Raise ' + (field.length === 1 ? 'a second' : 'another') + ' army at ' + base.name + '.', act: { k: 'raise', city: base.id }, at: base.id };
     }
 
+    // Saving up for that army: don't spend credits on buildings meanwhile.
+    const saving = field.length >= 1 && field.length < 1 + Math.floor(cities(c, c.me).length / 4) && filled &&
+      lack(c, c.me, musterCost(c, c.me));
+    if (saving) {
+      const need = obj(musterCost(c, c.me)).credits;
+      return { text: 'Save credits for another army (' + Math.floor(num(c.res[c.me].credits, 0)) + '/' + Math.ceil(num(need, 0)) + '). End your turn.', act: null, at: null };
+    }
+
+
     const items = checklist(c);
     const item = items.find(t => t.act && t.act.k === 'raise') ||
       items.find(t => t.kind === 'directive') ||
@@ -84606,6 +84698,9 @@ const R8_CSS = `
       for (const t of rivals) {
         const { g, r, age, distance, ratio, score, hurt } = t;
         if (r.state === 'war' || protectedPeace(c, r)) continue;
+        // Normal: at most 2 rivals at war with the player at once before turn 80, so a leading player is pressed, not dogpiled.
+        if (g === c.me && c.difficulty !== 'hard' && c.turn < 80 && sim().atWar &&
+            sim().factions(c).filter(h => h !== c.me && sim().alive(c, h) && sim().atWar(c, c.me, h)).length >= 2) continue;
         const leader = g === b.leader && p.paranoia > .4;
         const revenge = hurt >= 12 || score <= -40;
         const border = distance <= 2;
@@ -91985,6 +92080,10 @@ const R8_CSS = `
   let cityMounted = false, rivalPicked = null;
   const deferred = new Set();
 
+  const toastQueue = [];
+  let toastNode = null, toastTimer = null, toastObserver = null;
+  let toastFrame = null, originalToast = null, routedToast = null;
+
   const resources = ['credits', 'power', 'chips', 'influence'];
   const roles = ['factory', 'fortress', 'market', 'lab'];
   const roleText = {
@@ -92012,7 +92111,7 @@ const R8_CSS = `
       'Take every rival capital, or hold 72% of the cities for 10 turns. Lose your last city and the war ends. See Empire for progress.'],
     ['Move and fight',
       'Tap your army. Glowing stops show your reach. Tap a stop to check the road and odds. Confirm below. Rail costs half a move. Enemy armies can stop you nearby.',
-      'Fight lets you lead. Auto settles the battle. Red squad borders warn of heavy losses. Besiege a walled city to weaken it for up to 4 turns.'],
+      'Fight lets you lead. Auto-resolve settles the battle. Red squad borders warn of heavy losses. Besiege a walled city to weaken it for up to 4 turns.'],
     ['Build your cities',
       'Pick a role. Factories train squads. Fortresses hold the line. Markets send trade. Labs help research and spies. Major cities can build to level 3. Other cities stop at level 2.',
       'Cities share recruiting across a region. Distant recruits take an extra turn. Hold the whole region to choose a directive. Foundries and Air Pads raise your elite limit.'],
@@ -92031,7 +92130,10 @@ const R8_CSS = `
   const copy = o => JSON.parse(JSON.stringify(o));
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o || {}, k);
   const save = () => G.Core.save();
-  const toast = s => G.UI.toast(String(s));
+  const toast = s => {
+    if (!active) return G.UI.toast(String(s));
+    queueToast(String(s));
+  };
   const pct = n => Math.round(Math.max(0, Math.min(1, Number(n) || 0)) * 100);
   const signed = n => (n >= 0 ? '+' : '') + Math.round(n * 10) / 10;
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
@@ -92045,6 +92147,153 @@ const R8_CSS = `
     const s = String(v == null ? '' : v).replace(/[_-]/g, ' ');
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
+
+  function toastBlocked() {
+    if (!active || fighting || transition || (sheet && sheet.isConnected)) return true;
+    const popups = document.querySelectorAll(
+      '.modal, dialog[open], [role="dialog"], [aria-modal="true"], ' +
+      '.goal-popup, .daily-popup, #goal-popup, #daily-popup, #goalPop, #dailyPop'
+    );
+    return Array.from(popups).some(node => {
+      if (node.hidden || node.getAttribute('aria-hidden') === 'true') return false;
+      const style = G.getComputedStyle(node);
+      return style.display !== 'none' && style.visibility !== 'hidden' &&
+        node.getClientRects().length > 0;
+    });
+  }
+
+  function hideToast() {
+    if (toastTimer !== null) G.clearTimeout(toastTimer);
+    toastTimer = null;
+    if (toastNode) toastNode.remove();
+    toastNode = null;
+  }
+
+  function finishToast() {
+    hideToast();
+    toastQueue.shift();
+    scheduleToasts();
+  }
+
+  function scheduleToasts() {
+    if (!active || toastFrame !== null) return;
+    toastFrame = G.requestAnimationFrame(() => {
+      toastFrame = null;
+      flushToasts();
+    });
+  }
+
+  function flushToasts() {
+    if (!active) return;
+    if (!toastQueue.length) {
+      hideToast();
+      if (toastObserver) toastObserver.disconnect();
+      toastObserver = null;
+      return;
+    }
+    if (toastBlocked()) {
+      hideToast();
+      if (!toastObserver) {
+        toastTimer = G.setTimeout(() => {
+          toastTimer = null;
+          scheduleToasts();
+        }, 250);
+      }
+      return;
+    }
+    if (toastNode && toastNode.isConnected) return;
+    hideToast();
+
+    const item = toastQueue[0];
+    const canView = /\breached\s+level\b/i.test(item.text) &&
+      G.Commanders && typeof G.Commanders.sheet === 'function';
+    const node = document.createElement('div');
+    node.id = 'cw-toast';
+    node.setAttribute('role', 'status');
+    node.setAttribute('aria-live', 'polite');
+    node.setAttribute('aria-atomic', 'true');
+
+    const text = document.createElement('span');
+    text.textContent = item.text;
+    node.appendChild(text);
+
+    if (canView) {
+      const view = document.createElement('button');
+      view.type = 'button';
+      view.className = 'main';
+      view.textContent = 'View';
+      view.addEventListener('click', e => {
+        e.stopPropagation();
+        if (toastBlocked() || toastQueue[0] !== item) return;
+        finishToast();
+        if (G.Commanders && typeof G.Commanders.sheet === 'function') {
+          G.Commanders.sheet(menu);
+          if (active && !fighting && C() && mounted) renderBar();
+        }
+      });
+      node.appendChild(view);
+    }
+
+    toastNode = node;
+    document.body.appendChild(node);
+    toastTimer = G.setTimeout(finishToast,
+      canView ? Math.max(5000, item.duration) : item.duration);
+  }
+
+  function queueToast(text, duration) {
+    if (!active || !text) return;
+    toastQueue.push({
+      text,
+      duration: Number.isFinite(duration) && duration > 0 ? duration : 2800
+    });
+    if (!toastObserver && G.MutationObserver) {
+      toastObserver = new G.MutationObserver(() => {
+        if (toastNode && toastBlocked()) hideToast();
+        scheduleToasts();
+      });
+      toastObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'hidden', 'open', 'aria-hidden']
+      });
+    }
+    scheduleToasts();
+  }
+
+  function startToasts() {
+    if (routedToast || typeof G.UI.toast !== 'function') return;
+    const nativeToast = G.UI.toast;
+    originalToast = nativeToast;
+    // Goal and daily notices also use the shared toast entry point.
+    routedToast = function (message, duration) {
+      if (!active || fighting || typeof message !== 'string' ||
+          (duration != null && typeof duration !== 'number') || arguments.length > 2) {
+        return nativeToast.apply(this, arguments);
+      }
+      queueToast(message, duration);
+    };
+    try {
+      G.UI.toast = routedToast;
+    } catch (ignore) {
+      originalToast = null;
+      routedToast = null;
+    }
+  }
+
+  function stopToasts() {
+    if (toastObserver) toastObserver.disconnect();
+    toastObserver = null;
+    if (toastFrame !== null) G.cancelAnimationFrame(toastFrame);
+    toastFrame = null;
+    hideToast();
+    toastQueue.length = 0;
+    if (routedToast && G.UI.toast === routedToast) {
+      G.UI.toast = originalToast;
+    }
+    originalToast = null;
+    routedToast = null;
+  }
 
   function place(id) {
     if (id == null) return 'The Sprawl';
@@ -92132,11 +92381,13 @@ const R8_CSS = `
       '><span aria-hidden="true">' + esc(symbol) + '</span></button>';
   }
 
-  function option(label, detail, fn, why, action) {
+  function option(label, detail, fn, why, action, primary) {
+    const main = primary == null ?
+      !why && /^(Use|Build|Recruit|Pick)/.test(action || '') : primary;
     return '<div class="cw-option"><div><b>' + esc(label) + '</b>' +
       (detail ? small(detail) : '') +
       (why ? '<small class="cw-warn">' + esc(why) + '</small>' : '') +
-      '</div>' + button(action || 'Choose', fn, !why && /^(Use|Build|Recruit)/.test(action || '') ? 'main' : '', why) + '</div>';
+      '</div>' + button(action || 'Choose', fn, main ? 'main' : '', why) + '</div>';
   }
 
   function viewCall(name, args) {
@@ -92187,6 +92438,16 @@ const R8_CSS = `
 #app.cw button:disabled,.cw-sheet button:disabled{opacity:.48;cursor:default}
 #app.cw button:focus-visible,.cw-sheet button:focus-visible{
  outline:2px solid #65efff;outline-offset:2px}
+#cw-toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);
+ z-index:1000;box-sizing:border-box;display:flex;align-items:center;gap:10px;
+ width:max-content;max-width:calc(100% - 24px);min-height:44px;
+ padding:8px 12px;border:1px solid #457493;border-radius:12px;
+ background:#10233df5;color:#eff8ff;box-shadow:0 4px 20px #0007;
+ font-size:14px;line-height:1.35;pointer-events:none}
+#cw-toast>span{min-width:0;overflow-wrap:anywhere}
+#cw-toast button{flex:none;min-width:58px;min-height:44px;padding:7px 12px;
+ font-size:14px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#cw-toast button:focus-visible{outline:2px solid #65efff;outline-offset:2px}
 .cw-next{display:flex;align-items:center;gap:7px;min-height:44px}
 .cw-next>div{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 .cw-next b,.cw-next small{display:block}
@@ -92285,6 +92546,12 @@ const R8_CSS = `
 .cw-tag{display:inline-block;padding:4px 8px;border-left:3px solid var(--cw-f);
  background:#223451;border-radius:5px;color:#ebf3ff;font-size:12px;
  font-weight:700;margin:2px 5px 2px 0}
+.cw-recommended{display:inline-block;padding:3px 8px;margin-bottom:2px;
+ border:1px solid #388498;border-radius:6px;background:#123d50;
+ color:#88f0ff;font-size:11px;font-weight:750}
+.cw-slots{display:block;margin:3px 0 9px;font-size:14px;
+ font-variant-numeric:tabular-nums}
+.cw-sheet .cw-upgrades{margin:3px 0 6px;color:#a9bed8;font-size:12px}
 .cw-meter{height:6px;border-radius:6px;overflow:hidden;background:#293957;margin:5px 0}
 .cw-meter i{display:block;height:100%;background:#53e0ad}
 .cw-meter.cw-balance{background:#963951;height:100%;margin:0}
@@ -92306,6 +92573,25 @@ const R8_CSS = `
 .cw-squad.cw-risk{border:2px solid #ff5169;background:#411d32;
  padding:3px;box-shadow:0 0 8px #f4485d44}
 .cw-risk strong{display:block;font-size:10px;letter-spacing:.03em;color:#ff9da7}
+.cw-force{margin:7px 0 9px}
+.cw-force-title{display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin:0 0 4px;line-height:1.25}
+.cw-force-title b{flex:none;font-size:14px}
+.cw-force-title span{min-width:0;color:#b8cce4;font-size:12px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cw-chip{box-sizing:border-box;min-width:0;padding:3px;border-radius:7px;
+ background:#142843;border:1px solid #365574;overflow:hidden}
+.cw-chip img,.cw-chip .cw-face{display:grid;place-items:center;width:100%;
+ height:32px;object-fit:contain;border-radius:4px;background:#091527;
+ font-size:16px;line-height:1}
+.cw-chip .cw-meter{height:4px;margin:3px 0 0;background:#344563}
+.cw-chip.cw-risk{border:2px solid #ff5169;padding:2px;background:#411d32}
+.cw-chip.cw-risk .cw-meter i{background:#ff8994}
+.cw-battle-details{border-top:1px solid #304463;padding-top:5px;margin-top:7px}
+.cw-battle-details h3{margin:8px 0 3px}
+.cw-battle-controls .box .btns button{font-size:13px;overflow-wrap:normal}
+.cw-battle-controls .box .btns button.cw-auto{flex-grow:1.35}
 .cw-forecast,.cw-casualties,.cw-progress{display:flex;align-items:center;
  justify-content:space-between;gap:7px;flex-wrap:wrap}
 .cw-casualties{padding:10px;background:#10293d;border:1px solid #39637b;
@@ -92408,9 +92694,12 @@ const R8_CSS = `
 .land #app.cw.cw-side #foot.cw-playing{display:none}
 .land .cw-dock{margin:0;padding:3px 0;border:0}
 .land .cw-sheet .cw-squads{grid-template-columns:repeat(4,minmax(0,1fr))}
+.land .cw-chips{grid-template-columns:repeat(5,minmax(0,1fr))}
+.land .cw-chip img,.land .cw-chip .cw-face{height:26px}
 .short #app.cw #top{padding:3px 8px}
 .short #app.cw #foot{padding:4px 8px}
 .short .cw-squad img,.short .cw-squad .cw-face{height:36px}
+.short .cw-chip img,.short .cw-chip .cw-face{height:26px}
 .short #app.cw .cw-dock button{min-height:44px}
 .short .cw-command{margin-bottom:3px}
 @media(max-width:360px){
@@ -92426,6 +92715,10 @@ const R8_CSS = `
  .cw-command .cw-general{display:none}
  .cw-army-info small{font-size:11px}
  .cw-sheet .box .btns button{font-size:12px}
+ .cw-chips{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .cw-chip img,.cw-chip .cw-face{height:28px}
+ .cw-battle-controls .box .btns{gap:4px}
+ .cw-battle-controls .box .btns button{padding:6px 2px}
 }
 @media(prefers-reduced-motion:reduce){
  .cw-sheet.modal .box,#cw-turn-skip .cw-turn-board{animation:none}
@@ -92495,6 +92788,7 @@ const R8_CSS = `
       el('app').style.setProperty('--cw-cover', '0px');
     }
     if (mounted) viewCall('dim', [false]);
+    if (toastQueue.length) scheduleToasts();
   }
 
   function closeSheet() {
@@ -92561,6 +92855,7 @@ const R8_CSS = `
     const cfg = config || {};
     const places = cfg.places || (cfg.inherit && previous ? previous.places : []);
     const locked = !!cfg.locked;
+    hideToast();
     destroyCity();
     if (sheetObserver) sheetObserver.disconnect();
     sheetObserver = null;
@@ -92816,7 +93111,11 @@ const R8_CSS = `
       c.armies[a.army].at : null;
     const r = G.Camp.act(c, a);
     if (r && r.ok && G.Commanders && G.Commanders.tick) {
-      try { (G.Commanders.tick() || []).slice(0, 1).forEach(t => setTimeout(() => toast(t), 1400)); } catch (e) { /* optional */ }
+      try {
+        (G.Commanders.tick() || []).slice(0, 1).forEach(t => G.setTimeout(() => {
+          if (active && C() === c) toast(t);
+        }, 1400));
+      } catch (e) { /* optional */ }
     }
     save();
     if (!r || !r.ok) {
@@ -92907,6 +93206,45 @@ const R8_CSS = `
         '<div class="cw-hp">' + pct(q.hp) + '%</div>' +
         (danger ? '<strong>AT RISK</strong>' : '') + '</div>';
     }).join('') + '</div>';
+  }
+
+  function squadChips(list, risk) {
+    if (!list || !list.length) return small('No squads.');
+    const atRisk = risk instanceof Set ? risk : new Set(risk || []);
+    const glyphs = {
+      hero: '★', inf: '♟', infantry: '♟', heavy: '⬢',
+      tank: '▰', armor: '▰', armour: '▰', mech: '◆',
+      air: '✈', ranged: '➶', artillery: '✹', support: '✚',
+      scout: '◉', cavalry: '♞', drone: '◇'
+    };
+    return '<div class="cw-chips">' + list.map(q => {
+      const u = unit(q.type), danger = atRisk.has(q.id);
+      const src = portraitSource(q.type);
+      const cls = String(u.cls || '').toLowerCase();
+      const glyph = glyphs[cls] || cls.slice(0, 2).toUpperCase() || '♙';
+      const label = uname(q.type) + ' · ' + pct(q.hp) + '% HP' +
+        (q.rank ? ' · ' + count(q.rank, 'star') : '') +
+        (danger ? ' · At risk' : '');
+      const icon = src ? '<img alt="" src="' + esc(src) + '">' :
+        '<span class="cw-face" aria-hidden="true">' + esc(glyph) + '</span>';
+      return '<div class="cw-chip' + (danger ? ' cw-risk' : '') +
+        '" role="img" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+        icon + meter(q.hp) + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function battleForce(c, side, label, risk) {
+    const list = battleSquads(c, side);
+    const a = c.armies[side.army];
+    const detail = [
+      fname(side.faction),
+      a ? armyName(a) : '',
+      side.city ? place(side.city) + ' garrison' : ''
+    ].filter(Boolean).join(' · ');
+    return '<section class="cw-force"><div class="cw-force-title"><b>' +
+      esc(label + ' · ' + squadCount(list.length)) + '</b>' +
+      '<span title="' + esc(detail) + '">' + esc(detail) + '</span></div>' +
+      squadChips(list, risk) + '</section>';
   }
 
   function stanceButtons(a, compact, again) {
@@ -93092,12 +93430,23 @@ const R8_CSS = `
     return { amounts, exact: false };
   }
 
+  function yieldItems(result) {
+    return resources.filter(k => result.amounts[k]).map(k =>
+      signed(result.amounts[k]) + ' ' + k);
+  }
+
   function yieldLine(c, city, n) {
     const result = cityYield(c, city, n);
-    const items = resources.filter(k => result.amounts[k]).map(k =>
-      '<span>' + esc(signed(result.amounts[k]) + ' ' + k) + '</span>');
+    const items = yieldItems(result).map(t => '<span>' + esc(t) + '</span>');
     return small(result.exact ? 'Per turn' : 'Base per turn · estimate') +
       '<div class="cw-yield">' + (items.join('') || '<span>No income</span>') + '</div>';
+  }
+
+  function occupyIncome(c, city, cityId) {
+    const result = cityYield(c, city, G.Camp.node(cityId) || {});
+    const items = yieldItems(result);
+    return (items.length ? items.join(', ') : 'No income') +
+      ' per turn' + (result.exact ? '' : ' (est.)');
   }
 
   function regionLine(c, n, cityId) {
@@ -93118,8 +93467,6 @@ const R8_CSS = `
   function directiveSheet(region, cityId) {
     const c = C(), info = G.Camp.regionInfo(c, region);
     if (!info) return citySheet(cityId);
-    const current = info.directive && typeof info.directive === 'object' ?
-      info.directive.id : info.directive;
     const back = () => citySheet(cityId);
     show(info.name || cap(region), () => {
       let h = p('Hold every city to keep a directive.') +
@@ -93331,6 +93678,164 @@ const R8_CSS = `
     }
   }
 
+  function trainingRules(b) {
+    const rules = [];
+    const classes = new Set(Object.keys(G.UNITS || {}).map(t =>
+      String(unit(t).cls || '').toLowerCase()).filter(Boolean));
+
+    function add(cls, tier, level) {
+      if (Array.isArray(cls)) {
+        cls.forEach(k => add(k, tier, level));
+        return;
+      }
+      if (typeof cls !== 'string') return;
+      const key = cls.trim().toLowerCase();
+      if (!classes.has(key) || key === 'hero') return;
+      const lv = Math.max(1, Number(level) || 1);
+      if (Array.isArray(tier)) {
+        tier.forEach((n, i) => {
+          if (n != null) add(key, n, i + 1);
+        });
+        return;
+      }
+      const limit = Number(tier);
+      rules.push({
+        cls: key,
+        tier: Number.isFinite(limit) && limit > 0 ? limit : lv,
+        level: lv
+      });
+    }
+
+    function read(raw, level, tier) {
+      if (raw == null || raw === false) return;
+      if (typeof raw === 'string') {
+        raw.split(/[,/|]+/).forEach(cls => add(cls, tier, level));
+        return;
+      }
+      if (Array.isArray(raw)) {
+        if (raw.length === 2 && typeof raw[0] === 'string' &&
+            typeof raw[1] === 'number') {
+          add(raw[0], raw[1], level);
+        } else {
+          raw.forEach((item, i) => {
+            const byLevel = Array.isArray(item) &&
+              !(item.length === 2 && typeof item[0] === 'string' &&
+                typeof item[1] === 'number');
+            read(item, byLevel ? i + 1 : level, tier);
+          });
+        }
+        return;
+      }
+      if (typeof raw !== 'object') return;
+      const lv = raw.level || raw.lvl || raw.lv || level;
+      const limit = raw.tiers || raw.maxTier || raw.tier || tier;
+      const cls = raw.cls || raw.classes || raw.class;
+      if (cls) {
+        add(cls, limit, lv);
+        return;
+      }
+      Object.keys(raw).forEach(k => {
+        const value = raw[k];
+        if (/^\d+$/.test(k)) {
+          read(value, Number(k), tier);
+        } else if (classes.has(k.toLowerCase())) {
+          if (value && typeof value === 'object' && !Array.isArray(value)) {
+            add(k, value.tiers || value.tier || value.maxTier || tier,
+              value.level || value.lvl || lv);
+          } else if (value !== false && value != null) {
+            add(k, value === true ? tier : value, lv);
+          }
+        }
+      });
+    }
+
+    const tier = b.tiers || b.maxTier || b.tier;
+    read(b.train || b.trains || b.training || b.unlocks || b.unlock, 1, tier);
+    if (!rules.length) read(b.cls || b.classes || b.trainCls, 1, tier);
+    if (b.levels && typeof b.levels === 'object') {
+      Object.keys(b.levels).forEach(k => {
+        const data = b.levels[k];
+        if (!data || typeof data !== 'object') return;
+        const level = Array.isArray(b.levels) ? Number(k) + 1 : Number(k);
+        read(data.train || data.trains || data.unlocks || data.unlock ||
+          data.cls || data.classes, data.level || level,
+        data.tier || data.maxTier || tier);
+      });
+    }
+    return rules;
+  }
+
+  function trainingNames(c, rules) {
+    const roster = faction(c.me).units || faction(c.me).roster || [];
+    const names = Object.create(null);
+    Object.keys(G.UNITS || {}).forEach(type => {
+      const u = unit(type);
+      const owner = u.faction || u.f || u.owner;
+      const mine = owner != null ? owner === c.me :
+        Array.isArray(roster) && roster.includes(type);
+      if (!mine || !u.cls || u.cls === 'hero') return;
+      const cls = String(u.cls).toLowerCase();
+      const tier = Math.max(1, Number(u.tier) || 1);
+      const matching = rules.filter(r => r.cls === cls && tier <= r.tier);
+      if (!matching.length) return;
+      const level = Math.min.apply(null, matching.map(r => r.level));
+      if (!names[level]) names[level] = new Set();
+      names[level].add(uname(type));
+    });
+    return names;
+  }
+
+  function buildDescription(c, b, why) {
+    const normal = text => String(text || '').toLowerCase()
+      .replace(/\b(?:needs?|requires?|required|requirements?)\b/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+    const requirement = normal(why);
+    const seen = new Set();
+    if (requirement) seen.add(requirement);
+
+    function unique(text) {
+      const clean = String(text || '').trim();
+      const key = normal(clean);
+      if (!key || seen.has(key)) return '';
+      seen.add(key);
+      return clean;
+    }
+
+    const lines = String(b.text || '')
+      .split(/\s*·\s*|\n+|[;]\s*|[.!?]\s+(?=[A-Z])/)
+      .map(t => t.trim()).filter(Boolean);
+    const rules = trainingRules(b);
+    const names = trainingNames(c, rules);
+    const first = names[1] ? Array.from(names[1]) : [];
+    const higher = [];
+    const other = [];
+
+    Object.keys(names).map(Number).sort((a, b) => a - b).forEach(level => {
+      if (level <= 1) return;
+      const text = unique('Level ' + level + ': ' +
+        Array.from(names[level]).join(', '));
+      if (text) higher.push(text);
+    });
+
+    lines.forEach(line => {
+      const upgrade = /\b(?:level|lvl|lv|tier)\s*[2-9]\b|\bhigher levels?\b/i.test(line);
+      const training = /\b(?:train|trains|training|recruit|recruits|unlocks?)\b/i.test(line);
+      if (first.length && training && !upgrade) return;
+      if (upgrade && higher.length && training) return;
+      const text = unique(line);
+      if (!text) return;
+      if (upgrade && (rules.length || training)) higher.push(text);
+      else other.push(text);
+    });
+
+    let h = first.length ? p('Trains: ' + first.join(', ')) : '';
+    if (other.length) h += p(other.join(' · '));
+    if (higher.length) {
+      h += '<small class="cw-upgrades">' + esc(higher.join(' · ')) + '</small>';
+    }
+    return h;
+  }
+
   function buildSheet(id, slot) {
     const c = C(), city = c.cities[id];
     if (!city) return closeSheet();
@@ -93340,17 +93845,22 @@ const R8_CSS = `
     }
     show(city.slots[slot] ? 'Upgrade building' : 'Build at ' + city.name, () => {
       const list = G.Camp.buildable(c, id, slot);
-      if (!list.length) return p(city.slots[slot] ?
+      // Slot zero is the permanent HQ.
+      const slots = city.slots.slice(1);
+      let h = '<b class="cw-slots">Slots used: ' +
+        slots.filter(Boolean).length + '/' + slots.length + '</b>';
+      if (!list.length) return h + p(city.slots[slot] ?
         'No further upgrade here.' : 'No buildings are available for this slot.');
-      return list.map(o => {
+      h += list.map(o => {
         const b = building(o.b), name = b.name || cap(o.b);
         return card('<b>' + esc(name + ' · Level ' + o.level) +
-          '</b>' + (b.text ? p(b.text) : '') +
+          '</b>' + buildDescription(c, b, o.why) +
           option(price(o.cost), turns(c.test ? 0 : o.turns), () =>
             perform({ k: 'build', city: id, slot, b: o.b },
               () => citySheet(id), name + (c.test ? ' finished at ' : ' ordered at ') +
               city.name + '.'), o.why, city.slots[slot] ? 'Upgrade' : 'Build'));
       }).join('');
+      return h;
     }, [['Back', () => citySheet(id)]], false, { places: [id] });
   }
 
@@ -93365,7 +93875,7 @@ const R8_CSS = `
           const path = G.Camp.path(c, id, city.id, c.me, {});
           if (!path) return;
           available++;
-          h += option(city.name, fname(f) + ' · ' + moves(path.cost), () =>
+          h += option(city.name, fname(f) + ' · ' + turns(path.cost), () =>
             perform({ k: 'route', from: id, to: city.id },
               () => citySheet(id), 'Trade route to ' + city.name + ' opened.'), '', 'Trade');
         });
@@ -93399,9 +93909,8 @@ const R8_CSS = `
       capture: 'A city was captured', capturedcity: 'A city was captured',
       loot: 'A city was looted', looted: 'A city was looted',
       raze: 'A city was burned', razed: 'A city was burned',
-      raid: 'A convoy was raided', convoy: 'A convoy was raided',
-      convoyraid: 'A convoy was raided', spy: 'A spy was caught',
-      spycaught: 'A spy was caught', sabotage: 'A building was sabotaged',
+      raid: 'A convoy was raided', convoyraid: 'A convoy was raided',
+      spy: 'A spy was caught', spycaught: 'A spy was caught',
       war: 'War was declared', declarewar: 'War was declared',
       betray: 'A deal was broken', betrayal: 'A deal was broken',
       brokenalliance: 'An alliance was broken', incite: 'A revolt was stirred up',
@@ -93896,6 +94405,10 @@ const R8_CSS = `
     const c = C();
     if (!c) return;
     const armies = G.Camp.armies(c, c.me), cities = G.Camp.cities(c, c.me);
+    const returnToEmpire = () => {
+      if (active && !fighting && C() && mounted) renderBar();
+      menu();
+    };
     show('Empire', () => {
       let h = tag(fname(c.me), c.me) + tag('Turn ' + c.turn, c.me) +
         (c.test ? tag('Test mode', c.me) : '') +
@@ -93906,8 +94419,8 @@ const R8_CSS = `
         (G.Hub && G.Hub.raidsReady ? button('Raids' + (G.Hub.raidsReady() ? ' (' + G.Hub.raidsReady() + ')' : ''), () => { closeSheet(); G.Hub.open('raids'); }) : '') +
         (G.Chronicle && G.LORE ? button('Chronicle', () => G.Chronicle.page(menu)) :
           G.Lore ? button('Story', () => { closeSheet(); G.Lore.page(); }) : '') +
-        (G.CampPowers && G.CampPowers.sheet ? button('Powers', () => G.CampPowers.sheet(menu)) : '') +
-        (G.Commanders && G.Commanders.sheet ? button('Commanders', () => G.Commanders.sheet(menu)) : '') +
+        (G.CampPowers && G.CampPowers.sheet ? button('Powers', () => G.CampPowers.sheet(returnToEmpire)) : '') +
+        (G.Commanders && G.Commanders.sheet ? button('Commanders', () => G.Commanders.sheet(returnToEmpire)) : '') +
         button('Legacy', () => legacySheet(menu)));
       h += grid(button('Log', logSheet) + button('Help', () => help(0)) +
         button('Fit map', () => {
@@ -93951,7 +94464,7 @@ const R8_CSS = `
     return ids;
   }
 
-  function reinforcements(c, b, forecast, side, risk) {
+  function reinforcements(c, b, forecast, side, risk, label) {
     const list = [], seen = new Set();
     (forecast.help || []).concat(b.help || []).forEach(r => {
       if (r.side !== side) return;
@@ -93972,10 +94485,10 @@ const R8_CSS = `
       list.push('<div class="cw-help-army" style="--cw-f:' +
         colour(army ? army.owner : side === 0 ? b.attacker.faction : b.defender.faction) +
         '"><b>' + esc(armyName(army)) + '</b>' + small(detail) +
-        (endangered.length ? squads(endangered, risk) : '') + '</div>');
+        (endangered.length ? squadChips(endangered, risk) : '') + '</div>');
     });
-    return list.length ? head('Reinforcements') + list.join('') :
-      small('No reinforcements.');
+    return list.length ? head(label ? label + ' reinforcements' : 'Reinforcements') +
+      list.join('') : small(label ? label + ' reinforcements · None' : 'No reinforcements.');
   }
 
   // Forecast words from the player's side ('Clear' read like weather).
@@ -94018,18 +94531,18 @@ const R8_CSS = `
         }
       }
     }]);
-    controls.push(['Auto', () => resolveBattle(b, false)]);
+    controls.push(['Auto-resolve', () => resolveBattle(b, false)]);
     controls.push(['Fight', () => resolveBattle(b, true), true]);
 
     const walled = b.kind === 'siege' && ((c.cities[b.at] || {}).walls > 0 || (b.siege && b.siege.walls > 0));
     const m = show((walled ? 'Siege of ' : 'Battle for ') + place(b.at), () => {
       let h = tag(attack ? 'You attack' : 'You defend', mine.faction) +
         tag(cap(b.terrain), foe.faction) + odds(chance);
-      try {
-        const mu = G.LORE && G.LORE.matchups && G.LORE.matchups[c.me];
-        const line = mu && (mu[foe.faction] || mu[foe.faction === 'neutral' ? 'neutral' : ''] );
-        if (line && (line.say || line.hear)) h += small([line.say, line.hear].filter(Boolean).join('  ·  '));
-      } catch (e) { /* lines are optional */ }
+
+      // Keep both forces together, above the longer siege and support notes.
+      h += battleForce(c, mine, 'You', risk) +
+        battleForce(c, foe, 'Enemy', risk);
+
       // The forecast describes the attacker, including the at-risk list.
       h += '<div class="cw-forecast"><b>' +
         esc((attack ? '' : 'Enemy attack · ') + plainOutcome(forecast.outcome, attack)) + '</b>' +
@@ -94038,8 +94551,17 @@ const R8_CSS = `
       if (risk.size) {
         h += '<small class="cw-warn">' +
           esc((attack ? 'Your' : 'Enemy') +
-            ' red squads may be lost or fall below 30% strength on Auto.') + '</small>';
+            ' red squads may be lost or fall below 30% strength on Auto-resolve.') + '</small>';
       }
+      try {
+        const mu = G.LORE && G.LORE.matchups && G.LORE.matchups[c.me];
+        const line = mu && (mu[foe.faction] || mu[foe.faction === 'neutral' ? 'neutral' : '']);
+        if (line && (line.say || line.hear)) {
+          h += small([line.say, line.hear].filter(Boolean).join('  ·  '));
+        }
+      } catch (e) { /* lines are optional */ }
+
+      h += '<div class="cw-battle-details">';
       if (walls > 0) {
         const defenses = ['Walls ' + walls];
         if (b.siege && b.siege.gates) defenses.push('Gates ' + b.siege.gates);
@@ -94054,20 +94576,17 @@ const R8_CSS = `
         h += p(b.ambush === (attack ? 0 : 1) ?
           'You have the ambush.' : 'They caught you in an ambush.');
       }
-      [mine, foe].forEach((side, i) => {
-        const a = c.armies[side.army], list = battleSquads(c, side);
-        const index = side === b.attacker ? 0 : 1;
-        h += head((i ? 'Enemy' : 'Your force') + ' · ' + fname(side.faction)) +
-          (a ? '<b>' + esc(armyName(a)) + '</b>' : '') +
-          (side.city ? small(place(side.city) + ' garrison') : '') +
-          squads(list, risk) + reinforcements(c, b, forecast, index, risk);
-      });
-      return h + small(canRetreat ?
+      h += reinforcements(c, b, forecast, attack ? 0 : 1, risk, 'Your') +
+        reinforcements(c, b, forecast, attack ? 1 : 0, risk, 'Enemy');
+      h += small(canRetreat ?
         'Retreat loses 10% strength and gives up the field.' :
         'A city defender cannot retreat.');
+      return h + '</div>';
     }, controls, false, { tall: true, locked: true, places: lastBattlePlaces });
 
+    m.classList.add('cw-battle-controls');
     const buttons = m.querySelectorAll('.btns button');
+    buttons[buttons.length - 2].classList.add('cw-auto');
     if (!canRetreat) buttons[0].disabled = true;
     if (!G.BattleUI || !G.BattleUI.start || !G.CampBattle || !G.CampBattle.fight) {
       const fight = buttons[buttons.length - 1];
@@ -94095,6 +94614,7 @@ const R8_CSS = `
     const c = C();
     if (fighting || !c.pending.some(q => q.id === b.id)) return;
     fighting = true;
+    hideToast();
     closeSheet();
     try {
       if (live) {
@@ -94172,7 +94692,10 @@ const R8_CSS = `
         casualtyStrip(entry) + p('Choose what happens here.');
 
       function choice(k, label, detail, why) {
-        return card(option(label, detail, () => {
+        const recommended = k === 'occupy';
+        const badge = recommended ?
+          '<span class="cw-recommended">Recommended</span>' : '';
+        return card(badge + option(label, detail, () => {
           const send = () => {
             if (!perform({ k: 'after', battle: bid, choice: k })) return;
             if (!blocked(C())) {
@@ -94199,12 +94722,12 @@ const R8_CSS = `
             confirmOrder('Burn ' + city.name + '?', detail, 'Raze',
               send, afterSheet, true);
           } else send();
-        }, why, label));
+        }, why, label, recommended));
       }
 
       const levelled = (city.slots || []).slice(1).some(k => k && (city.levels || {})[k] > 1);
-      h += choice('occupy', 'Occupy (recommended)',
-        'Keep the city and its income every turn. Costs ' + 10 * n + ' influence.' +
+      h += choice('occupy', 'Occupy',
+        occupyIncome(c, city, cityId) + ' · costs ' + 10 * n + ' influence.' +
         (levelled ? ' Buildings lose 1 level, down to level 1.' : '') +
         (grudge ? ' ' + fname(old) + ' gains 20 grudge.' : ''),
         c.res[c.me].influence < 10 * n && !c.test ? 'Need more influence.' : '');
@@ -94324,6 +94847,8 @@ const R8_CSS = `
         'This replaces the finished war. Your heroes and battle progress stay.',
         'New war', () => {
           closeSheet();
+          hideToast();
+          toastQueue.length = 0;
           unmount();
           G.Core.S.camp = null;
           save();
@@ -94416,7 +94941,7 @@ const R8_CSS = `
         h += p('They want ' + m.amount + ' credits. Say no and they may declare war.');
       }
       if (m.expires != null && yesNo) h += small('Answer by turn ' + m.expires + '.');
-      if (yesNo) h += row(button('Read later', later));
+      h += row(button('Read later', later));
       return h;
     }, buttons, false, { places: [], dismiss: later });
   }
@@ -94504,6 +95029,7 @@ const R8_CSS = `
     if (overlay) overlay.remove();
     viewCall('skipAnimation');
     viewCall('releaseFrame');
+    if (toastQueue.length) scheduleToasts();
   }
 
   function finishTransition() {
@@ -94520,6 +95046,7 @@ const R8_CSS = `
     const calm = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = calm ? 350 : 820;
     transition = { timer: null };
+    hideToast();
     group = 'transition';
     const overlay = document.createElement('button');
     overlay.type = 'button';
@@ -94573,11 +95100,11 @@ const R8_CSS = `
   function checklistSheet(items) {
     show('Before you end turn', () => {
       let h = p('You still have orders available.');
+      h += items.map(item =>
+        option(item.text || cap(item.kind), '', () => checklistItem(item), '', 'View', true)
+      ).join('');
       h += '<label class="cw-check"><input id="cw-skip-check" type="checkbox">' +
         '<span>Don’t ask again this campaign</span></label>';
-      h += items.map(item =>
-        option(item.text || cap(item.kind), '', () => checklistItem(item), '', 'View')
-      ).join('');
       return h;
     }, [['Back', closeSheet], ['End turn anyway', () => {
       const box = el('cw-skip-check');
@@ -94586,7 +95113,7 @@ const R8_CSS = `
         save();
       }
       advanceTurn();
-    }, true]], false, { tall: true });
+    }]], false, { tall: true });
   }
 
   function endTurn() {
@@ -94721,19 +95248,42 @@ const R8_CSS = `
     G.Goals.open();
   }
 
-  function dock(c, reason) {
+  function empireAlerts(c) {
+    let ready = 0, unseen = 0;
+    const powers = G.CampPowers;
+    const def = powers && powers.DEF && powers.DEF[c.me];
+    if (def && Array.isArray(def.powers) && typeof powers.ready === 'function') {
+      def.powers.forEach(power => {
+        const id = power && typeof power === 'object' ? power.id : power;
+        if (id == null) return;
+        try {
+          const state = powers.ready(c, c.me, id);
+          if (state && state.ok) ready++;
+        } catch (ignore) { /* optional power */ }
+      });
+    }
+    try {
+      unseen = G.Commanders && G.Commanders.unseen ?
+        Math.max(0, Math.floor(Number(G.Commanders.unseen()) || 0)) : 0;
+    } catch (ignore) { /* optional commanders */ }
+    return ready + unseen;
+  }
+
+  function dock(c, reason, next) {
     const mail = messages(c).length;
     const research = c.tech[c.me] && !c.tech[c.me].doing &&
       G.Camp.techOpen(c, c.me).some(t =>
         !c.tech[c.me].done.includes(t.id) && !t.why) ? 1 : 0;
     const spies = values(c.spies).filter(s => s.owner === c.me && !s.busy).length;
-    const armies = G.Camp.armies(c, c.me).filter(a => a.mp > 0).length;
+    const alerts = mail + spies + empireAlerts(c);
+    const ready = !reason && !order && !blocked(c) && next &&
+      (next.act == null || next.act.k === 'end' || next.act.k === 'endTurn');
     return '<nav class="cw-dock" aria-label="Campaign">' +
       dockButton('Base', openBase, G.Capital && G.Capital.waiting && G.Capital.waiting() > 0 ? '!' : 0, 'to collect') +
       dockButton('Goals', openGoals, G.Goals && G.Goals.badge ? G.Goals.badge() : 0, 'to claim') +
       dockButton('Tech', () => techSheet(), research, 'idle research') +
-      dockButton('Empire', menu, mail + spies, 'messages or idle spies') +
-      dockButton('End Turn', endTurn, 0, '', 'main',
+      dockButton('Empire', menu, alerts, 'empire alerts') +
+      dockButton('End Turn', endTurn, 0, '', ready ? 'main' : '',
         reason || (order ? 'Confirm or cancel the move.' : '')) + '</nav>';
   }
 
@@ -94755,7 +95305,7 @@ const R8_CSS = `
     const main = selected && c.armies[selected];
     const reason = hasAfter(c) ? 'Choose the city’s fate first.' :
       c.pending.length ? 'Settle the battle first.' : c.over ? 'This war is over.' : '';
-    const next = !main && !reason ?
+    const next = !reason ?
       G.Camp.next(c) || { text: 'Ready for the next turn.', act: null, at: null } : null;
 
     el('cw-tools').innerHTML = iconButton('⛶', 'Fit map', () => {
@@ -94794,7 +95344,7 @@ const R8_CSS = `
         (ready ? '' : button(reason ? 'View' : 'Show',
           () => reason ? priority() : nextStep(next), 'main')) + '</div>';
     }
-    foot.innerHTML = '<div class="cw-context">' + content + '</div>' + dock(c, reason);
+    foot.innerHTML = '<div class="cw-context">' + content + '</div>' + dock(c, reason, next);
     updateMapBounds();
   }
 
@@ -94808,6 +95358,7 @@ const R8_CSS = `
     renderBar();
     redraw();
     if (sheet) queueSheetLayout();
+    if (toastQueue.length) scheduleToasts();
   }
 
   function startScreen(restore) {
@@ -94914,6 +95465,7 @@ const R8_CSS = `
     fighting = false;
     G.UI.close();
     G.UI.layout();
+    startToasts();
     oldOverflow = {
       html: document.documentElement.style.overflow,
       body: document.body.style.overflow
@@ -94962,6 +95514,7 @@ const R8_CSS = `
     stopTransition();
     closeSheet();
     active = false;
+    stopToasts();
     unmount();
     deselect();
     deferred.clear();
@@ -107325,7 +107878,7 @@ const R8_CSS = `
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 23';
+  var VERSION = 'War map test 24';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -107599,7 +108152,7 @@ const R8_CSS = `
         },
         {
           id: 'hold-the-line',
-          name: 'Hold the Line',
+          name: 'Fortify Walls',
           text: 'Give one of your cities 1 extra wall level for 3 turns.',
           cost: { power: 30 },
           cooldown: 6,
@@ -108919,7 +109472,7 @@ const R8_CSS = `
             }
           },
           status.ok ? '' : status.why,
-          p.target === 'none' ? 'Use' : 'Choose'
+          p.target === 'none' ? 'Use' : 'Pick target'
         );
       });
 
@@ -110050,10 +110603,19 @@ const R8_CSS = `
               if (ab.length) {
                 const test = !!(G.Core && G.Core.test);
                 html += K.head('Battle abilities');
+                // Battle data speaks in map units: say short, medium or long range instead.
+                const words = function (t) {
+                  return String(t || '').replace(/within (\d+)/g, function (m, n) {
+                    n = +n; return n <= 220 ? 'nearby' : n <= 450 ? 'in medium range' : 'in long range';
+                  }).replace(/(\d+) wide/g, 'wide');
+                };
                 ab.forEach(function (a) {
                   const open = test || p.lvl >= a.lvl;
-                  html += K.p((a.ult ? 'ULTIMATE · ' : '') + (a.name || a.id) + (open ? '' : ' · unlocks at level ' + a.lvl));
-                  if (a.desc) html += K.small(a.desc);
+                  const raw = (G.Heroes && G.Heroes.CMD_ABILITIES && (G.Heroes.CMD_ABILITIES[f] || []).find(function (x) { return x.id === a.id; })) || {};
+                  const when = a.ult ? 'Charges up in battle' : raw.cd ? 'Use every ' + raw.cd + ' s' : '';
+                  html += '<div style="' + (open ? '' : 'opacity:.55') + '">' +
+                    K.p((open ? '' : '🔒 ') + (a.ult ? 'ULTIMATE · ' : '') + (a.name || a.id) + (open ? '' : ' · level ' + a.lvl)) +
+                    (when ? K.small(when) : '') + (a.desc ? K.small(words(a.desc)) : '') + '</div>';
                 });
               }
             } catch (e) { /* abilities optional */ }
@@ -112789,6 +113351,124 @@ const R8_CSS = `
     return html;
   }
 
+  // ------------------------------------------------------------
+  // Chronicle navigation
+  // ------------------------------------------------------------
+
+  // Check availability without changing discoveries or save data.
+  function hasKnownUnits(c) {
+    if (!c) return false;
+
+    const s = obj(c.chron);
+    const known = {
+      met: list(s.met).filter(isFactionId),
+      owners: obj(s.owners)
+    };
+
+    discoverFactions(c, known);
+
+    const descriptions = obj(codex().units);
+    const registry = obj(G.UNITS);
+
+    return Object.keys(descriptions).some(function (id) {
+      const entry = descriptions[id];
+
+      if (!str(entry) && !str(obj(entry).text)) return false;
+
+      const result = attempt(function () {
+        return api.unitFactions(id, obj(registry[id]), c);
+      }, []);
+
+      const affiliations = Array.isArray(result) ? result : [result];
+
+      return affiliations.some(function (f) {
+        return isFactionId(f) &&
+          (sameId(f, c.me) || includesId(known.met, f));
+      });
+    });
+  }
+
+  function hasFoundDocuments(c) {
+    if (!c) return false;
+
+    const shards = obj(c.chron).shards;
+    const old = obj(shards);
+
+    const found = Array.isArray(shards)
+      ? shards
+      : Object.keys(old).filter(function (id) {
+        return old[id] !== false && old[id] != null;
+      });
+
+    if (found.some(function (id) {
+      return validId(id) && !!shardRecord(id);
+    })) return true;
+
+    // The documents page also collects records from cities just taken.
+    return ownedIds(c, c.me).some(function (id) {
+      return !!shardRecord(id);
+    });
+  }
+
+  function hasPageContent(render, c) {
+    if (render === warPage) return true;
+
+    // World has fallback text and Regions has built-in records.
+    if (render === worldPage || render === regionsPage) return true;
+
+    if (render === factionsPage) {
+      return factions(c).length > 0;
+    }
+
+    if (render === citiesPage) {
+      return !!c && cityIds(c).some(function (id) {
+        return holds(c, id) || visibleCity(c, id);
+      });
+    }
+
+    if (render === peoplePage) {
+      return values(obj(codex().people)).some(function (entry) {
+        const person = obj(entry);
+
+        return !!(str(person.name) || str(person.text) || str(person.title));
+      });
+    }
+
+    if (render === unitsPage) {
+      return hasKnownUnits(c);
+    }
+
+    if (render === timelinePage) {
+      return list(lore().timeline).some(function (entry) {
+        return !!str(list(entry)[1]);
+      });
+    }
+
+    if (render === landmarksPage) {
+      return list(lore().landmarks).some(function (entry) {
+        const item = list(entry);
+
+        return !!(str(item[0]) || str(item[2]));
+      });
+    }
+
+    if (render === mysteriesPage) {
+      return values(lore().mysteries).some(function (entry) {
+        const mystery = obj(entry);
+
+        return !!(str(mystery.name) ||
+          str(mystery.text) ||
+          str(mystery.more));
+      });
+    }
+
+    if (render === documentsPage) {
+      return hasFoundDocuments(c);
+    }
+
+    return true;
+  }
+
   function page(back) {
     withSheet(back, function (K, on, close) {
       const tabs = [
@@ -112805,26 +113485,125 @@ const R8_CSS = `
         ['Found documents', documentsPage]
       ];
 
+      const stripStyle = [
+        'display:flex',
+        'flex-flow:row nowrap',
+        'align-items:center',
+        'gap:6px',
+        'width:100%',
+        'max-width:100%',
+        'min-width:0',
+        'box-sizing:border-box',
+        'overflow-x:auto',
+        'overflow-y:hidden',
+        'overscroll-behavior-x:contain',
+        '-webkit-overflow-scrolling:touch',
+        'scrollbar-width:none',
+        'white-space:nowrap',
+        'padding:2px 0',
+        'margin:0 0 8px'
+      ].join(';');
+
+      const pillStyle = [
+        'flex:0 0 auto',
+        'width:auto',
+        'min-width:0',
+        'height:auto',
+        'min-height:36px',
+        'box-sizing:border-box',
+        'margin:0',
+        'padding:8px 13px',
+        'border-radius:999px',
+        'font-size:13px',
+        'line-height:1.2',
+        'white-space:nowrap'
+      ].join(';');
+
       let active = campaign(K) ? 0 : 1;
+      let scrollLeft = 0;
+
+      function tabStrip() {
+        return G.document
+          ? G.document.getElementById('chronicle-tabs')
+          : null;
+      }
+
+      function restoreStrip() {
+        const strip = tabStrip();
+
+        if (!strip) return;
+
+        strip.scrollLeft = scrollLeft;
+
+        const selected = strip.querySelector('[aria-pressed="true"]');
+
+        if (!selected) return;
+
+        const frame = strip.getBoundingClientRect();
+        const pill = selected.getBoundingClientRect();
+
+        // Keep the selected pill visible without moving the sheet.
+        if (pill.left < frame.left) {
+          strip.scrollLeft -= frame.left - pill.left;
+        } else if (pill.right > frame.right) {
+          strip.scrollLeft += pill.right - frame.right;
+        }
+
+        scrollLeft = strip.scrollLeft;
+      }
 
       function open() {
         K.show('Chronicle', on(function () {
+          const c = campaign(K);
+
+          const visible = tabs.map(function (tab) {
+            return attempt(function () {
+              return hasPageContent(tab[1], c);
+            }, false);
+          });
+
+          if (!visible[active]) active = 0;
+
           const buttons = tabs.map(function (tab, i) {
-            return K.button(tab[0], on(function () {
-              if (active !== i) {
-                active = i;
-                open();
-              }
-            }), active === i ? 'primary' : '', '');
+            if (!visible[i]) return '';
+
+            const selected = active === i;
+
+            const button = K.button(tab[0], on(function () {
+              if (active === i) return;
+
+              const strip = tabStrip();
+
+              if (strip) scrollLeft = strip.scrollLeft;
+
+              active = i;
+              open();
+            }), selected ? 'main' : '', '');
+
+            return button.replace(
+              /<button\b/i,
+              '<button aria-pressed="' + selected +
+                '" style="' + pillStyle + '"'
+            );
           }).join('');
 
           const content = attempt(function () {
-            return tabs[active][1](K, campaign(K));
+            return tabs[active][1](K, c);
           }, '');
 
-          return K.grid(buttons) +
+          return '<div id="chronicle-tabs" role="group" ' +
+            'aria-label="Chronicle sections" style="' + stripStyle + '">' +
+            buttons + '</div>' +
             (content || K.p('No records available yet.'));
         }), [['Back', close]], false, { tall: true });
+
+        if (typeof G.requestAnimationFrame === 'function') {
+          G.requestAnimationFrame(function () {
+            attempt(restoreStrip);
+          });
+        } else {
+          attempt(restoreStrip);
+        }
       }
 
       open();
