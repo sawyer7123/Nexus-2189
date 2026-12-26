@@ -90841,7 +90841,8 @@ function cityNameLayer() {
       const tint = f.kind === 'creep' ? '#d88bff' :
         f.kind === 'faith' ? '#ffe19b' :
           f.kind === 'fort' ? '#7ec7ff' :
-            f.kind === 'blackout' ? '#a7aec4' : '#b8dbed';
+            f.kind === 'blackout' ? '#a7aec4' :
+              f.kind === 'contract' ? '#ffd34d' : '#b8dbed';
 
       box(g, left, y - h / 2, bw, h, 3.2, '#06101df5', tint, 0.9);
       const rr = h * 0.32;
@@ -90861,6 +90862,8 @@ function cityNameLayer() {
       } else if (f.kind === 'blackout') {
         circle(g, x, y, rr, '#02050c', tint, 1);
         line(g, x - rr, y + rr, x + rr, y - rr, '#e8edf7', 1.4);
+      } else if (f.kind === 'contract') {
+        text(g, '$', x, y, h * 0.72, tint, 800);
       } else {
         text(g, f.label.charAt(0).toUpperCase(), x, y, h * 0.68, tint, 800);
       }
@@ -108699,7 +108702,7 @@ function cityNameLayer() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 29';
+  var VERSION = 'War map test 30';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -110195,6 +110198,7 @@ function cityNameLayer() {
   }
 
   function cityFlags(x, id, city) {
+    const camp = object(x) && object(x.cities) ? x : null;
     if (object(city)) x = city;
     else if (object(x) && object(x.cities) && typeof id === 'string') x = x.cities[id];
     if (!object(x)) return [];
@@ -110204,6 +110208,8 @@ function cityNameLayer() {
     if (count(x.faith)) flags.push('faith ' + Math.min(6, count(x.faith)));
     if (count(x.fort)) flags.push('fort');
     if (count(x.blackout)) flags.push('blackout');
+    const k = camp ? contract(camp) : null;
+    if (k && k.city === id) flags.push('contract ' + Math.max(0, k.left));
 
     return flags;
   }
