@@ -106417,24 +106417,1247 @@ function techIcon(type) {
   }, [['Empire', menu], ['Map', closeSheet]], restore, { tall: true });
 }
 
-  function spiesSheet() {
-    const c = C();
-    show('Spies', () => {
-      const list = values(c.spies).filter(s => s.owner === c.me);
-      let h = p('Train spies in a lab city with a Spy Den. Training costs 40 influence and takes 2 turns.');
-      h += list.map(s => option('Skill ' + s.skill + ' · ' + place(s.at),
-        s.busy ? cap(s.busy.op) + ' · ' + turns(s.busy.left) : 'Ready',
-        () => spySheet(s.id, s.at), s.busy ? 'Busy' : '', 'Orders')).join('') ||
-        p('No spies yet.');
-      h += head('Train a spy');
-      const labs = G.Camp.cities(c, c.me).filter(city => city.role === 'lab');
-      h += labs.map(city => option(city.name, '40 influence · 2 turns',
-        () => perform({ k: 'trainSpy', city: city.id }, spiesSheet,
-          'Spy training ordered at ' + city.name + '.'), '', 'Train')).join('') ||
-        p('Choose a lab role for a city first.');
-      return h;
-    }, [['Empire', menu], ['Map', closeSheet]]);
+  function spyTargetPicker(id, target) {
+  installSpyCSS();
+  const c = C();
+
+  show('Choose a city', () => {
+    const groups = new Map();
+
+    values(c.cities).forEach(city => {
+      const known = spyKnownCity(c, city);
+      const owner = known && known.owner != null ? known.owner : null;
+
+      if (!groups.has(owner)) {
+        groups.set(owner, {
+          owner,
+          name: owner == null ? 'Unknown' : fname(owner),
+          tint: owner == null ? '#94a8bf' : colour(owner),
+          cities: []
+        });
+      }
+
+      groups.get(owner).cities.push(city);
+    });
+
+    const ordered = Array.from(groups.values()).sort((a, b) => {
+      const rankA = a.owner === c.me ? 2 : a.owner == null ? 1 : 0;
+      const rankB = b.owner === c.me ? 2 : b.owner == null ? 1 : 0;
+      return rankA - rankB || String(a.name).localeCompare(String(b.name));
+    });
+
+    let h = '<div class="nx-spy">';
+
+    ordered.forEach(group => {
+      group.cities.sort((a, b) =>
+        String(a.name).localeCompare(String(b.name))
+      );
+
+      h += '<div class="nx-spy-group" style="--spy-owner:' +
+        esc(String(group.tint)) + '">' +
+        '<div class="nx-spy-group-head">' +
+          '<i></i>' +
+          '<span class="nx-spy-grow">' + esc(group.name) +
+            (group.owner === c.me ? ' · Yours' : '') +
+          '</span>' +
+          '<span class="nx-spy-count">' + group.cities.length + '</span>' +
+        '</div>';
+
+      group.cities.forEach(city => {
+        const selected = String(city.id) === String(target);
+
+        h += '<div class="nx-spy-picker-row' +
+          (selected ? ' is-selected' : '') + '">' +
+          '<div class="nx-spy-grow">' +
+            '<div class="nx-spy-title">' + esc(city.name) + '</div>' +
+            (group.owner == null || selected ?
+              '<div class="nx-spy-picker-detail">' +
+                (group.owner == null ? 'Unknown owner' : '') +
+                (group.owner == null && selected ? ' · ' : '') +
+                (selected ? 'Current target' : '') +
+              '</div>' : '') +
+          '</div>' +
+          '<div class="nx-spy-action">' +
+            button('Choose', () => spySheet(id, city.id)) +
+          '</div>' +
+        '</div>';
+      });
+
+      h += '</div>';
+    });
+
+    return h + '</div>';
+  }, [['Back', () => spySheet(id, target)]]);
+}
+
+function spyKnownCity(c, city) {
+  return city.owner === c.me || c.seen[city.id] === c.turn ?
+    city : viewCall('intel', [city.id]);
+}
+
+function spyCodename(id) {
+  const names = [
+    'Ghostwire', 'Kestrel', 'Null Saint', 'Vesper',
+    'Black Ice', 'Neon Fox', 'Cipher', 'Nightfall',
+    'Spectre', 'Dead Signal', 'Wraith', 'Chrome Crow',
+    'Mirage', 'Zero Day', 'Razor', 'Echo Six',
+    'Static', 'Redshift', 'Phantom', 'Dark Star',
+    'Switchblade', 'Silk Road', 'Hollow', 'Afterglow'
+  ];
+
+  const key = String(id);
+  let hash = 2166136261;
+
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
+
+  return names[(hash >>> 0) % names.length];
+}
+
+function spyDossier(s, interactive) {
+  const busy = !!s.busy;
+  const name = spyCodename(s.id);
+  const status = busy ?
+    cap(s.busy.op) + ' · ' + turns(s.busy.left) : 'Ready';
+
+  let h = '<div class="nx-spy-dossier' +
+    (interactive && !busy ? ' is-interactive' : '') +
+    (busy ? ' is-busy' : '') +
+    '" style="--spy-faction:' + esc(String(colour(s.owner))) + '">';
+
+  h += '<div class="nx-spy-dossier-main">' +
+    '<div class="nx-spy-portrait">' +
+      spyPortrait() +
+      '<i class="nx-spy-corner nx-spy-corner-tl"></i>' +
+      '<i class="nx-spy-corner nx-spy-corner-br"></i>' +
+    '</div>' +
+    '<div class="nx-spy-grow">' +
+      '<div class="nx-spy-label">Agent dossier</div>' +
+      '<div class="nx-spy-name">' + esc(name) + '</div>' +
+      spySkill(s.skill) +
+      '<div class="nx-spy-location">' +
+        spyIcon('pin') + '<span>At ' + esc(place(s.at)) + '</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="nx-spy-dossier-foot">' +
+    '<span class="nx-spy-status' + (busy ? ' is-busy' : '') + '">' +
+      '<i></i><span>' + esc(status) + '</span>' +
+    '</span>';
+
+  if (interactive) {
+    h += '<div class="nx-spy-action">' +
+      (busy ?
+        '<button type="button" disabled aria-disabled="true" title="Busy">Orders</button>' :
+        button('Orders', () => spySheet(s.id, s.at))
+      ) +
+    '</div>';
+  }
+
+  h += '</div>';
+
+  if (interactive && busy) {
+    h += '<div class="nx-spy-disabled-reason">' +
+      spyIcon('lock') + 'Busy' +
+    '</div>';
+  }
+
+  return h + '</div>';
+}
+
+function spySkill(skill) {
+  const filled = Math.max(0, Math.min(5, Number(skill) || 0));
+
+  let h = '<div class="nx-spy-skill">' +
+    '<span>Skill ' + esc(String(skill)) + '</span>' +
+    '<span class="nx-spy-pips" aria-hidden="true">';
+
+  for (let i = 0; i < 5; i++) {
+    h += '<i' + (i < filled ? ' class="is-filled"' : '') + '></i>';
+  }
+
+  return h + '</span></div>';
+}
+
+function spySection(title, total) {
+  return '<div class="nx-spy-section">' +
+    '<span>' + esc(title) + '</span>' +
+    '<span class="nx-spy-count">' + esc(String(total)) + '</span>' +
+    '<i></i>' +
+  '</div>';
+}
+
+function spyChance(chance) {
+  const level = chance >= 70 ? 'high' : chance >= 40 ? 'mid' : 'low';
+  const width = Math.max(0, Math.min(100, chance));
+
+  return '<div class="nx-spy-chance is-' + level + '">' +
+    '<div class="nx-spy-chance-text">' +
+      '<strong>' + esc(String(chance)) + '%</strong>' +
+      '<span>before defences</span>' +
+    '</div>' +
+    '<div class="nx-spy-track" aria-hidden="true">' +
+      '<i style="width:' + width + '%"></i>' +
+    '</div>' +
+  '</div>';
+}
+
+function spyOperationIcon(key, name) {
+  const text = (String(key) + ' ' + String(name)).toLowerCase();
+
+  if (/sabotage|bomb/.test(text)) return 'bomb';
+  if (/steal|tech/.test(text)) return 'chip';
+  if (/incite|revolt/.test(text)) return 'flame';
+  if (/assassin|eliminate/.test(text)) return 'target';
+  if (/scout|intel|recon/.test(text)) return 'eye';
+  if (/gate/.test(text)) return 'gate';
+  if (/general/.test(text)) return 'general';
+
+  return 'dot';
+}
+
+function spyPortrait() {
+  return '<svg class="nx-spy-agent" viewBox="0 0 96 104" ' +
+    'xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+
+    '<g fill="none" stroke="currentColor" stroke-width=".8" opacity=".17">' +
+      '<path d="M0 18H96M0 34H96M0 50H96M0 66H96M0 82H96"/>' +
+      '<path d="M16 0V104M32 0V104M48 0V104M64 0V104M80 0V104"/>' +
+      '<circle cx="48" cy="45" r="36"/>' +
+      '<circle cx="48" cy="45" r="30"/>' +
+    '</g>' +
+
+    '<path d="M5 104L10 88Q13 81 24 77L35 71H61L72 77Q83 81 86 88L91 104Z" ' +
+      'fill="#071422" stroke="currentColor" stroke-width="1.5"/>' +
+
+    '<path d="M10 104L16 87L32 79L48 94L64 79L80 87L86 104Z" ' +
+      'fill="currentColor" opacity=".18"/>' +
+
+    '<path d="M17 70L20 39Q22 17 42 8L48 5L54 8Q74 17 76 39L79 70' +
+      'L65 83L48 91L31 83Z" fill="#091827" ' +
+      'stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+
+    '<path d="M48 7Q28 22 27 42L19 67L24 36Q27 16 48 7Z" ' +
+      'fill="currentColor" opacity=".32"/>' +
+
+    '<path d="M48 7Q68 22 69 42L77 67L72 36Q69 16 48 7Z" ' +
+      'fill="currentColor" opacity=".16"/>' +
+
+    '<path d="M24 50Q29 28 48 20Q67 28 72 50L65 69L48 83L31 69Z" ' +
+      'fill="currentColor" opacity=".22"/>' +
+
+    '<path d="M27 48Q32 33 48 27Q64 33 69 48L63 65L48 78L33 65Z" ' +
+      'fill="#030b15" stroke="currentColor" stroke-width="1" ' +
+      'stroke-opacity=".6"/>' +
+
+    '<path d="M29 47L43 50L48 54L53 50L67 47L62 59L48 67L34 59Z" ' +
+      'fill="currentColor" opacity=".12"/>' +
+
+    '<path d="M33 48L43 50M53 50L63 48" ' +
+      'fill="none" stroke="currentColor" stroke-width="3.8" ' +
+      'stroke-linecap="round" opacity=".3"/>' +
+
+    '<path d="M33 48L43 50M53 50L63 48" ' +
+      'fill="none" stroke="#d8fbff" stroke-width="1.5" stroke-linecap="round"/>' +
+
+    '<path d="M32 57L48 62L64 57L60 70L48 79L36 70Z" ' +
+      'fill="#0b1c2c" stroke="currentColor" stroke-width="1" ' +
+      'stroke-opacity=".65"/>' +
+
+    '<path d="M40 64L43 72M48 66V75M56 64L53 72" ' +
+      'stroke="currentColor" stroke-width="1.2" opacity=".55"/>' +
+
+    '<path d="M18 69L31 76L48 91L65 76L78 69M22 83L39 100M74 83L57 100" ' +
+      'fill="none" stroke="currentColor" stroke-width="1.5" opacity=".75"/>' +
+
+    '<path d="M8 92H15M81 92H88M48 9V16" ' +
+      'stroke="currentColor" stroke-width="2" opacity=".8"/>' +
+
+  '</svg>';
+}
+
+function spyIcon(name) {
+  const paths = {
+    influence:
+      '<path d="M12 2L21 8V16L12 22L3 16V8Z"/>' +
+      '<path d="M12 6L17 12L12 18L7 12Z"/>' +
+      '<path d="M12 9V15"/>',
+
+    clock:
+      '<circle cx="12" cy="12" r="9"/>' +
+      '<path d="M12 7V12L16 14"/>',
+
+    pin:
+      '<path d="M20 10C20 16 12 22 12 22S4 16 4 10A8 8 0 1 1 20 10Z"/>' +
+      '<circle cx="12" cy="10" r="2.8"/>',
+
+    agent:
+      '<path d="M5 15L6 8Q7 4 12 2Q17 4 18 8L19 15L12 19Z"/>' +
+      '<path d="M7 11Q12 6 17 11L15 15L12 17L9 15Z"/>' +
+      '<path d="M9 11L10 12M15 11L14 12M3 22L5 18L8 16M21 22L19 18L16 16"/>',
+
+    lab:
+      '<path d="M9 3H15M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3"/>' +
+      '<path d="M7 15H17M10 18H11"/>',
+
+    bomb:
+      '<circle cx="10" cy="14" r="7"/>' +
+      '<path d="M14 8L16 6L18 8L16 10M17 7Q16 3 20 3"/>' +
+      '<path d="M20 1V2M22 4H23M21 6L22 7M7 12Q8 10 10 10"/>',
+
+    chip:
+      '<rect x="5" y="5" width="14" height="14" rx="2"/>' +
+      '<rect x="9" y="9" width="6" height="6" rx="1"/>' +
+      '<path d="M9 2V5M15 2V5M9 19V22M15 19V22' +
+      'M2 9H5M2 15H5M19 9H22M19 15H22"/>',
+
+    flame:
+      '<path d="M12 2Q15 7 11 11Q16 10 17 6Q22 12 19 17' +
+      'Q17 22 12 22Q5 22 4 15Q3 11 7 7Q7 11 9 12Q8 6 12 2Z"/>' +
+      '<path d="M12 14Q16 18 12 21Q8 19 12 14Z"/>',
+
+    target:
+      '<circle cx="12" cy="12" r="8"/>' +
+      '<circle cx="12" cy="12" r="3"/>' +
+      '<path d="M12 1V6M12 18V23M1 12H6M18 12H23"/>',
+
+    eye:
+      '<path d="M2 12Q6 5 12 5Q18 5 22 12Q18 19 12 19Q6 19 2 12Z"/>' +
+      '<circle cx="12" cy="12" r="3.5"/>',
+
+    gate:
+      '<path d="M3 21V4H7V7H10V4H14V7H17V4H21V21H16V15' +
+      'A4 4 0 0 0 8 15V21Z"/>' +
+      '<path d="M3 10H21M12 15V21M9 18H15"/>',
+
+    general:
+      '<path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z"/>' +
+      '<path d="M9 12L12 14L15 12"/>',
+
+    info:
+      '<circle cx="12" cy="12" r="9"/>' +
+      '<path d="M12 11V16M12 7H12.01"/>',
+
+    check:
+      '<circle cx="12" cy="12" r="9"/>' +
+      '<path d="M7 12L10 15L17 8"/>',
+
+    lock:
+      '<rect x="5" y="10" width="14" height="11" rx="2"/>' +
+      '<path d="M8 10V7A4 4 0 0 1 16 7V10M12 14V17"/>',
+
+    dot:
+      '<circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'
+  };
+
+  return '<svg class="nx-spy-icon" xmlns="http://www.w3.org/2000/svg" ' +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' +
+    (paths[name] || paths.dot) +
+  '</svg>';
+}
+
+function installSpyCSS() {
+  const id = 'nx-spy-css';
+  if (document.getElementById(id)) return;
+
+  const style = document.createElement('style');
+  style.id = id;
+
+  style.textContent = `
+    .nx-spy {
+      --spy-cyan: #62e5ff;
+      --spy-text: #e9f4ff;
+      --spy-muted: #a4b9d1;
+      --spy-green: #62edb1;
+      --spy-amber: #ffca73;
+      --spy-red: #ff8291;
+      --spy-line: rgba(144, 196, 235, .15);
+      --spy-panel: linear-gradient(145deg, rgba(20, 40, 63, .96), rgba(9, 22, 39, .97));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 2px 0 10px;
+      color: var(--spy-text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      isolation: isolate;
+    }
+
+    .nx-spy,
+    .nx-spy * {
+      box-sizing: border-box;
+    }
+
+    .nx-spy > *,
+    .nx-spy-grow {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .nx-spy-grow {
+      flex: 1 1 0%;
+    }
+
+    .nx-spy .nx-spy-icon {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      vertical-align: middle;
+    }
+
+    .nx-spy .nx-spy-strip,
+    .nx-spy .nx-spy-dossier,
+    .nx-spy .nx-spy-target,
+    .nx-spy .nx-spy-op,
+    .nx-spy .nx-spy-training,
+    .nx-spy .nx-spy-group {
+      position: relative;
+      border: 1px solid var(--spy-line);
+      border-radius: 18px;
+      background: var(--spy-panel);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .035),
+        0 5px 16px rgba(0, 5, 16, .15);
+    }
+
+    .nx-spy .nx-spy-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      padding: 15px 14px;
+      border-color: rgba(98, 229, 255, .24);
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(35, 183, 221, .15), transparent 70%),
+        var(--spy-panel);
+    }
+
+    .nx-spy .nx-spy-stat {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .nx-spy .nx-spy-stat + .nx-spy-stat {
+      padding-left: 14px;
+      border-left: 1px solid var(--spy-line);
+    }
+
+    .nx-spy .nx-spy-stat:first-child {
+      padding-right: 10px;
+    }
+
+    .nx-spy .nx-spy-stat strong {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+      font-size: 25px;
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: -.6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nx-spy .nx-spy-stat strong .nx-spy-icon {
+      width: 22px;
+      height: 22px;
+      flex-basis: 22px;
+    }
+
+    .nx-spy .nx-spy-cyan {
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--spy-muted);
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 650;
+      letter-spacing: .75px;
+      text-transform: uppercase;
+    }
+
+    .nx-spy .nx-spy-ready-count {
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(98, 237, 177, .09);
+      color: var(--spy-green);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .nx-spy .nx-spy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(140, 184, 221, .1);
+      border-radius: 13px;
+      background: rgba(12, 31, 51, .6);
+      color: #b7cbe0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .nx-spy .nx-spy-note .nx-spy-icon {
+      margin-top: 2px;
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-note.is-test {
+      color: var(--spy-green);
+      border-color: rgba(98, 237, 177, .2);
+      background: rgba(98, 237, 177, .06);
+    }
+
+    .nx-spy .nx-spy-note.is-test .nx-spy-icon {
+      color: inherit;
+    }
+
+    .nx-spy .nx-spy-section {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 8px 0 1px;
+      color: #dcefff;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 750;
+      letter-spacing: .2px;
+    }
+
+    .nx-spy .nx-spy-section > i {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(98, 229, 255, .27), transparent);
+    }
+
+    .nx-spy .nx-spy-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 25px;
+      padding: 2px 7px;
+      border: 1px solid rgba(98, 229, 255, .16);
+      border-radius: 8px;
+      background: rgba(98, 229, 255, .06);
+      color: var(--spy-cyan);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nx-spy .nx-spy-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 12px;
+      border: 1px dashed rgba(144, 196, 235, .23);
+      border-radius: 16px;
+      color: var(--spy-muted);
+      font-size: 14px;
+    }
+
+    .nx-spy .nx-spy-empty .nx-spy-icon {
+      width: 24px;
+      height: 24px;
+      flex-basis: 24px;
+    }
+
+    .nx-spy .nx-spy-dossier {
+      padding: 13px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(65, 156, 210, .12), transparent 72%),
+        var(--spy-panel);
+    }
+
+    .nx-spy .nx-spy-dossier::before {
+      content: "";
+      position: absolute;
+      top: 17px;
+      bottom: 17px;
+      left: 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--spy-faction, var(--spy-cyan));
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    .nx-spy .nx-spy-dossier-main {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .nx-spy .nx-spy-portrait {
+      position: relative;
+      flex: 0 0 80px;
+      width: 80px;
+      height: 92px;
+      overflow: hidden;
+      border: 1px solid rgba(149, 207, 240, .17);
+      border-radius: 12px;
+      color: var(--spy-faction, var(--spy-cyan));
+      background: #071321;
+    }
+
+    .nx-spy .nx-spy-portrait::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: currentColor;
+      opacity: .09;
+      pointer-events: none;
+    }
+
+    .nx-spy .nx-spy-agent {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .nx-spy .nx-spy-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    .nx-spy .nx-spy-corner-tl {
+      top: 5px;
+      left: 5px;
+      border-top: 2px solid currentColor;
+      border-left: 2px solid currentColor;
+    }
+
+    .nx-spy .nx-spy-corner-br {
+      right: 5px;
+      bottom: 5px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+    }
+
+    .nx-spy .nx-spy-name {
+      margin: 2px 0 6px;
+      color: #f0f8ff;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 780;
+      letter-spacing: -.45px;
+    }
+
+    .nx-spy .nx-spy-skill,
+    .nx-spy .nx-spy-location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #bfd2e7;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .nx-spy .nx-spy-skill {
+      flex-wrap: wrap;
+      font-weight: 650;
+    }
+
+    .nx-spy .nx-spy-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nx-spy .nx-spy-pips i {
+      display: block;
+      width: 13px;
+      height: 6px;
+      border-radius: 2px;
+      background: #2b425c;
+      transform: skewX(-12deg);
+    }
+
+    .nx-spy .nx-spy-pips i.is-filled {
+      background: var(--spy-cyan);
+      box-shadow: 0 0 7px rgba(98, 229, 255, .25);
+    }
+
+    .nx-spy .nx-spy-location {
+      align-items: flex-start;
+      gap: 5px;
+      margin-top: 6px;
+      color: var(--spy-muted);
+    }
+
+    .nx-spy .nx-spy-location .nx-spy-icon {
+      margin-top: 1px;
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-dossier-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--spy-line);
+    }
+
+    .nx-spy .nx-spy-status,
+    .nx-spy .nx-spy-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 5px 9px;
+      border: 1px solid rgba(98, 237, 177, .2);
+      border-radius: 9px;
+      background: rgba(98, 237, 177, .075);
+      color: var(--spy-green);
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .nx-spy .nx-spy-status.is-busy {
+      color: var(--spy-amber);
+      border-color: rgba(255, 202, 115, .23);
+      background: rgba(255, 202, 115, .08);
+    }
+
+    .nx-spy .nx-spy-status > i,
+    .nx-spy .nx-spy-owner > i,
+    .nx-spy .nx-spy-group-head > i {
+      display: block;
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nx-spy .nx-spy-status > i {
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .nx-spy .nx-spy-action {
+      flex: 0 0 auto;
+      max-width: 100%;
+      margin-left: auto;
+    }
+
+    .nx-spy .nx-spy-action button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      min-height: 44px;
+      max-width: 100%;
+      margin: 0;
+      padding: 10px 14px;
+      border: 1px solid rgba(98, 229, 255, .34);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(38, 135, 168, .35), rgba(17, 81, 113, .32));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+      color: #a3f1ff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 720;
+      line-height: 1.25;
+      white-space: normal;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+
+    .nx-spy .nx-spy-action button:disabled {
+      border-color: rgba(149, 173, 202, .13);
+      background: rgba(124, 149, 178, .07);
+      box-shadow: none;
+      color: #8298b0;
+      opacity: 1;
+      cursor: default;
+    }
+
+    .nx-spy .nx-spy-action button:focus-visible {
+      outline: 2px solid var(--spy-cyan);
+      outline-offset: 3px;
+    }
+
+    .nx-spy .nx-spy-action button:not(:disabled):active {
+      background: rgba(58, 190, 225, .3);
+      border-color: rgba(98, 229, 255, .7);
+    }
+
+    .nx-spy .nx-spy-dossier.is-interactive {
+      cursor: pointer;
+    }
+
+    .nx-spy .nx-spy-dossier.is-interactive .nx-spy-action,
+    .nx-spy .nx-spy-dossier.is-interactive .nx-spy-action button {
+      position: static;
+      transform: none;
+      overflow: visible;
+    }
+
+    .nx-spy .nx-spy-dossier.is-interactive .nx-spy-action button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: 18px;
+      cursor: pointer;
+    }
+
+    .nx-spy .nx-spy-dossier.is-interactive:active,
+    .nx-spy .nx-spy-dossier.is-interactive:focus-within {
+      border-color: rgba(98, 229, 255, .5);
+    }
+
+    .nx-spy .nx-spy-training,
+    .nx-spy .nx-spy-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .nx-spy .nx-spy-training {
+      border-radius: 16px;
+    }
+
+    .nx-spy .nx-spy-title {
+      color: var(--spy-text);
+      font-size: 16px;
+      font-weight: 720;
+      line-height: 1.3;
+      letter-spacing: -.15px;
+    }
+
+    .nx-spy .nx-spy-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 5px;
+      color: var(--spy-muted);
+      font-size: 12px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nx-spy .nx-spy-meta > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .nx-spy .nx-spy-meta .nx-spy-icon {
+      width: 14px;
+      height: 14px;
+      flex-basis: 14px;
+      color: #89cde3;
+    }
+
+    .nx-spy .nx-spy-target {
+      padding: 14px;
+      border-color: rgba(98, 229, 255, .22);
+    }
+
+    .nx-spy .nx-spy-target-top,
+    .nx-spy .nx-spy-target-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nx-spy .nx-spy-target-top {
+      flex-wrap: wrap;
+    }
+
+    .nx-spy .nx-spy-target-top .nx-spy-label .nx-spy-icon {
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-target-body {
+      margin-top: 12px;
+    }
+
+    .nx-spy .nx-spy-owner {
+      color: #d6e7f8;
+      background: rgba(157, 189, 220, .07);
+      border-color: rgba(157, 189, 220, .16);
+    }
+
+    .nx-spy .nx-spy-owner > i,
+    .nx-spy .nx-spy-group-head > i {
+      color: var(--spy-owner, #94a8bf);
+      box-shadow: 0 0 7px currentColor;
+    }
+
+    .nx-spy .nx-spy-city {
+      font-size: 20px;
+      font-weight: 760;
+      line-height: 1.25;
+      letter-spacing: -.4px;
+    }
+
+    .nx-spy .nx-spy-target .nx-spy-action button {
+      padding-inline: 12px;
+      font-size: 13px;
+    }
+
+    .nx-spy .nx-spy-group {
+      overflow: hidden;
+    }
+
+    .nx-spy .nx-spy-group-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border-left: 3px solid var(--spy-owner, #94a8bf);
+      border-bottom: 1px solid var(--spy-line);
+      background: rgba(145, 192, 230, .055);
+      color: #e3f0ff;
+      font-size: 15px;
+      font-weight: 730;
+    }
+
+    .nx-spy .nx-spy-group-head > i {
+      width: 9px;
+      height: 9px;
+      flex-basis: 9px;
+    }
+
+    .nx-spy .nx-spy-picker-row + .nx-spy-picker-row {
+      border-top: 1px solid var(--spy-line);
+    }
+
+    .nx-spy .nx-spy-picker-row.is-selected {
+      background: rgba(98, 229, 255, .055);
+    }
+
+    .nx-spy .nx-spy-picker-detail {
+      margin-top: 4px;
+      color: var(--spy-muted);
+      font-size: 12px;
+    }
+
+    .nx-spy .nx-spy-picker-row.is-selected .nx-spy-picker-detail {
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-op {
+      padding: 14px;
+    }
+
+    .nx-spy .nx-spy-op-head,
+    .nx-spy .nx-spy-op-bottom {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .nx-spy .nx-spy-op-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 43px;
+      width: 43px;
+      height: 43px;
+      border: 1px solid rgba(98, 229, 255, .2);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(98, 229, 255, .12), rgba(98, 229, 255, .035));
+      color: var(--spy-cyan);
+    }
+
+    .nx-spy .nx-spy-op-icon .nx-spy-icon {
+      width: 24px;
+      height: 24px;
+      flex-basis: 24px;
+    }
+
+    .nx-spy .nx-spy-training .nx-spy-op-icon {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+      border-radius: 11px;
+    }
+
+    .nx-spy .nx-spy-training .nx-spy-op-icon .nx-spy-icon {
+      width: 20px;
+      height: 20px;
+      flex-basis: 20px;
+    }
+
+    .nx-spy .nx-spy-description {
+      margin: 11px 0 12px;
+      color: #bdcfe3;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .nx-spy .nx-spy-op-bottom {
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 11px;
+      border-top: 1px solid var(--spy-line);
+    }
+
+    .nx-spy .nx-spy-chance {
+      flex: 1 1 0%;
+      min-width: 0;
+      --spy-chance: var(--spy-green);
+    }
+
+    .nx-spy .nx-spy-chance.is-mid {
+      --spy-chance: var(--spy-amber);
+    }
+
+    .nx-spy .nx-spy-chance.is-low {
+      --spy-chance: var(--spy-red);
+    }
+
+    .nx-spy .nx-spy-chance-text {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 7px;
+      color: var(--spy-muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .nx-spy .nx-spy-chance-text strong {
+      color: var(--spy-chance);
+      font-size: 18px;
+      font-weight: 780;
+      letter-spacing: -.3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nx-spy .nx-spy-track {
+      position: relative;
+      height: 6px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(139, 173, 207, .15);
+    }
+
+    .nx-spy .nx-spy-track > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--spy-chance);
+    }
+
+    .nx-spy .nx-spy-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(20% - 2px),
+        rgba(6, 18, 32, .5) calc(20% - 2px),
+        rgba(6, 18, 32, .5) 20%
+      );
+      pointer-events: none;
+    }
+
+    .nx-spy .nx-spy-op .nx-spy-action button:not(:disabled) {
+      min-width: 82px;
+      border-color: #75eaff;
+      background: linear-gradient(145deg, #81edff, #4bcbe9);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .35),
+        0 3px 12px rgba(45, 193, 225, .12);
+      color: #062035;
+    }
+
+    .nx-spy .nx-spy-op .nx-spy-action button:not(:disabled):active {
+      background: #45bddb;
+    }
+
+    .nx-spy .nx-spy-disabled-reason {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      color: var(--spy-amber);
+      font-size: 12px;
+      font-weight: 550;
+      line-height: 1.4;
+    }
+
+    .nx-spy .nx-spy-disabled-reason .nx-spy-icon {
+      width: 14px;
+      height: 14px;
+      flex-basis: 14px;
+    }
+
+    @media (max-width: 360px) {
+      .nx-spy .nx-spy-strip,
+      .nx-spy .nx-spy-dossier,
+      .nx-spy .nx-spy-target,
+      .nx-spy .nx-spy-op {
+        padding: 11px;
+      }
+
+      .nx-spy .nx-spy-portrait {
+        width: 66px;
+        height: 80px;
+        flex-basis: 66px;
+      }
+
+      .nx-spy .nx-spy-dossier-main {
+        gap: 10px;
+      }
+
+      .nx-spy .nx-spy-pips i {
+        width: 10px;
+      }
+
+      .nx-spy .nx-spy-name {
+        font-size: 19px;
+      }
+
+      .nx-spy .nx-spy-training {
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .nx-spy .nx-spy-training .nx-spy-op-icon {
+        display: none;
+      }
+
+      .nx-spy .nx-spy-target-body {
+        flex-wrap: wrap;
+      }
+
+      .nx-spy .nx-spy-target-body .nx-spy-grow {
+        flex-basis: 110px;
+      }
+
+      .nx-spy .nx-spy-action button {
+        min-width: 68px;
+        padding-inline: 10px;
+      }
+
+      .nx-spy .nx-spy-op-bottom {
+        gap: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nx-spy .nx-spy-action button {
+        transition: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+  function spiesSheet() {
+  installSpyCSS();
+  const c = C();
+
+  show('Spies', () => {
+    const list = values(c.spies).filter(s => s.owner === c.me);
+    const ready = list.filter(s => !s.busy).length;
+    const labs = G.Camp.cities(c, c.me).filter(city => city.role === 'lab');
+
+    let h = '<div class="nx-spy">';
+
+    h += '<div class="nx-spy-strip">' +
+      '<div class="nx-spy-stat">' +
+        '<span class="nx-spy-label">Influence available</span>' +
+        '<strong class="nx-spy-cyan">' +
+          spyIcon('influence') + esc(String(c.res[c.me].influence)) +
+        '</strong>' +
+      '</div>' +
+      '<div class="nx-spy-stat">' +
+        '<span class="nx-spy-label">Spies</span>' +
+        '<strong>' + list.length +
+          '<span class="nx-spy-ready-count">' + ready + ' ready</span>' +
+        '</strong>' +
+      '</div>' +
+    '</div>';
+
+    h += '<div class="nx-spy-note">' +
+      'Train spies in a lab city with a Spy Den. Training costs 40 influence and takes 2 turns.' +
+    '</div>';
+
+    h += spySection('Agent dossiers', list.length);
+
+    h += list.map(s => spyDossier(s, true)).join('') ||
+      '<div class="nx-spy-empty">' +
+        spyIcon('agent') +
+        '<span>No spies yet.</span>' +
+      '</div>';
+
+    h += spySection('Train a spy', labs.length);
+
+    h += labs.map(city =>
+      '<div class="nx-spy-training">' +
+        '<div class="nx-spy-op-icon">' + spyIcon('lab') + '</div>' +
+        '<div class="nx-spy-grow">' +
+          '<div class="nx-spy-title">' + esc(city.name) + '</div>' +
+          '<div class="nx-spy-meta">' +
+            '<span>' + spyIcon('influence') + '40 influence</span>' +
+            '<span>' + spyIcon('clock') + '2 turns</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="nx-spy-action">' +
+          button('Train', () => perform(
+            { k: 'trainSpy', city: city.id },
+            spiesSheet,
+            'Spy training ordered at ' + city.name + '.'
+          )) +
+        '</div>' +
+      '</div>'
+    ).join('') || p('Choose a lab role for a city first.');
+
+    return h + '</div>';
+  }, [['Empire', menu], ['Map', closeSheet]]);
+}
 
   function opId(base, label) {
     const source = G.CAMP.spyOps || G.CAMP.ops;
@@ -106448,33 +107671,101 @@ function techIcon(type) {
   }
 
   function spySheet(id, target) {
-    const c = C(), s = c.spies[id];
-    if (!s) return spiesSheet();
-    show('Spy · Skill ' + s.skill, () => {
-      let h = p('At ' + place(s.at) + ' · Target ' + place(target));
-      h += row(button('Pick target', () => {
-        show('Choose a city', () => values(c.cities).map(city => {
-          const known = city.owner === c.me || c.seen[city.id] === c.turn ?
-            city : viewCall('intel', [city.id]);
-          return option(city.name, known ? fname(known.owner) : 'Unknown owner',
-            () => spySheet(id, city.id), '', 'Choose');
-        }).join(''), [['Back', () => spySheet(id, target)]]);
-      }));
-      h += small(c.test ? 'Test mode · Spy jobs always succeed.' :
-        'Chances include skill. Enemy defences can lower them. A failed job has a 50% risk of capture.');
-      operations.forEach(o => {
-        const chance = c.test ? 100 : Math.min(100, o[4] + 8 * s.skill);
-        const detail = o[2] + ' influence · ' + turns(o[3]) + ' · ' +
-          chance + '% before defences. ' + o[5];
-        h += option(o[1], detail, () =>
-          perform({ k: 'spy', spy: id, op: opId(o[0], o[1]), target },
-            spiesSheet, o[1] + ' ordered at ' + place(target) + '.'),
-        s.busy ? 'Spy is busy.' :
-          c.res[c.me].influence < o[2] && !c.test ? 'Need more influence.' : '', 'Send');
-      });
-      return h;
-    }, [['Spies', spiesSheet], ['Map', closeSheet]], false, { places: [target] });
-  }
+  installSpyCSS();
+  const c = C(), s = c.spies[id];
+  if (!s) return spiesSheet();
+
+  show('Spy · Skill ' + s.skill, () => {
+    const city = c.cities[target];
+    const known = city ? spyKnownCity(c, city) : null;
+    const owner = known && known.owner != null ? known.owner : null;
+    const tint = owner == null ? '#94a8bf' : colour(owner);
+    const ownerName = owner == null ? 'Unknown owner' : fname(owner);
+
+    let h = '<div class="nx-spy">';
+
+    h += spyDossier(s, false);
+
+    h += '<div class="nx-spy-target" style="--spy-owner:' +
+      esc(String(tint)) + '">' +
+      '<div class="nx-spy-target-top">' +
+        '<span class="nx-spy-label">' +
+          spyIcon('target') + 'Mission target' +
+        '</span>' +
+        '<span class="nx-spy-owner">' +
+          '<i></i>' + esc(ownerName) +
+        '</span>' +
+      '</div>' +
+      '<div class="nx-spy-target-body">' +
+        '<div class="nx-spy-grow">' +
+          '<div class="nx-spy-city">' + esc(place(target)) + '</div>' +
+        '</div>' +
+        '<div class="nx-spy-action">' +
+          button('Change target', () => spyTargetPicker(id, target)) +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    h += spySection('Operations', operations.length);
+
+    h += '<div class="nx-spy-note' + (c.test ? ' is-test' : '') + '">' +
+      spyIcon(c.test ? 'check' : 'info') +
+      '<span>' + esc(c.test ?
+        'Test mode · Spy jobs always succeed.' :
+        'Chances include skill. Enemy defences can lower them. A failed job has a 50% risk of capture.'
+      ) + '</span>' +
+    '</div>';
+
+    operations.forEach(o => {
+      const chance = c.test ? 100 : Math.min(100, o[4] + 8 * s.skill);
+      const disabledWhy = s.busy ? 'Spy is busy.' :
+        c.res[c.me].influence < o[2] && !c.test ?
+          'Need more influence.' : '';
+
+      const send = () => perform(
+        { k: 'spy', spy: id, op: opId(o[0], o[1]), target },
+        spiesSheet,
+        o[1] + ' ordered at ' + place(target) + '.'
+      );
+
+      h += '<div class="nx-spy-op' +
+        (disabledWhy ? ' is-disabled' : '') + '">' +
+        '<div class="nx-spy-op-head">' +
+          '<div class="nx-spy-op-icon">' +
+            spyIcon(spyOperationIcon(o[0], o[1])) +
+          '</div>' +
+          '<div class="nx-spy-grow">' +
+            '<div class="nx-spy-title">' + esc(o[1]) + '</div>' +
+            '<div class="nx-spy-meta">' +
+              '<span>' + spyIcon('influence') +
+                esc(String(o[2])) + ' influence</span>' +
+              '<span>' + spyIcon('clock') + esc(turns(o[3])) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="nx-spy-description">' + esc(o[5]) + '</div>' +
+        '<div class="nx-spy-op-bottom">' +
+          spyChance(chance) +
+          '<div class="nx-spy-action">' +
+            (disabledWhy ?
+              '<button type="button" disabled aria-disabled="true" title="' +
+                esc(disabledWhy) + '">Send</button>' :
+              button('Send', send)
+            ) +
+          '</div>' +
+        '</div>' +
+        (disabledWhy ?
+          '<div class="nx-spy-disabled-reason">' +
+            spyIcon('lock') + esc(disabledWhy) +
+          '</div>' : '') +
+      '</div>';
+    });
+
+    return h + '</div>';
+  }, [['Spies', spiesSheet], ['Map', closeSheet]], false, {
+    places: [target]
+  });
+}
 
   function eventStyle(kind) {
     const k = String(kind || '').toLowerCase();
@@ -121562,7 +122853,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 42';
+  var VERSION = 'War map test 43';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -121734,13 +123025,21 @@ function advanceTurn() {
     if (full) body += '<small>' + u.desc + (u.roleText ? ' ' + UI.esc(u.roleText) : '') + '</small>' + [u.ability, u.ability2].filter(Boolean).map(function (a) { return '<small><b>' + a.name + ':</b> ' + a.desc + '</small>'; }).join('') + (u.cls === 'hero' ? '' : (VETERAN[u.cls] || []).map(function (v) { return '<small style="' + (best >= v.rank ? 'color:#ffd98a' : '') + '"><b>' + v.rank + ' stars, ' + v.name + ':</b> ' + v.desc + '</small>'; }).join(''));
     return '<div class="unit ' + (n ? 'in' : '') + (open ? '' : ' shut') + '"><button class="bd" data-act="unit:' + t + '" aria-expanded="' + full + '">' + pic(t) + '<span>' + body + '</span></button><div class="pm">' + (open ? '<button data-act="add:' + t + '" aria-label="Add ' + u.name + '">+</button><span>' + n + '</span>' + (n ? '<button data-act="drop:' + t + '" aria-label="Take out ' + u.name + '">−</button>' : '') : '') + '<em>costs ' + u.cost + '</em></div></div>';
   }
+  function warCard() {
+    var S = Core.S, war = S.camp && !S.camp.over ? S.camp : null, f = war ? war.me : S.faction, F = FACTIONS[f] || FACTIONS[S.faction] || { color: '#39edff', name: '' };
+    var img = '';
+    try { var u = window.CampView && CampView.portraitURL ? CampView.portraitURL(f, 128) : ''; if (u) img = '<img src="' + u + '" alt="" style="width:72px;height:72px;border-radius:50%;border:2px solid ' + F.color + ';box-shadow:0 0 18px ' + F.color + '66;flex:0 0 auto;object-fit:cover">'; } catch (e) { img = ''; }
+    var line = war ? 'Turn ' + war.turn + ' · ' + F.name + ' · ' + ((window.Camp && Camp.cities ? Camp.cities(war, war.me).length : 0)) + ' cities' : 'Six factions fight for the Sprawl. Build, scheme and conquer, then fight the battles yourself.';
+    return '<button data-act="warmap" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin:0 0 12px;border-radius:18px;border:1px solid ' + F.color + '88;background:linear-gradient(120deg,' + F.color + '33,#0b1730 55%,#060d1c);color:#fff;box-shadow:0 8px 28px #0008,inset 0 1px 0 #ffffff22">' + img +
+      '<span style="min-width:0"><small style="display:block;color:' + F.color + ';font-weight:800;letter-spacing:1.6px;font-size:12px">' + (war ? 'YOUR WAR' : 'THE WAR MAP') + '</small><b style="display:block;font-size:22px;margin:2px 0 4px">' + (war ? 'Continue war' : 'Start a war') + '</b><span style="display:block;font-size:13px;color:#b9c7e6;line-height:1.35">' + UI.esc(line) + '</span></span><span style="margin-left:auto;font-size:26px;color:' + F.color + '">›</span></button>';
+  }
   var pages = {
     home: function () {
       var S = Core.S, bt = fight(), F = FACTIONS[S.faction];
       if (bt.lesson) return { cols: [battlePanel(bt)], foot: fightBar(bt) };
       var war = S.camp && !S.camp.over ? S.camp : null;
       var warFoot = war ? '<div class="go"><button data-act="fight">Ladder battle</button><button class="main" data-act="warmap">Continue war</button></div>' : null;
-      return { cols: [battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: warFoot || fightBar(bt), cls: 'home' };
+      return { cols: [(S.step > 0 || Core.test ? warCard() : '') + battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: warFoot || fightBar(bt), cls: 'home' };
     },
     more: function () {
       var h = '', S = Core.S; for (var i = unlocked(); i >= 0; i--) { var b = Rules.battle(i); h += '<button data-act="pick:' + i + '"><span>' + UI.esc(b.name) + '</span><small style="color:' + FACTIONS[b.enemy].color + '">' + (i === S.step ? 'Next battle' : FACTIONS[b.enemy].name) + '</small></button>'; }
