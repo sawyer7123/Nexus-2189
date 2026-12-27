@@ -87127,8 +87127,9 @@ const R8_CSS = `
   function airUnit(u) {
     if (!u) return false;
     const t = u.tags;
-    return u.cls === 'air' || !!u.air || !!u.fly ||
-      !!(t && (t.air || t.fly || t.flying)) ||
+    // tags.air as a number is a bonus against fliers (anti-air guns), not flight.
+    return u.cls === 'air' || u.air === true || !!u.fly ||
+      !!(t && (t.air === true || t.fly || t.flying)) ||
       list(t).some(k => k === 'air' || k === 'fly' || k === 'flying') ||
       (typeof t === 'string' && /(^|[\s,])(air|fly|flying)($|[\s,])/.test(t));
   }
@@ -87143,7 +87144,8 @@ const R8_CSS = `
   }
 
   function elite(u) {
-    return !!u && u.cls !== 'hero' && (u.cls === 'big' || airUnit(u));
+    // Tier 0 basics (e.g. Synth hover rifles) never count against the elite cap.
+    return !!u && u.cls !== 'hero' && (u.cls === 'big' || (airUnit(u) && num(u.tier, 0) >= 1));
   }
 
   function recruits(a) {
@@ -104571,7 +104573,7 @@ function installRecruitCSS() {
         '</div>' :
         p('Build a factory in this region to train more squads.')) +
     '</div>';
-  }, [['Army', () => armySheet(id)], ['City', () => citySheet(a.at)]],
+  }, [['Army', () => armySheet(id)], ['City', () => citySheet(a.at)], ['Map', closeSheet, true]],
   restore, { places: [a.at], tall: true });
 }
 
@@ -126446,7 +126448,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 49';
+  var VERSION = 'War map test 50';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
