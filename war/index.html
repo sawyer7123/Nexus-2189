@@ -102188,7 +102188,7 @@ function forecastWords(text) {
     if (!mounted || !el('cw-map')) return;
     const app = el('app');
     let cover = 0;
-    if (sheet && !G.UI.land) {
+    if (sheet && !G.UI.land && !sheet.classList.contains('cw-confirm')) {
       const box = sheet.querySelector('.box');
       cover = Math.min(el('stage').clientHeight - 1, box.offsetHeight);
     }
@@ -102294,73 +102294,731 @@ function forecastWords(text) {
     });
   }
 
-  function show(title, body, buttons, restore, config) {
-    const oldBody = sheet && sheet.querySelector('.body');
-    const scroll = restore && oldBody ? oldBody.scrollTop : 0;
-    const previous = sheetInfo;
-    const cfg = config || {};
-    const places = cfg.places || (cfg.inherit && previous ? previous.places : []);
-    const locked = !!cfg.locked;
-    hideToast();
-    destroyCity();
-    if (sheetObserver) sheetObserver.disconnect();
-    sheetObserver = null;
-    clearGroup('sheet');
-    group = 'sheet';
-    let html, list, titleHTML = '';
-    try {
-      html = typeof body === 'function' ? body() : body;
-      list = (buttons || [['Close', closeSheet]]).map(b => ({
-        text: b[0], act: bind(b[1]), primary: !!b[2]
-      }));
-      if (cfg.cycle) {
-        const cy = cfg.cycle;
-        titleHTML = iconButton('‹', 'Previous ' + cy.kind, cy.prev, '', cy.disabled) +
-          '<span>' + esc(title) + '</span>' +
-          iconButton('›', 'Next ' + cy.kind, cy.next, '', cy.disabled);
-      }
-    } finally {
-      group = 'bar';
+  function installScreenFrameCSS() {
+  const existing = document.getElementById('cw-frame-css');
+  if (existing) {
+    if (existing !== document.head.lastElementChild) {
+      document.head.appendChild(existing);
     }
-    const m = G.UI.modal({ title, html, buttons: list });
-    m.classList.add('cw-sheet');
-    if (cfg.tall) m.classList.add('cw-tall');
-    if (cfg.report) m.classList.add('cw-report');
-    sheet = m;
-    sheetInfo = {
-      places: places.filter(id => id != null),
-      zoom: cfg.zoom || (cfg.tall ? 1.25 : 1.35),
-      locked, dismiss: cfg.dismiss || null
-    };
-    el('app').classList.add('cw-side');
-    if (mounted) viewCall('dim', [true]);
-    const h = m.querySelector('h2');
-    h.id = 'cw-sheet-title';
-    if (titleHTML) {
-      h.classList.add('cw-title-cycle');
-      h.innerHTML = titleHTML;
-    }
-    m.setAttribute('aria-labelledby', h.id);
-    if (!locked) h.title = 'Swipe down to close';
-    m.querySelector('.body').scrollTop = scroll;
-    sheetGestures(m, locked);
-    if (G.ResizeObserver) {
-      sheetObserver = new G.ResizeObserver(() => {
-        if (sheet === m) queueSheetLayout();
-      });
-      sheetObserver.observe(m.querySelector('.box'));
-    }
-    if (previous && previous.places.length && !sheetInfo.places.length) {
-      viewCall('releaseFrame');
-    }
-    layoutSheet();
-    return m;
+    return;
   }
 
-  function confirmOrder(title, text, label, yes, back, locked) {
-    show(title, p(text), [['Cancel', back || closeSheet], [label, yes, true]],
-      false, { inherit: true, locked: !!locked });
+  const style = document.createElement('style');
+  style.id = 'cw-frame-css';
+  style.textContent = `
+.modal.cw-sheet {
+  --cw-frame-accent: var(--cw-f, #3ce7ff);
+  --cw-frame-cyan: #3ce7ff;
+  --cw-frame-top: 20px;
+  --cw-frame-x: 16px;
+  --cw-frame-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding: 0;
+}
+
+.modal.cw-sheet > .box {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #8ccaff26;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background:
+    radial-gradient(ellipse at 18% 0%, #22658a38, transparent 58%),
+    radial-gradient(ellipse at 100% 20%, #193c6830, transparent 60%),
+    linear-gradient(165deg, #12233d 0%, #0c192e 42%, #07101f 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 -12px 40px #02081466,
+    0 -3px 12px #02081455,
+    0 20px 60px #0009;
+}
+
+.modal.cw-sheet > .box::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 5%;
+  right: 5%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    transparent,
+    var(--cw-frame-accent) 28%,
+    var(--cw-frame-accent) 72%,
+    transparent);
+  opacity: .88;
+  pointer-events: none;
+}
+
+.modal.cw-sheet > .box::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 50%;
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #a4c4e15c;
+  box-shadow: inset 0 1px 0 #ffffff30, 0 1px 3px #0005;
+  pointer-events: none;
+}
+
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .modal.cw-sheet > .box {
+    background:
+      radial-gradient(ellipse at 24% 0%,
+        color-mix(in srgb, var(--cw-frame-accent) 12%, transparent),
+        transparent 55%),
+      radial-gradient(ellipse at 100% 20%, #193c6830, transparent 60%),
+      linear-gradient(165deg, #12233d 0%, #0c192e 42%, #07101f 100%);
   }
+
+  .modal.cw-sheet > .box::before {
+    box-shadow: 0 0 14px
+      color-mix(in srgb, var(--cw-frame-accent) 48%, transparent);
+  }
+}
+
+/* Command header */
+.modal.cw-sheet > .box > h2,
+.modal.cw-sheet > .box > h2.cw-title-cycle {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 12px;
+  row-gap: 3px;
+  min-height: 0;
+  margin: 0;
+  padding: var(--cw-frame-top) var(--cw-frame-x) 15px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #ffffff04, transparent);
+  color: #f2f7ff;
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -.45px;
+  text-align: left;
+  text-transform: none;
+  text-shadow: 0 2px 8px #0004;
+  overflow-wrap: anywhere;
+}
+
+.modal.cw-sheet > .box > h2::before {
+  content: attr(data-kicker);
+  position: static;
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cw-frame-cyan);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px #3ce7ff35;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.modal.cw-sheet > .box > h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--cw-frame-x);
+  right: var(--cw-frame-x);
+  height: 1px;
+  background: linear-gradient(90deg,
+    #3ce7ff80, #599bd34a 48%, #8ab8e515);
+  box-shadow: 0 1px 8px #3ce7ff16;
+  pointer-events: none;
+}
+
+.modal.cw-sheet > .box > h2 > .cw-frame-title {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+
+.modal.cw-sheet > .box > h2.cw-has-back {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.modal.cw-sheet > .box > h2.cw-has-back::before,
+.modal.cw-sheet > .box > h2.cw-has-back > .cw-frame-title {
+  grid-column: 2;
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #8fc9fa38;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #284665, #142945);
+  box-shadow:
+    inset 0 1px 0 #ffffff19,
+    0 4px 10px #02091855;
+  color: #e3f6ff;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: none;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-icon > span {
+  display: block;
+  margin: 0;
+  padding: 0 0 3px;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-frame-back {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 31px;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle {
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  column-gap: 8px;
+  justify-items: center;
+  text-align: center;
+  font-size: 22px;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle::before,
+.modal.cw-sheet > .box > h2.cw-title-cycle > .cw-frame-title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle > .cw-frame-prev {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle > .cw-frame-next {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle.cw-has-back {
+  grid-template-columns: 44px 40px minmax(0, 1fr) 40px;
+  column-gap: 7px;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle.cw-has-back::before,
+.modal.cw-sheet > .box > h2.cw-title-cycle.cw-has-back > .cw-frame-title {
+  grid-column: 3;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle.cw-has-back > .cw-frame-prev {
+  grid-column: 2;
+}
+
+.modal.cw-sheet > .box > h2.cw-title-cycle.cw-has-back > .cw-frame-next {
+  grid-column: 4;
+}
+
+/* Scrollable content viewport */
+.modal.cw-sheet > .box > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 15px var(--cw-frame-x) 16px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-block: 15px;
+  scrollbar-width: thin;
+  scrollbar-color: #48759a80 transparent;
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0, #000 9px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to bottom,
+    transparent 0, #000 9px, #000 calc(100% - 10px), transparent 100%);
+}
+
+.modal.cw-sheet > .box > .body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.modal.cw-sheet > .box > .body::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: #48759a80;
+}
+
+/* Docked action bar */
+.modal.cw-sheet > .box > .btns {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 9px;
+  margin: 0;
+  padding: 12px var(--cw-frame-x) var(--cw-frame-bottom);
+  border: 0;
+  border-top: 1px solid #86c3ff26;
+  border-radius: 0;
+  background: linear-gradient(180deg, #10213a, #081323 80%);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 -8px 20px #02081535;
+}
+
+.modal.cw-sheet > .box > .btns:empty {
+  display: none;
+}
+
+.modal.cw-sheet > .box > .btns > button {
+  position: relative;
+  flex: 1 1 80px;
+  min-width: 0;
+  min-height: 50px;
+  height: auto;
+  margin: 0;
+  padding: 10px 8px;
+  border: 1px solid #8fc9fa38;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #203b5b, #142942);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    0 4px 10px #02081440;
+  color: #e4efff;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: .15px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px #0004;
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.modal.cw-sheet > .box > .btns > button.main {
+  flex-grow: 1.2;
+  border-color: #9af4ff;
+  background: linear-gradient(165deg, #82f2ff, #3ce7ff 46%, #21badf);
+  box-shadow:
+    inset 0 1px 0 #ffffff65,
+    0 4px 16px #17d9ff30,
+    0 2px 5px #02081455;
+  color: #041829;
+  font-weight: 850;
+  text-shadow: none;
+}
+
+.modal.cw-sheet > .box > .btns > button.cw-frame-danger {
+  border-color: #ff829666;
+  background: linear-gradient(165deg, #682c42, #411d33);
+  box-shadow:
+    inset 0 1px 0 #ffffff15,
+    0 4px 12px #10020b55;
+  color: #ffb8c2;
+  text-shadow: none;
+}
+
+.modal.cw-sheet > .box > .btns > button.main.cw-frame-danger {
+  border-color: #ff9ca8;
+  background: linear-gradient(165deg, #ff9aa6, #ff697e 52%, #ef4964);
+  box-shadow:
+    inset 0 1px 0 #ffffff48,
+    0 4px 16px #ff48652b;
+  color: #310914;
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-icon:not(:disabled):active,
+.modal.cw-sheet > .box > .btns > button:not(:disabled):active {
+  transform: scale(.965);
+  filter: brightness(1.12);
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-icon:focus-visible,
+.modal.cw-sheet > .box > .btns > button:focus-visible {
+  outline: 2px solid #ffc95a;
+  outline-offset: 3px;
+}
+
+.modal.cw-sheet > .box > h2 > button.cw-icon:disabled,
+.modal.cw-sheet > .box > .btns > button:disabled {
+  opacity: .48;
+  cursor: default;
+  filter: saturate(.55);
+}
+
+/* Full-screen menus */
+.modal.cw-sheet.cw-full {
+  --cw-frame-top: calc(16px + env(safe-area-inset-top, 0px));
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
+  background: #07101f;
+}
+
+.modal.cw-sheet.cw-full > .box {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+
+.modal.cw-sheet.cw-full > .box::after,
+.modal.cw-sheet.cw-confirm > .box::after {
+  display: none;
+}
+
+.modal.cw-sheet.cw-full > .box::before {
+  left: 0;
+  right: 0;
+}
+
+/* Landscape command panel */
+.land .modal.cw-sheet:not(.cw-confirm) {
+  --cw-frame-top: calc(12px + env(safe-area-inset-top, 0px));
+  --cw-frame-x: 14px;
+  --cw-frame-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.land .modal.cw-sheet.cw-full {
+  background: transparent;
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box {
+  flex: 0 0 40%;
+  width: 40%;
+  max-width: none;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #8ccaff30;
+  border-radius: 0;
+  box-shadow:
+    inset 1px 0 0 #ffffff08,
+    -12px 0 36px #02081466;
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box::after {
+  display: none;
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box > h2 {
+  min-height: 0;
+  padding-bottom: 11px;
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  font-size: 22px;
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box > .body {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box > .btns {
+  gap: 7px;
+  padding-top: 9px;
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+
+.land .modal.cw-sheet:not(.cw-confirm) > .box > .btns > button {
+  flex-basis: 72px;
+  padding-inline: 6px;
+  font-size: 13px;
+}
+
+/* Compact confirmation cards */
+.modal.cw-sheet.cw-confirm,
+.land .modal.cw-sheet.cw-confirm {
+  --cw-frame-top: 22px;
+  --cw-frame-x: 20px;
+  --cw-frame-bottom: 16px;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(20px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+  background: #020814a8;
+}
+
+.modal.cw-sheet.cw-confirm > .box,
+.land .modal.cw-sheet.cw-confirm > .box {
+  flex: 0 1 372px;
+  width: 100%;
+  max-width: 372px;
+  height: auto;
+  max-height: 100%;
+  padding: 0;
+  border: 1px solid #92caff38;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 24px 70px #0009,
+    0 6px 20px #02081466;
+}
+
+.modal.cw-sheet.cw-confirm > .box > h2 {
+  min-height: 0;
+  padding-bottom: 16px;
+  font-size: 24px;
+  line-height: 1.18;
+}
+
+.modal.cw-sheet.cw-confirm > .box > .body {
+  flex: 0 1 auto;
+  padding-top: 16px;
+  padding-bottom: 18px;
+}
+
+.modal.cw-sheet.cw-confirm > .box > .btns {
+  padding-top: 14px;
+}
+
+@media (max-width: 360px) {
+  .modal.cw-sheet {
+    --cw-frame-x: 14px;
+  }
+
+  .modal.cw-sheet > .box > h2 {
+    font-size: 22px;
+    column-gap: 9px;
+  }
+
+  .modal.cw-sheet > .box > .btns {
+    gap: 7px;
+  }
+
+  .modal.cw-sheet > .box > .btns > button {
+    flex-basis: 70px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.cw-sheet,
+  .modal.cw-sheet > .box,
+  .modal.cw-sheet > .box > h2 > button.cw-icon,
+  .modal.cw-sheet > .box > .btns > button {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .modal.cw-sheet > .box > .body {
+    scroll-behavior: auto;
+  }
+
+  .modal.cw-sheet > .box > h2 > button.cw-icon:not(:disabled):active,
+  .modal.cw-sheet > .box > .btns > button:not(:disabled):active {
+    transform: none;
+  }
+}
+`;
+  document.head.appendChild(style);
+}
+
+  function show(title, body, buttons, restore, config) {
+  installScreenFrameCSS();
+
+  const oldBody = sheet && sheet.querySelector('.body');
+  const scroll = restore && oldBody ? oldBody.scrollTop : 0;
+  const previous = sheetInfo;
+  const cfg = config || {};
+  const places = cfg.places || (cfg.inherit && previous ? previous.places : []);
+  const locked = !!cfg.locked;
+  const actions = buttons || [['Close', closeSheet]];
+  const backAction = actions.find(b =>
+    b[0] === 'Back' || b[0] === 'Close' || b[0] === 'Map'
+  );
+
+  let kicker = 'Command';
+  if (cfg.kicker != null) {
+    kicker = String(cfg.kicker);
+  } else if (cfg.confirm) {
+    kicker = 'Confirm';
+  } else if (cfg.report) {
+    kicker = 'Report';
+  } else {
+    const name = String(title || '');
+    if (/\b(diplomacy|treaty|treaties|alliance|alliances|peace|relations)\b/i.test(name)) {
+      kicker = 'Relations';
+    } else if (/\b(spy|spies|espionage|intelligence|covert)\b/i.test(name)) {
+      kicker = 'Intelligence';
+    } else if (/\b(recruit|recruitment|reinforcements|mobilize|mobilise)\b/i.test(name)) {
+      kicker = 'Mobilization';
+    } else if (/\b(battle|combat|attack|siege|assault|defense|defence)\b/i.test(name)) {
+      kicker = 'Operations';
+    } else if (/\b(chronicle|history|log|legacy|records|archive)\b/i.test(name)) {
+      kicker = 'Archives';
+    } else if (/\b(settings|options|preferences|audio|controls)\b/i.test(name)) {
+      kicker = 'System';
+    }
+  }
+
+  hideToast();
+  destroyCity();
+  if (sheetObserver) sheetObserver.disconnect();
+  sheetObserver = null;
+  clearGroup('sheet');
+  group = 'sheet';
+
+  let html, list, titleHTML = '', backHTML = '';
+  try {
+    html = typeof body === 'function' ? body() : body;
+    list = actions.map(b => ({
+      text: b[0], act: bind(b[1]), primary: !!b[2]
+    }));
+
+    if (cfg.cycle) {
+      const cy = cfg.cycle;
+      titleHTML =
+        iconButton('‹', 'Previous ' + cy.kind, cy.prev, 'cw-frame-prev', cy.disabled) +
+        '<span class="cw-frame-title">' + esc(title) + '</span>' +
+        iconButton('›', 'Next ' + cy.kind, cy.next, 'cw-frame-next', cy.disabled);
+    }
+
+    // Screens with prev/next arrows already have a Close button below; two left arrows confuse.
+    if (backAction && !cfg.cycle) {
+      backHTML = iconButton('‹', 'Back', backAction[1], 'cw-frame-back');
+    }
+  } finally {
+    group = 'bar';
+  }
+
+  const m = G.UI.modal({ title, html, buttons: list });
+  m.classList.add('cw-sheet');
+  if (cfg.tall) m.classList.add('cw-tall');
+  if (cfg.report) m.classList.add('cw-report');
+  if (cfg.confirm) m.classList.add('cw-confirm');
+
+  sheet = m;
+  sheetInfo = {
+    places: places.filter(id => id != null),
+    zoom: cfg.zoom || (cfg.tall ? 1.25 : 1.35),
+    locked, dismiss: cfg.dismiss || null
+  };
+
+  if (!sheetInfo.places.length && !cfg.report && !cfg.confirm) {
+    m.classList.add('cw-full');
+  }
+
+  const campaign = C();
+  if (campaign && campaign.me != null) {
+    const factionColour = colour(campaign.me);
+    if (factionColour) {
+      m.style.setProperty('--cw-f', factionColour);
+    }
+  }
+
+  el('app').classList.add('cw-side');
+  if (mounted) viewCall('dim', [true]);
+
+  const h = m.querySelector('h2');
+  h.id = 'cw-sheet-title';
+  h.setAttribute('data-kicker', kicker);
+
+  if (titleHTML) {
+    h.classList.add('cw-title-cycle');
+    h.innerHTML = titleHTML;
+  } else {
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'cw-frame-title';
+    while (h.firstChild) titleSpan.appendChild(h.firstChild);
+    h.appendChild(titleSpan);
+  }
+
+  if (backHTML) {
+    h.classList.add('cw-has-back');
+    h.insertAdjacentHTML('afterbegin', backHTML);
+  }
+
+  m.setAttribute('aria-labelledby', h.id);
+  if (!locked) h.title = 'Swipe down to close';
+
+  m.querySelectorAll('.box > .btns > button').forEach(button => {
+    if (/^(?:Disband|Raze|Cancel war)\b/i.test(button.textContent.trim())) {
+      button.classList.add('cw-frame-danger');
+    }
+  });
+
+  m.querySelector('.body').scrollTop = scroll;
+  sheetGestures(m, locked);
+
+  if (G.ResizeObserver) {
+    sheetObserver = new G.ResizeObserver(() => {
+      if (sheet === m) queueSheetLayout();
+    });
+    sheetObserver.observe(m.querySelector('.box'));
+  }
+
+  if (previous && previous.places.length && !sheetInfo.places.length) {
+    viewCall('releaseFrame');
+  }
+
+  layoutSheet();
+  return m;
+}
+
+  function confirmOrder(title, text, label, yes, back, locked) {
+  show(title, p(text), [['Cancel', back || closeSheet], [label, yes, true]],
+    false, { inherit: true, locked: !!locked, confirm: true });
+}
 
   function cycleConfig(kind, list, id, openItem) {
     const ids = list.map(x => x.id);
@@ -127020,7 +127678,7 @@ function goalRing(value, target, done) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 52';
+  var VERSION = 'War map test 53';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
