@@ -76659,8 +76659,8 @@ const R8_CSS = `
    "f": "any",
    "at": "border",
    "when": {
-    "minTurn": 34,
-    "maxTurn": 64
+    "minTurn": 30,
+    "maxTurn": 84
    },
    "title": "The Lost Hour",
    "text": "A night patrol reports in an hour late. Nobody is hurt. Their rifles are cleaned, their boots relaced in a knot nobody uses, and every radio battery is gone. All they remember is a soft teal light.",
@@ -76693,8 +76693,8 @@ const R8_CSS = `
    "f": "any",
    "at": "border",
    "when": {
-    "minTurn": 56,
-    "maxTurn": 88,
+    "minTurn": 48,
+    "maxTurn": 104,
     "flag": "hush_c1"
    },
    "title": "Somebody Tidied",
@@ -76728,7 +76728,7 @@ const R8_CSS = `
    "at": "capital",
    "when": {
     "minTurn": 70,
-    "maxTurn": 110,
+    "maxTurn": 124,
     "flag": "hush_c2"
    },
    "title": "A New Lesson",
@@ -82871,7 +82871,7 @@ const R8_CSS = `
   }
  },
  "version": 1,
- "built": "2026-12-26T22:54"
+ "built": "2026-12-26T23:51"
 };
  root.G = root.G || {}; root.G.LORE = root.LORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -89460,6 +89460,12 @@ const R8_CSS = `
     });
   }
 
+  // Late wars: the share needed after the Null falls eases from turn 160 (1 point every 2 turns, floor 40%).
+  function crisisSharePct(c) {
+    const base = Math.round(num(obj(obj(data().victory).crisis).share, .45) * 100);
+    return Math.max(Math.min(base, 40), base - Math.floor(Math.max(0, num(c.turn, 0) - 160) / 2));
+  }
+
   function crisisDeadline(c) {
     const base = Math.max(1, Math.floor(num(obj(data().crisis).turn, 100)));
     const tier = c ? integer(c.tier, 0, 0, 10) : 0;
@@ -89626,7 +89632,7 @@ const R8_CSS = `
     }
 
     if (c.crisis && !list(c.crisis.waiting).length && !cities(c, 'null').length &&
-        all.length && ranked.length && counts[ranked[0]] * 100 >= all.length * Math.round(num(obj(obj(data().victory).crisis).share, .45) * 100) &&
+        all.length && ranked.length && counts[ranked[0]] * 100 >= all.length * crisisSharePct(c) &&
         (ranked.length === 1 || counts[ranked[0]] > counts[ranked[1]])) {
       return result(ranked[0], 'crisis',
         'The Null fell. You hold the most cities.',
@@ -90606,7 +90612,7 @@ const R8_CSS = `
     income: income, upkeep: upkeep, score: score, leader: leader,
     strength: strength, forecast: forecast, odds: odds,
     makeBattle: makeBattle, auto: auto,
-    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, revoltOption: revoltOption, revoltTargets: revoltTargets, buildable: buildable, techOpen: techOpen, cap: cap,
+    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, revoltOption: revoltOption, revoltTargets: revoltTargets, crisisSharePct: crisisSharePct, buildable: buildable, techOpen: techOpen, cap: cap,
     act: act, endTurn: endTurn, after: after, applyBattle: applyBattle,
     send: send, next: next, checklist: checklist,
     victory: victory, victoryProgress: victoryProgress
@@ -110448,7 +110454,7 @@ function installSpyCSS() {
       const duration = Math.max(1, (G.CAMP.crisis || {}).turn || c.turn + left);
       h += card('<b>' + esc(left ? 'The Null in ' + turns(left) :
         'The Null is due') + '</b>' + meter(1 - left / duration) +
-        small('Defeat the Null and lead with at least 55% of cities.'));
+        small('Defeat the Null and lead with at least ' + (G.Camp.crisisSharePct ? G.Camp.crisisSharePct(C()) : 55) + '% of cities.'));
     }
     return h;
   }
@@ -112022,28 +112028,1026 @@ function installBattleCSS() {
     return Object.assign({ tier: L.tier }, L.perks);
   }
 
+  function installLegacyCSS() {
+  if (document.getElementById('nexus-legacy-2189-css')) return;
+
+  const style = document.createElement('style');
+  style.id = 'nexus-legacy-2189-css';
+  style.textContent = `
+    .lg89 {
+      --lg-cyan: #66e5ff;
+      --lg-gold: #ffda82;
+      --lg-white: #f0f7ff;
+      --lg-muted: #9eb4ca;
+      --lg-line: rgba(149, 190, 228, .15);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 2px 0 12px;
+      color: var(--lg-white);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      isolation: isolate;
+    }
+
+    .lg89 *,
+    .lg89 *::before,
+    .lg89 *::after {
+      box-sizing: border-box;
+    }
+
+    .lg89 svg {
+      display: block;
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    .lg89 .lg89-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 17px 15px 15px;
+      border: 1px solid rgba(119, 207, 255, .26);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 82% 12%, rgba(255, 195, 83, .11), transparent 49%),
+        radial-gradient(ellipse at 10% 12%, rgba(39, 177, 235, .16), transparent 51%),
+        linear-gradient(145deg, #132943 0%, #0c1c31 52%, #0a1628 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .07),
+        0 8px 24px rgba(0, 5, 17, .22);
+    }
+
+    .lg89 .lg89-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .24;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(139, 206, 255, .09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 206, 255, .09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, #000, transparent 88%);
+    }
+
+    .lg89 .lg89-hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      width: 80%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #7be8ff, #ffdb8c, transparent);
+      opacity: .8;
+      pointer-events: none;
+    }
+
+    .lg89 .lg89-hero-top,
+    .lg89 .lg89-stats,
+    .lg89 .lg89-effect {
+      position: relative;
+      min-width: 0;
+    }
+
+    .lg89 .lg89-hero-top {
+      display: grid;
+      grid-template-columns: minmax(88px, .85fr) minmax(0, 1.55fr);
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .lg89 .lg89-rank {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+      gap: 4px;
+      color: var(--lg-cyan);
+    }
+
+    .lg89 .lg89-rank.is-gold {
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-badge {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 96px;
+      max-width: 100%;
+      aspect-ratio: 1;
+    }
+
+    .lg89 .lg89-badge > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 9px rgba(70, 209, 255, .2));
+    }
+
+    .lg89 .is-gold .lg89-badge > svg {
+      filter: drop-shadow(0 0 10px rgba(255, 190, 65, .25));
+    }
+
+    .lg89 .lg89-numeral {
+      position: relative;
+      z-index: 1;
+      max-width: 72%;
+      margin-top: -2px;
+      font-size: 36px;
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -.045em;
+      text-align: center;
+      text-shadow: 0 0 18px currentColor;
+    }
+
+    .lg89 .lg89-numeral.is-long {
+      font-size: 23px;
+    }
+
+    .lg89 .lg89-label {
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .105em;
+    }
+
+    .lg89 .lg89-balance {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 84px;
+      padding: 8px 0 8px 10px;
+      border-left: 1px solid rgba(183, 210, 242, .16);
+      text-align: center;
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-balance .lg89-label {
+      color: #e5c992;
+    }
+
+    .lg89 .lg89-total {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      max-width: 100%;
+      margin-top: 7px;
+    }
+
+    .lg89 .lg89-total > svg {
+      width: 29px;
+      height: 29px;
+      filter: drop-shadow(0 0 7px rgba(255, 190, 70, .31));
+    }
+
+    .lg89 .lg89-total strong {
+      min-width: 0;
+      color: #ffe099;
+      font-size: clamp(30px, 9.5vw, 42px);
+      font-weight: 850;
+      line-height: 1.08;
+      letter-spacing: -.045em;
+      text-shadow: 0 2px 18px rgba(255, 185, 49, .19);
+    }
+
+    .lg89 .lg89-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .lg89 .lg89-stat {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 12px 10px;
+      border: 1px solid var(--lg-line);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(84, 150, 210, .09), rgba(3, 12, 25, .38));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+
+    .lg89 .lg89-stat > div {
+      min-width: 0;
+    }
+
+    .lg89 .lg89-stat-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(74, 205, 255, .09);
+      color: var(--lg-cyan);
+    }
+
+    .lg89 .lg89-stat-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .lg89 .lg89-wins .lg89-stat-icon {
+      background: rgba(255, 201, 88, .1);
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-stat-label {
+      font-size: 12px;
+      font-weight: 550;
+      line-height: 1.3;
+      color: #a9bfd5;
+    }
+
+    .lg89 .lg89-stat strong {
+      display: block;
+      margin-top: 2px;
+      color: var(--lg-white);
+      font-size: 23px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -.025em;
+    }
+
+    .lg89 .lg89-wins strong {
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-effect {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--lg-line);
+    }
+
+    .lg89 .lg89-effect-icon {
+      flex: 0 0 21px;
+      margin-top: 1px;
+      color: var(--lg-cyan);
+    }
+
+    .lg89 .lg89-effect-icon svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .lg89 .lg89-effect .lg89-label {
+      color: var(--lg-cyan);
+    }
+
+    .lg89 .lg89-effect-text {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #c4d6e8;
+    }
+
+    .lg89 .lg89-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 2px 5px;
+    }
+
+    .lg89 .lg89-section h3 {
+      margin: 0;
+      color: var(--lg-white);
+      font-size: 19px;
+      font-weight: 780;
+      line-height: 1.3;
+      letter-spacing: -.025em;
+    }
+
+    .lg89 .lg89-rule {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(90, 215, 255, .35), transparent);
+    }
+
+    .lg89 .lg89-intro {
+      margin: 0 2px 14px;
+      color: var(--lg-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .lg89 .lg89-perks {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .lg89 .lg89-perk {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      padding: 15px;
+      border: 1px solid var(--lg-line);
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(58, 158, 220, .09), transparent 60%),
+        linear-gradient(145deg, #11233a, #0b192c);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .045),
+        0 5px 15px rgba(0, 5, 16, .15);
+    }
+
+    .lg89 .lg89-perk.is-ready {
+      border-color: rgba(85, 208, 255, .26);
+    }
+
+    .lg89 .lg89-perk.is-maxed {
+      border-color: rgba(255, 205, 105, .29);
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(255, 192, 65, .09), transparent 61%),
+        linear-gradient(145deg, #17283a, #0d1b2c);
+    }
+
+    .lg89 .lg89-perk-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lg89 .lg89-perk-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 47px;
+      width: 47px;
+      height: 47px;
+      border: 1px solid rgba(94, 215, 255, .25);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(59, 190, 247, .18), rgba(28, 99, 150, .09));
+      color: var(--lg-cyan);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+    }
+
+    .lg89 .lg89-perk-icon svg {
+      width: 27px;
+      height: 27px;
+      filter: drop-shadow(0 0 5px rgba(73, 208, 255, .18));
+    }
+
+    .lg89 .is-maxed .lg89-perk-icon {
+      border-color: rgba(255, 207, 112, .31);
+      background: linear-gradient(145deg, rgba(255, 200, 89, .17), rgba(158, 103, 26, .08));
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-perk-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lg89 .lg89-perk-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lg89 .lg89-perk-title h4 {
+      min-width: 0;
+      margin: 0;
+      color: var(--lg-white);
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.015em;
+      line-height: 1.3;
+    }
+
+    .lg89 .lg89-level {
+      flex-shrink: 0;
+      color: var(--lg-cyan);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .lg89 .lg89-level span {
+      color: #91a9c1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lg89 .is-maxed .lg89-level,
+    .lg89 .is-maxed .lg89-level span {
+      color: var(--lg-gold);
+    }
+
+    .lg89 .lg89-pips {
+      display: grid;
+      grid-template-columns: repeat(var(--lg-columns), minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      min-width: 0;
+      margin-top: 8px;
+    }
+
+    .lg89 .lg89-pip {
+      display: block;
+      min-width: 0;
+      height: 6px;
+      border-radius: 3px;
+      background: #243b53;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, .28);
+    }
+
+    .lg89 .lg89-pip.is-filled {
+      background: linear-gradient(90deg, #32bde9, #83edff);
+      box-shadow: 0 0 7px rgba(57, 204, 255, .23);
+    }
+
+    .lg89 .is-maxed .lg89-pip.is-filled {
+      background: linear-gradient(90deg, #e9aa42, #ffe09a);
+      box-shadow: 0 0 7px rgba(255, 193, 72, .19);
+    }
+
+    .lg89 .lg89-description {
+      margin: 12px 0 13px;
+      color: #bacde0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .lg89 .lg89-perk-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+      padding-top: 12px;
+      border-top: 1px solid rgba(154, 193, 232, .12);
+    }
+
+    .lg89 .lg89-cost,
+    .lg89 .lg89-complete {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 202, 97, .17);
+      border-radius: 10px;
+      background: rgba(255, 194, 66, .065);
+      color: var(--lg-gold);
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .lg89 .lg89-cost svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .lg89 .lg89-cost strong {
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .lg89 .lg89-cost > span {
+      color: #d3bd91;
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .lg89 .is-locked .lg89-cost {
+      border-color: rgba(235, 184, 108, .14);
+      background: rgba(222, 172, 92, .045);
+      color: #dfc28d;
+    }
+
+    .lg89 .lg89-action {
+      position: relative;
+      flex: 0 0 108px;
+      width: 108px;
+      height: 44px;
+      max-width: 100%;
+      margin-left: auto;
+      border-radius: 12px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lg89 .lg89-button-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(159, 241, 255, .65);
+      border-radius: inherit;
+      background: linear-gradient(180deg, #79ebff, #36c7ed);
+      color: #04243a;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .35),
+        0 3px 13px rgba(37, 192, 241, .17);
+      pointer-events: none;
+      transition: transform .12s ease, filter .12s ease;
+    }
+
+    .lg89 .is-locked .lg89-button-face {
+      border-color: rgba(146, 174, 205, .18);
+      background: linear-gradient(180deg, #253b52, #1d3046);
+      color: #9bb1c8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+
+    .lg89 .is-maxed .lg89-button-face {
+      border-color: rgba(255, 204, 106, .28);
+      background: linear-gradient(180deg, rgba(255, 204, 104, .14), rgba(255, 181, 42, .065));
+      color: var(--lg-gold);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 186, .07);
+    }
+
+    .lg89 .lg89-action:active .lg89-button-face {
+      transform: scale(.96);
+      filter: brightness(.91);
+    }
+
+    .lg89 .lg89-action:focus-within {
+      outline: 2px solid #a4efff;
+      outline-offset: 3px;
+    }
+
+    /* Keep the original option control and its registered callback intact. */
+    .lg89 .lg89-native {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: inherit;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .lg89 .lg89-native > *,
+    .lg89 .lg89-native button,
+    .lg89 .lg89-native [role="button"],
+    .lg89 .lg89-native a {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden !important;
+      cursor: pointer !important;
+      touch-action: manipulation;
+    }
+
+    .lg89 .lg89-native button,
+    .lg89 .lg89-native [role="button"],
+    .lg89 .lg89-native a {
+      z-index: 3;
+    }
+
+    @media (max-width: 360px) {
+      .lg89 .lg89-hero,
+      .lg89 .lg89-perk {
+        padding: 12px;
+      }
+
+      .lg89 .lg89-hero-top {
+        gap: 7px;
+      }
+
+      .lg89 .lg89-stat {
+        gap: 6px;
+        padding: 10px 7px;
+      }
+
+      .lg89 .lg89-stat-icon {
+        flex-basis: 25px;
+        width: 25px;
+        height: 25px;
+      }
+
+      .lg89 .lg89-stat-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .lg89 .lg89-perk-head {
+        gap: 9px;
+      }
+
+      .lg89 .lg89-action {
+        flex-basis: 94px;
+        width: 94px;
+      }
+
+      .lg89 .lg89-total {
+        gap: 4px;
+      }
+
+      .lg89 .lg89-total > svg {
+        width: 23px;
+        height: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lg89 .lg89-button-face {
+        transition: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function legacyTierBadge(tier) {
+  const numeral = String(tier);
+
+  return `
+    <div class="lg89-badge">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path
+          d="M50 3 90 26v48L50 97 10 74V26Z"
+          fill="currentColor"
+          fill-opacity=".08"
+          stroke="currentColor"
+          stroke-opacity=".38"
+          stroke-width="1"
+        />
+        <path
+          d="M50 8 85.5 28.5v43L50 92 14.5 71.5v-43Z"
+          fill="#0b192b"
+          fill-opacity=".83"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M50 14 80 31.5v37L50 86 20 68.5v-37Z"
+          fill="currentColor"
+          fill-opacity=".065"
+          stroke="currentColor"
+          stroke-opacity=".32"
+          stroke-width="1"
+        />
+        <path
+          d="M50 14 80 31.5 50 42 20 31.5Z"
+          fill="currentColor"
+          fill-opacity=".055"
+        />
+        <path
+          d="M20 68.5 50 58 80 68.5 50 86Z"
+          fill="currentColor"
+          fill-opacity=".045"
+        />
+        <path
+          d="M9 35v30M91 35v30"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          opacity=".8"
+        />
+        <path
+          d="M34 22 50 13l16 9M34 78l16 9 16-9"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m50 17 4 5-4 5-4-5Z"
+          fill="currentColor"
+        />
+        <path
+          d="m40 72 10 5 10-5"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="20" cy="50" r="2" fill="currentColor"/>
+        <circle cx="80" cy="50" r="2" fill="currentColor"/>
+      </svg>
+      <strong class="lg89-numeral${numeral.length > 2 ? ' is-long' : ''}">
+        ${esc(numeral)}
+      </strong>
+    </div>
+  `;
+}
+
+function legacyPointIcon() {
+  return `
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" aria-hidden="true">
+      <path
+        d="M12 1.8 21 7v10l-9 5.2L3 17V7Z"
+        fill="currentColor"
+        fill-opacity=".16"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M12 4.7 18.5 8.5v7L12 19.3l-6.5-3.8v-7Z"
+        stroke="currentColor"
+        stroke-opacity=".55"
+        stroke-width="1"
+      />
+      <path
+        d="m12 6.7 1.65 3.55 3.65 1.75-3.65 1.75L12 17.3l-1.65-3.55L6.7 12l3.65-1.75Z"
+        fill="currentColor"
+      />
+    </svg>
+  `;
+}
+
+function legacyPerkIcon(id) {
+  const icons = ['crown', 'coin', 'flask', 'sword', 'shield', 'star'];
+  const key = String(id);
+  let hash = 0;
+
+  for (let i = 0; i < key.length; i++) {
+    hash = (Math.imul(hash, 31) + key.charCodeAt(i)) >>> 0;
+  }
+
+  return legacyGlyph(icons[hash % icons.length]);
+}
+
+function legacyGlyph(type) {
+  const paths = {
+    crown: `
+      <path d="m3 6 4.5 4L12 3l4.5 7L21 6l-2.5 11h-13Z"
+            fill="currentColor" fill-opacity=".13"/>
+      <path d="M5.5 17h13M6 20h12"/>
+      <path d="m12 10 1.5 2-1.5 2-1.5-2Z"
+            fill="currentColor" stroke="none"/>
+      <circle cx="3" cy="5.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="3" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="21" cy="5.5" r="1" fill="currentColor" stroke="none"/>
+    `,
+
+    coin: `
+      <circle cx="12" cy="12" r="9.5"
+              fill="currentColor" fill-opacity=".1"/>
+      <circle cx="12" cy="12" r="6.8" stroke-opacity=".55"/>
+      <path d="m12 7.5 3.5 4.5-3.5 4.5L8.5 12Z"
+            fill="currentColor" fill-opacity=".25"/>
+      <path d="M12 7.5v9" stroke-width="1.2"/>
+    `,
+
+    flask: `
+      <path d="M9 3h6M10 3v6l-6.2 9.2A1.8 1.8 0 0 0 5.3 21h13.4a1.8 1.8 0 0 0 1.5-2.8L14 9V3"/>
+      <path d="M7.6 12.5c2.4-1.2 4.5 1.6 8.8 0l3.8 5.7a1.8 1.8 0 0 1-1.5 2.8H5.3a1.8 1.8 0 0 1-1.5-2.8Z"
+            fill="currentColor" fill-opacity=".18"/>
+      <circle cx="10" cy="16" r=".9" fill="currentColor" stroke="none"/>
+      <circle cx="14" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+    `,
+
+    sword: `
+      <path d="M8.5 14.5 17 3.5l4-1-1 4L9.5 16Z"
+            fill="currentColor" fill-opacity=".17"/>
+      <path d="m5.5 12 6.5 6.5M8.5 15.5l-5 5M3 19l2 2"/>
+      <path d="M11 13 18 6" stroke-width="1.25" stroke-opacity=".65"/>
+    `,
+
+    shield: `
+      <path d="M12 2.5 21 6v5.5c0 5.1-3.6 8.1-9 10.5-5.4-2.4-9-5.4-9-10.5V6Z"
+            fill="currentColor" fill-opacity=".12"/>
+      <path d="M12 5.5v13.2c3.9-2 6-4.1 6-7.5V8Z"
+            fill="currentColor" fill-opacity=".18" stroke="none"/>
+      <path d="m8 11.5 2.7 2.7 5.3-5.4"/>
+    `,
+
+    star: `
+      <path d="m12 2 3 6.4 7 .9-5.1 4.9 1.3 7L12 18l-6.2 3.2 1.3-7L2 9.3l7-.9Z"
+            fill="currentColor" fill-opacity=".14"/>
+      <path d="m12 6 1.7 4 4.3.4-3.2 3 .8 4.1-3.6-2-3.6 2 .8-4.1-3.2-3 4.3-.4Z"
+            fill="currentColor" fill-opacity=".3" stroke="none"/>
+    `
+  };
+
+  return `
+    <svg viewBox="0 0 24 24" width="24" height="24"
+         fill="none" stroke="currentColor" stroke-width="1.65"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      ${paths[type] || paths.star}
+    </svg>
+  `;
+}
+
+function legacyLevelPips(lv, maxLevel) {
+  const columns = Math.max(1, Math.min(12, maxLevel));
+  let pips = '';
+
+  for (let i = 0; i < maxLevel; i++) {
+    pips += `<span class="lg89-pip${i < lv ? ' is-filled' : ''}"></span>`;
+  }
+
+  return `
+    <div class="lg89-pips"
+         style="--lg-columns:${columns}"
+         role="progressbar"
+         aria-label="Perk level"
+         aria-valuemin="0"
+         aria-valuemax="${esc(String(maxLevel))}"
+         aria-valuenow="${esc(String(lv))}">
+      ${pips}
+    </div>
+  `;
+}
+
   function legacySheet(back) {
-    const L = legacy();
-    show('Legacy', () => {
-      let h = p('Your base, heroes and these perks carry over to every new war.') +
-        card(p('Wars fought ' + L.wars + ' · won ' + L.wins) +
-          p('War tier ' + L.tier + (L.tier ? ': rivals earn +' + (L.tier * 6) + '% and your base makes +' + (L.tier * 5) + '%.' :
-            ': win a war to raise it. Rivals get tougher and your base pays more.')) +
-          p('Legacy points: ' + L.points));
-      PERKS.forEach(q => {
-        const lv = L.perks[q[0]], price = q[3] * (lv + 1), maxed = lv >= q[2];
-        h += option(q[1] + ' ' + lv + '/' + q[2], q[4] + (maxed ? '' : ' Costs ' + price + ' points.'), () => {
-          if (maxed || L.points < price) return toast(maxed ? 'Already maxed.' : 'Not enough legacy points.');
+  installLegacyCSS();
+  const L = legacy();
+
+  show('Legacy', () => {
+    const tierEffect = L.tier
+      ? 'Rivals earn +' + (L.tier * 6) + '% and your base makes +' + (L.tier * 5) + '%.'
+      : 'Win a war to raise it. Rivals get tougher and your base pays more.';
+
+    let h = `
+      <div class="lg89">
+        <section class="lg89-hero">
+          <div class="lg89-hero-top">
+            <div class="lg89-rank${L.tier > 0 ? ' is-gold' : ''}">
+              ${legacyTierBadge(L.tier)}
+              <div class="lg89-label">War tier</div>
+            </div>
+
+            <div class="lg89-balance">
+              <div class="lg89-label">Legacy points</div>
+              <div class="lg89-total">
+                ${legacyPointIcon()}
+                <strong>${esc(String(L.points))}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg89-stats">
+            <div class="lg89-stat">
+              <div class="lg89-stat-icon">
+                ${legacyGlyph('sword')}
+              </div>
+              <div>
+                <div class="lg89-stat-label">Wars fought</div>
+                <strong>${esc(String(L.wars))}</strong>
+              </div>
+            </div>
+            <div class="lg89-stat lg89-wins">
+              <div class="lg89-stat-icon">
+                ${legacyGlyph('crown')}
+              </div>
+              <div>
+                <div class="lg89-stat-label">Wars won</div>
+                <strong>${esc(String(L.wins))}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg89-effect">
+            <span class="lg89-effect-icon">
+              ${legacyGlyph('shield')}
+            </span>
+            <div>
+              <div class="lg89-label">Tier effect</div>
+              <div class="lg89-effect-text">${esc(tierEffect)}</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="lg89-section">
+          <h3>Legacy perks</h3>
+          <span class="lg89-rule"></span>
+        </div>
+
+        <p class="lg89-intro">
+          Your base, heroes and these perks carry over to every new war.
+        </p>
+
+        <div class="lg89-perks">
+    `;
+
+    PERKS.forEach(q => {
+      const lv = L.perks[q[0]];
+      const price = q[3] * (lv + 1);
+      const maxed = lv >= q[2];
+      const affordable = L.points >= price;
+      const state = maxed ? 'is-maxed' : affordable ? 'is-ready' : 'is-locked';
+
+      const action = option(
+        q[1] + ' ' + lv + '/' + q[2],
+        q[4] + (maxed ? '' : ' Costs ' + price + ' points.'),
+        () => {
+          if (maxed || L.points < price) {
+            return toast(maxed ? 'Already maxed.' : 'Not enough legacy points.');
+          }
           L.points -= price;
           L.spent += price;
           L.perks[q[0]] = lv + 1;
           save();
           legacySheet(back);
-        }, '', maxed ? 'Max' : 'Buy');
-      });
-      return h;
-    }, [['Back', back || closeSheet]], false, { tall: true });
-  }
+        },
+        '',
+        maxed ? 'Max' : 'Buy'
+      );
+
+      h += `
+        <article class="lg89-perk ${state}">
+          <div class="lg89-perk-head">
+            <div class="lg89-perk-icon">
+              ${legacyPerkIcon(q[0])}
+            </div>
+
+            <div class="lg89-perk-main">
+              <div class="lg89-perk-title">
+                <h4>${esc(String(q[1]))}</h4>
+                <span class="lg89-level">
+                  ${esc(String(lv))}<span>/${esc(String(q[2]))}</span>
+                </span>
+              </div>
+              ${legacyLevelPips(lv, q[2])}
+            </div>
+          </div>
+
+          <p class="lg89-description">${esc(String(q[4]))}</p>
+
+          <div class="lg89-perk-footer">
+            ${maxed ? `
+              <span class="lg89-complete">
+                <svg width="16" height="16" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                  <path d="M5 12l4 4L19 6"/>
+                </svg>
+                Max level
+              </span>
+            ` : `
+              <span class="lg89-cost">
+                ${legacyPointIcon()}
+                <strong>${esc(String(price))}</strong>
+                <span>points</span>
+              </span>
+            `}
+
+            <div class="lg89-action">
+              <span class="lg89-button-face" aria-hidden="true">
+                ${maxed ? `
+                  <svg width="17" height="17" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12l4 4L19 6"/>
+                  </svg>
+                  Max
+                ` : `
+                  <svg width="16" height="16" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="2.4"
+                       stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                  Buy
+                `}
+              </span>
+              <div class="lg89-native">${action}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    });
+
+    return h + '</div></div>';
+  }, [['Back', back || closeSheet]], false, { tall: true });
+}
 
   // What the next war brings: harder rivals, earlier Null, bigger rewards. Numbers match 61-camp-sim and 74-glue.
   function nextWarCard() {
@@ -125442,7 +126446,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 48';
+  var VERSION = 'War map test 49';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -129396,70 +130400,892 @@ function powersColour(K, f) {
         return K.card(html);
       }
 
-      function show(f) {
-        if (!valid(f)) return;
+      function installCmdCSS() {
+  if (document.getElementById('cw-cmd-css')) return;
 
-        K.show('Commanders', function () {
-          return access('', function (x) {
-            const p = x.d[f];
-            const need = needed(p.lvl);
-            const bonus = Math.round((power(x, f) - 1) * 100);
+  const style = document.createElement('style');
+  style.id = 'cw-cmd-css';
+  style.textContent = `
+    .cw-cmd {
+      --cmd-accent: #39edff;
+      --cmd-gold: #ffda82;
+      --cmd-text: #f1f7ff;
+      --cmd-muted: #a9bdd4;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      color: var(--cmd-text);
+      font-family: inherit;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+    }
 
-            let html = '';
-            try {
-              const url = G.CampView && G.CampView.portraitURL ? G.CampView.portraitURL(f, 72) : '';
-              if (url && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url)) html += '<img src="' + url + '" width="72" height="72" alt="" style="float:right;border-radius:12px">';
-            } catch (e) { /* portrait optional */ }
-            html += K.tag(title(f), f);
-            html += K.head(names[f]);
-            html += K.p('Level ' + p.lvl + (need ? '' : ' · Maximum level'));
-            html += K.meter(need ? p.xp / need : 1);
-            html += K.small(need ? 'XP ' + p.xp + '/' + need : 'XP MAX');
-            html += K.p(bonus > 0 ? '+' + bonus + '% army strength' : 'Level 2 gives +2% army strength.');
+    .cw-cmd-hero,
+    .cw-cmd-hero *,
+    .cw-cmd-notice,
+    .cw-cmd-notice *,
+    .cw-cmd-abilities,
+    .cw-cmd-abilities *,
+    .cw-cmd-roster,
+    .cw-cmd-roster * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
 
-            if (f !== x.d._active) {
-              html += K.small('Viewing another commander. Your faction is unchanged.');
-            }
+    .cw-cmd .cw-cmd-svg {
+      display: block;
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      color: inherit;
+      pointer-events: none;
+    }
 
-            try {
-              const ab = G.CampAbilities ? G.CampAbilities(f) : [];
-              if (ab.length) {
-                const test = !!(G.Core && G.Core.test);
-                html += K.head('Battle abilities');
-                // Battle data speaks in map units: say short, medium or long range instead.
-                const words = function (t) {
-                  return String(t || '').replace(/within (\d+)/g, function (m, n) {
-                    n = +n; return n <= 220 ? 'nearby' : n <= 450 ? 'in medium range' : 'in long range';
-                  }).replace(/(\d+) wide/g, 'wide');
-                };
-                ab.forEach(function (a) {
-                  const open = test || p.lvl >= a.lvl;
-                  const raw = (G.Heroes && G.Heroes.CMD_ABILITIES && (G.Heroes.CMD_ABILITIES[f] || []).find(function (x) { return x.id === a.id; })) || {};
-                  const when = a.ult ? 'Charges up in battle' : raw.cd ? 'Use every ' + raw.cd + ' s' : '';
-                  html += '<div style="' + (open ? '' : 'opacity:.55') + '">' +
-                    K.p((open ? '' : '🔒 ') + (a.ult ? 'ULTIMATE · ' : '') + (a.name || a.id) + (open ? '' : ' · level ' + a.lvl)) +
-                    (when ? K.small(when) : '') + (a.desc ? K.small(words(a.desc)) : '') + '</div>';
-                });
-              }
-            } catch (e) { /* abilities optional */ }
-            html += gearCard(x, f);
-            html += questCard(x, f);
-            html += legendCard(x, f);
-            html += K.head('Other commanders');
+    .cw-cmd-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 18px 16px 16px;
+      margin: 0 0 12px;
+      border: 1px solid rgba(126, 201, 255, .26);
+      border-color: color-mix(in srgb, var(--cmd-accent) 36%, #233750);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #142a42, #091628 74%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.07),
+        0 8px 24px rgba(0,0,0,.19);
+    }
 
-            html += K.grid(factions.filter(id => id !== f).map(function (id) {
-              return K.row(
-                K.tag(title(id), id) +
-                K.button('Lv ' + x.d[id].lvl + ' · View', function () {
-                  show(id);
-                }, '', null)
-              );
-            }).join(''));
+    .cw-cmd-hero::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background:
+        radial-gradient(
+          ellipse at 13% 14%,
+          var(--cmd-accent),
+          transparent 72%
+        );
+      opacity: .21;
+      pointer-events: none;
+    }
 
-            return html;
-          });
-        }, [['Back', exit]], false, { tall: true });
+    .cw-cmd-hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          125deg,
+          transparent 0 18px,
+          rgba(255,255,255,.025) 18px 19px
+        );
+      pointer-events: none;
+    }
+
+    .cw-cmd-identity {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 15px;
+    }
+
+    .cw-cmd-ring {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 104px;
+      height: 104px;
+      padding: 3px;
+      border: 1px solid var(--cmd-accent);
+      border-radius: 50%;
+      background: #071321;
+      color: var(--cmd-accent);
+      box-shadow:
+        0 0 0 4px rgba(255,255,255,.04),
+        inset 0 0 14px rgba(0,0,0,.45);
+      box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--cmd-accent) 11%, transparent),
+        0 0 26px color-mix(in srgb, var(--cmd-accent) 32%, transparent),
+        inset 0 0 14px rgba(0,0,0,.45);
+    }
+
+    .cw-cmd-ring img {
+      display: block;
+      width: 96px;
+      height: 96px;
+      max-width: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      background: #10243a;
+    }
+
+    .cw-cmd-ring > .cw-cmd-svg {
+      width: 53px;
+      height: 53px;
+      opacity: .85;
+    }
+
+    .cw-cmd-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .cw-cmd-faction,
+    .cw-cmd-level,
+    .cw-cmd-strength,
+    .cw-cmd-unlock {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .cw-cmd-faction {
+      padding: 4px 9px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-color: color-mix(in srgb, var(--cmd-accent) 34%, transparent);
+      border-radius: 99px;
+      background: rgba(5,14,27,.56);
+      color: #e6f4ff;
+      letter-spacing: .035em;
+    }
+
+    .cw-cmd-faction i {
+      display: block;
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cmd-accent);
+      box-shadow: 0 0 8px var(--cmd-accent);
+    }
+
+    .cw-cmd .cw-cmd-name {
+      margin: 0;
+      padding: 0;
+      color: #f7fbff;
+      font-family: inherit;
+      font-size: clamp(20px, 5.6vw, 25px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    .cw-cmd-rank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 8px;
+    }
+
+    .cw-cmd-level {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,217,129,.25);
+      background: rgba(255,200,76,.09);
+      color: var(--cmd-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cw-cmd-level .cw-cmd-svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .cw-cmd-max {
+      color: var(--cmd-gold);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .cw-cmd-xp {
+      margin-top: 17px;
+    }
+
+    .cw-cmd-xp-label {
+      margin-bottom: 7px;
+      color: #e1edfc;
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.3;
+      letter-spacing: .045em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cw-cmd-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(1,8,18,.78);
+      box-shadow: inset 0 0 0 1px rgba(180,212,255,.12);
+    }
+
+    .cw-cmd-track > div {
+      height: 100%;
+      max-width: 100%;
+      border-radius: inherit;
+      background: var(--cmd-accent);
+      background: linear-gradient(
+        90deg,
+        var(--cmd-accent),
+        color-mix(in srgb, var(--cmd-accent) 62%, white)
+      );
+      box-shadow: 0 0 10px var(--cmd-accent);
+    }
+
+    .cw-cmd-strength {
+      margin-top: 13px;
+      padding: 7px 10px;
+      gap: 7px;
+      border: 1px solid rgba(76,231,207,.21);
+      border-radius: 10px;
+      background: rgba(43,214,183,.075);
+      color: #94f5dc;
+      font-size: 13px;
+    }
+
+    .cw-cmd-strength .cw-cmd-svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .cw-cmd-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 0 0 15px;
+      padding: 11px 12px;
+      border: 1px solid rgba(109,186,255,.17);
+      border-radius: 13px;
+      background: rgba(57,136,214,.08);
+      color: #bed6ef;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .cw-cmd-notice .cw-cmd-svg {
+      margin-top: 1px;
+      color: #80d7ff;
+    }
+
+    .cw-cmd-abilities {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin: 10px 0 16px;
+    }
+
+    .cw-cmd-ability {
+      --ability-colour: var(--cmd-accent);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(153,195,238,.16);
+      border-radius: 17px;
+      background: linear-gradient(
+        125deg,
+        rgba(24,46,71,.94),
+        rgba(12,26,44,.96)
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.04),
+        0 4px 12px rgba(0,0,0,.10);
+    }
+
+    .cw-cmd-ability-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(149,211,255,.22);
+      border-color: color-mix(in srgb, var(--ability-colour) 35%, transparent);
+      border-radius: 13px;
+      background: rgba(45,133,191,.12);
+      background: color-mix(in srgb, var(--ability-colour) 10%, #091728);
+      color: var(--ability-colour);
+      color: color-mix(in srgb, var(--ability-colour) 76%, white);
+    }
+
+    .cw-cmd-ability-icon .cw-cmd-svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .cw-cmd .cw-cmd-ability-name {
+      margin: 0;
+      padding: 0;
+      color: var(--cmd-text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.25;
+      letter-spacing: -.015em;
+    }
+
+    .cw-cmd-timing {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      color: #8edcf7;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cw-cmd-timing .cw-cmd-svg,
+    .cw-cmd-unlock .cw-cmd-svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .cw-cmd-description {
+      margin-top: 7px;
+      color: #bed0e3;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .cw-cmd-ultimate {
+      --ability-colour: #ffce68;
+      border-color: rgba(255,207,105,.65);
+      background:
+        radial-gradient(
+          ellipse at 0% 0%,
+          rgba(255,192,65,.13),
+          transparent 73%
+        ),
+        linear-gradient(135deg, #202839, #111b2d);
+      box-shadow:
+        inset 0 1px 0 rgba(255,231,173,.12),
+        0 0 16px rgba(255,185,56,.055);
+    }
+
+    .cw-cmd-ultimate .cw-cmd-ability-icon {
+      color: #ffda82;
+      background: rgba(255,195,74,.11);
+      border-color: rgba(255,205,100,.37);
+      box-shadow: inset 0 0 12px rgba(255,190,57,.08);
+    }
+
+    .cw-cmd-ultimate .cw-cmd-ability-icon .cw-cmd-svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .cw-cmd-ultimate-label {
+      margin-bottom: 4px;
+      color: var(--cmd-gold);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: .13em;
+    }
+
+    .cw-cmd-ultimate .cw-cmd-timing {
+      color: #ffda8b;
+    }
+
+    .cw-cmd-locked {
+      background-color: #0c1929;
+    }
+
+    .cw-cmd-locked .cw-cmd-ability-icon {
+      opacity: .55;
+    }
+
+    .cw-cmd-locked .cw-cmd-ability-name,
+    .cw-cmd-locked .cw-cmd-timing,
+    .cw-cmd-locked .cw-cmd-description,
+    .cw-cmd-locked .cw-cmd-ultimate-label {
+      opacity: .72;
+    }
+
+    .cw-cmd-unlock {
+      margin-top: 10px;
+      padding: 5px 8px;
+      color: #d3deec;
+      border: 1px solid rgba(176,197,225,.18);
+      border-radius: 8px;
+      background: rgba(4,12,23,.4);
+    }
+
+    .cw-cmd-roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(72px, 100%), 1fr));
+      gap: 12px 6px;
+      width: 100%;
+      margin: 12px 0 8px;
+    }
+
+    .cw-cmd-choice {
+      --cmd-faction: #39edff;
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 2px 9px;
+      border-radius: 15px;
+      text-align: center;
+      transition: background-color .15s ease, transform .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cw-cmd-choice-ring {
+      display: grid;
+      place-items: center;
+      width: min(62px, 100%);
+      aspect-ratio: 1;
+      margin-bottom: 3px;
+      padding: 3px;
+      border: 2px solid var(--cmd-faction);
+      border-radius: 50%;
+      background: #081422;
+      box-shadow: 0 0 10px rgba(0,0,0,.25);
+      box-shadow: 0 0 12px color-mix(
+        in srgb, var(--cmd-faction) 22%, transparent
+      );
+    }
+
+    .cw-cmd-choice-face {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 50%;
+      background-color: #152942;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      color: var(--cmd-faction);
+    }
+
+    .cw-cmd-choice-face .cw-cmd-svg {
+      width: 58%;
+      height: 58%;
+    }
+
+    .cw-cmd-choice-level {
+      color: #edf6ff;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cw-cmd-choice-name {
+      width: 100%;
+      color: var(--cmd-muted);
+      font-size: 12px;
+      font-weight: 550;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-cmd-choice-action {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .cw-cmd .cw-cmd-choice-action button {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      border: 0 !important;
+      border-radius: inherit !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: transparent !important;
+      text-shadow: none !important;
+      font-size: 12px !important;
+      opacity: 0 !important;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cw-cmd-choice:focus-within {
+      outline: 2px solid var(--cmd-faction);
+      outline-offset: 2px;
+      background: rgba(140,193,255,.07);
+    }
+
+    .cw-cmd-choice:active {
+      transform: scale(.96);
+      background: rgba(140,193,255,.09);
+    }
+
+    @media (hover: hover) {
+      .cw-cmd-choice:hover {
+        background: rgba(140,193,255,.07);
       }
+    }
+
+    @media (max-width: 360px) {
+      .cw-cmd-hero {
+        padding: 15px 12px 13px;
+      }
+
+      .cw-cmd-identity {
+        gap: 11px;
+      }
+
+      .cw-cmd-ability {
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .cw-cmd-ability-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }
+
+      .cw-cmd-name {
+        font-size: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cw-cmd-choice {
+        transition: none;
+      }
+
+      .cw-cmd-choice:active {
+        transform: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function cmdColour(f) {
+  try {
+    const value = (G.CampUI && G.CampUI.kit && typeof G.CampUI.kit.colour === 'function') ? G.CampUI.kit.colour(f) : '';
+
+    if (typeof value === 'string') {
+      const colour = value.trim();
+
+      if (
+        colour &&
+        /^[a-zA-Z0-9#(),.%\s+-]+$/.test(colour) &&
+        (
+          (typeof CSS !== 'undefined' &&
+            CSS.supports &&
+            CSS.supports('color', colour)) ||
+          /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(colour)
+        )
+      ) {
+        return colour;
+      }
+    }
+  } catch (e) { /* faction colour optional */ }
+
+  return '#39edff';
+}
+
+function cmdPortrait(f, px) {
+  try {
+    const url = G.CampView && G.CampView.portraitURL
+      ? G.CampView.portraitURL(f, px)
+      : '';
+
+    if (url && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url)) {
+      return url;
+    }
+  } catch (e) { /* portrait optional */ }
+
+  return '';
+}
+
+function cmdIcon(type) {
+  let body = '';
+
+  switch (type) {
+    case 'commander':
+      body =
+        '<path d="M3 9l2-4 7-2 7 2 2 4H3Z"/>' +
+        '<path d="M5 9c2 2 12 2 14 0M7 11v1a5 5 0 0 0 10 0v-1"/>' +
+        '<path d="M3 21v-1c0-2 2-3 5-4l4 4 4-4c3 1 5 2 5 4v1"/>' +
+        '<path d="M12 5.5v2M11 6.5h2"/>';
+      break;
+
+    case 'rank':
+      body =
+        '<path d="M4 13l8-5 8 5M4 18l8-5 8 5"/>' +
+        '<path d="M12 2l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5L11 4Z" ' +
+        'fill="currentColor" stroke="none"/>';
+      break;
+
+    case 'strength':
+      body =
+        '<path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6Z"/>' +
+        '<path d="M12 16V8m-3 3 3-3 3 3"/>';
+      break;
+
+    case 'info':
+      body =
+        '<circle cx="12" cy="12" r="9"/>' +
+        '<path d="M12 11v5M12 7.5h.01"/>';
+      break;
+
+    case 'target':
+      body =
+        '<circle cx="12" cy="12" r="7.5"/>' +
+        '<circle cx="12" cy="12" r="3"/>' +
+        '<path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>' +
+        '<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>';
+      break;
+
+    case 'shield':
+      body =
+        '<path d="M12 2 3.5 5.5v5c0 5.5 3.4 9 8.5 11.5 5.1-2.5 8.5-6 8.5-11.5v-5Z"/>' +
+        '<path d="M8 12l2.7 2.7L16.5 9"/>';
+      break;
+
+    case 'bolt':
+      body =
+        '<path d="M13.5 2 4 14h7l-.5 8L20 10h-7Z" ' +
+        'fill="currentColor" fill-opacity=".15"/>';
+      break;
+
+    case 'strike':
+      body =
+        '<path d="M14 4l6-1-1 6-9 9-4-4Z"/>' +
+        '<path d="M4 12l8 8M7 17l-4 4m-1-2 3 3M11 6 6 11M5 5l3 3"/>';
+      break;
+
+    case 'ultimate':
+      body =
+        '<path d="M12 1v3m0 16v3M1 12h3m16 0h3' +
+        'M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1' +
+        'M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1" ' +
+        'stroke-width="1.5"/>' +
+        '<path d="M12 4.3 14.3 9l5.2.75-3.75 3.66.89 5.16L12 16.13' +
+        'l-4.64 2.44.89-5.16L4.5 9.75 9.7 9Z" ' +
+        'fill="currentColor" stroke="currentColor" stroke-width="1.1"/>' +
+        '<path d="m12 7.2 1.1 3.2 3.4.3-2.6 2.2.8 3.1-2.7-1.8Z" ' +
+        'fill="#fff2bd" stroke="none"/>';
+      break;
+
+    case 'clock':
+      body =
+        '<circle cx="12" cy="12" r="9"/>' +
+        '<path d="M12 6.5V12l3.5 2"/>';
+      break;
+
+    case 'lock':
+      body =
+        '<rect x="5" y="10" width="14" height="11" rx="2.5"/>' +
+        '<path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>';
+      break;
+
+    default:
+      body =
+        '<path d="M12 2 22 12 12 22 2 12Z"/>' +
+        '<circle cx="12" cy="12" r="3"/>';
+      break;
+  }
+
+  return '<svg class="cw-cmd-svg" xmlns="http://www.w3.org/2000/svg" ' +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' + body + '</svg>';
+}
+
+  function show(f) {
+  if (!valid(f)) return;
+  installCmdCSS();
+
+  K.show('Commanders', function () {
+    return access('', function (x) {
+      const p = x.d[f];
+      const need = needed(p.lvl);
+      const bonus = Math.round((power(x, f) - 1) * 100);
+      const accent = cmdColour(f);
+      const portrait = cmdPortrait(f, 96);
+      const xp = need ? Math.max(0, Math.min(1, p.xp / need)) : 1;
+
+      let html = '<div class="cw-cmd" style="--cmd-accent:' + K.esc(accent) + '">';
+
+      html += '<section class="cw-cmd-hero">' +
+        '<div class="cw-cmd-identity">' +
+          '<div class="cw-cmd-ring">' +
+            (portrait
+              ? '<img src="' + portrait + '" width="96" height="96" alt="">'
+              : cmdIcon('commander')) +
+          '</div>' +
+          '<div class="cw-cmd-info">' +
+            '<span class="cw-cmd-faction">' +
+              '<i aria-hidden="true"></i>' + K.esc(title(f)) +
+            '</span>' +
+            '<h2 class="cw-cmd-name">' + K.esc(names[f]) + '</h2>' +
+            '<div class="cw-cmd-rank">' +
+              '<span class="cw-cmd-level">' +
+                cmdIcon('rank') + 'Level ' + K.esc(String(p.lvl)) +
+              '</span>' +
+              (need ? '' : '<span class="cw-cmd-max">Maximum level</span>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cw-cmd-xp">' +
+          '<div class="cw-cmd-xp-label">' +
+            K.esc(need ? 'XP ' + p.xp + '/' + need : 'XP MAX') +
+          '</div>' +
+          '<div class="cw-cmd-track" role="progressbar" aria-label="Commander XP" ' +
+            'aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+            Math.round(xp * 100) + '">' +
+            '<div style="width:' + (xp * 100) + '%"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cw-cmd-strength">' +
+          cmdIcon('strength') +
+          '<span>' + K.esc(bonus > 0
+            ? '+' + bonus + '% army strength'
+            : 'Level 2 gives +2% army strength.') + '</span>' +
+        '</div>' +
+      '</section>';
+
+      if (f !== x.d._active) {
+        html += '<div class="cw-cmd-notice">' +
+          cmdIcon('info') +
+          '<span>Viewing another commander. Your faction is unchanged.</span>' +
+        '</div>';
+      }
+
+      try {
+        const ab = G.CampAbilities ? G.CampAbilities(f) : [];
+
+        if (ab.length) {
+          const test = !!(G.Core && G.Core.test);
+          const words = function (t) {
+            return String(t || '').replace(/within (\d+)/g, function (m, n) {
+              n = +n;
+              return n <= 220 ? 'nearby' :
+                n <= 450 ? 'in medium range' : 'in long range';
+            }).replace(/(\d+) wide/g, 'wide');
+          };
+
+          let cards = '';
+
+          ab.forEach(function (a, i) {
+            const open = test || p.lvl >= a.lvl;
+            const raw = (G.Heroes && G.Heroes.CMD_ABILITIES &&
+              (G.Heroes.CMD_ABILITIES[f] || []).find(function (x) {
+                return x.id === a.id;
+              })) || {};
+
+            const when = a.ult ? 'Charges up in battle' :
+              raw.cd ? 'Use every ' + raw.cd + ' s' : '';
+
+            const icon = a.ult ? 'ultimate' :
+              ['target', 'shield', 'bolt', 'strike'][i % 4];
+
+            cards += '<article class="cw-cmd-ability' +
+              (a.ult ? ' cw-cmd-ultimate' : '') +
+              (open ? '' : ' cw-cmd-locked') + '">' +
+              '<div class="cw-cmd-ability-icon">' +
+                cmdIcon(icon) +
+              '</div>' +
+              '<div class="cw-cmd-ability-body">' +
+                (a.ult
+                  ? '<div class="cw-cmd-ultimate-label">ULTIMATE</div>'
+                  : '') +
+                '<h3 class="cw-cmd-ability-name">' +
+                  K.esc(String(a.name || a.id)) +
+                '</h3>' +
+                (when
+                  ? '<div class="cw-cmd-timing">' +
+                      cmdIcon(a.ult ? 'bolt' : 'clock') +
+                      '<span>' + K.esc(when) + '</span>' +
+                    '</div>'
+                  : '') +
+                (a.desc
+                  ? '<div class="cw-cmd-description">' +
+                      K.esc(words(a.desc)) +
+                    '</div>'
+                  : '') +
+                (open ? '' :
+                  '<div class="cw-cmd-unlock">' +
+                    cmdIcon('lock') +
+                    '<span>Unlocks at level ' + K.esc(String(a.lvl)) + '</span>' +
+                  '</div>') +
+              '</div>' +
+            '</article>';
+          });
+
+          html += K.head('Battle abilities');
+          html += '<div class="cw-cmd-abilities">' + cards + '</div>';
+        }
+      } catch (e) { /* abilities optional */ }
+
+      html += gearCard(x, f);
+      html += questCard(x, f);
+      html += legendCard(x, f);
+      html += K.head('Other commanders');
+
+      html += '<div class="cw-cmd-roster">' +
+        factions.filter(id => id !== f).map(function (id) {
+          const url = cmdPortrait(id, 64);
+          const colour = cmdColour(id);
+          const level = 'Lv ' + x.d[id].lvl;
+          const label = title(id) + ' · ' + level + ' · View';
+
+          return '<div class="cw-cmd-choice" style="--cmd-faction:' +
+              K.esc(colour) + '">' +
+            '<div class="cw-cmd-choice-ring" aria-hidden="true">' +
+              '<div class="cw-cmd-choice-face"' +
+                (url ? ' style="background-image:url(' + url + ')"' : '') +
+              '>' +
+                (url ? '' : cmdIcon('commander')) +
+              '</div>' +
+            '</div>' +
+            '<div class="cw-cmd-choice-level">' + K.esc(level) + '</div>' +
+            '<div class="cw-cmd-choice-name">' + K.esc(title(id)) + '</div>' +
+            '<div class="cw-cmd-choice-action">' +
+              K.button(label, function () {
+                show(id);
+              }, '', null) +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+
+      return html + '</div>';
+    });
+  }, [['Back', exit]], false, { tall: true });
+}
 
       show(active());
     } catch (_) {}
