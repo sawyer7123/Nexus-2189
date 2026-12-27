@@ -52703,14 +52703,15 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
     textures.push(show.tex);
     const plane = new T.PlaneGeometry(60, 500);
     plane.translate(0, 250, 0);
-    const count = 4 + Math.floor(rand() * 3);
+    const count = 4 + Math.floor(rand() * 3), shaftCap = 2; // LOOP: 2 shafts, not 4-6: each was its own draw call at opacity .07
     for (let i = 0; i < count; i++) {
       const block = blocks[Math.floor(rand() * blocks.length)];
+      if (i >= shaftCap) { rand(); rand(); rand(); rand(); rand(); continue; } // LOOP: same view rolls as before, fewer meshes
       const x = block.x + block.w * (.2 + rand() * .6);
       const y = block.y + block.h * (.2 + rand() * .6);
       const mesh = new T.Mesh(plane, new T.MeshBasicMaterial({
         map: show.tex, color: i % 2 ? theme.alt : theme.trim,
-        transparent: true, opacity: .07, blending: T.AdditiveBlending,
+        transparent: true, opacity: .09, blending: T.AdditiveBlending, // LOOP: was .07, two shafts carry the look
         depthWrite: false, side: T.DoubleSide, fog: false
       }));
       mesh.position.set(x, elevation(x, y) + 2, y);
@@ -55977,6 +55978,7 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
 .bu-toast-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1}
 .bu-toast-copy b,.bu-toast-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bu-toast-copy b{font-size:13px;line-height:16px;font-weight:800}
+.bu-toasts{align-items:center}.bu-toast{width:max-content;max-width:100%;min-width:140px} /* LOOP: news toasts hug their text, not a 320px slab over the front */
 .bu-toast-copy small{font-size:11px;line-height:14px;color:#c1d5e5;font-weight:550}
 .bu-toast-copy small:empty{display:none}
 .bu-toast.bu-toast-major{background:linear-gradient(100deg,#26313aeF,#091521f5 75%)}
@@ -58917,6 +58919,12 @@ const ULT_CSS = `
         display: none;
     }
 }
+/* ==== LOOP ==== the ultimate's name band sits high, under the top bar, and clears in 1.2s so the melee stays visible */
+.bu-root .bu-ult-card{top:max(150px,18%);padding:9px 12px;animation-duration:1.2s}
+.bu-root .bu-ult-card-name{font-size:clamp(24px,6.4vw,48px)}
+.bu-root .bu-ult-quote{margin-top:4px;font-size:clamp(12px,3.2vw,18px)}
+@media (max-aspect-ratio:3/4){.bu-root .bu-ult-card{top:min(250px,30%)}} /* upright: below the minimap, still above the clash */
+/* ==== /LOOP ==== */
 `;
 const CMD_CSS = `
 .bu-root .bu-hero{position:relative}
@@ -65125,6 +65133,7 @@ const R8_CSS = `
         ultPx(v.main.el, 'top', hr.top + 10 - 46);
         ultPx(v.row, 'right', (root.clientWidth || width) - anchor.right);
         ultPx(v.row, 'top', anchor.top - 6 - 44);
+        { const rw = v.row.offsetWidth || 0, mw = v.main.el.offsetWidth || 56, rl = anchor.right - rw; if (wide && rw && rl < v.heroX + mw / 2 + 4 && anchor.right > v.heroX - mw / 2) ultPx(v.row, 'top', Math.max(4, hr.top + 10 - 46 - 4 - 44)); } // LOOP: sideways the pills sat on the BURST ring: lift them above it
         for (let side = 0; side < 2; side++) {
             if (v.bubbles[side]) ultBubblePosition(v, v.bubbles[side].el, side);
         }
@@ -65385,7 +65394,7 @@ const R8_CSS = `
                 (v.names[side] ? ' — ' + v.names[side] : ''));
         }
         v.moments.push({ el: flash, until: now + 500 });
-        v.moments.push({ el: card, until: now + 1800 });
+        v.moments.push({ el: card, until: now + 1200 }); // LOOP: was 1800, the band lingered over the melee
         momentSound('cue', 'decisive');
         if (side === 0 && v.bubbles[0]) {
             v.bubbles[0].el.remove();
@@ -67449,6 +67458,7 @@ const R8_CSS = `
     .bu-st-done {opacity:.8}
     .bu-st-done .bu-st-otext {text-decoration:line-through}
     .bu-st-compact {height:16px;font-size:11px;opacity:.55}
+    .bu-st-obj {align-self:flex-start;max-width:100%;box-shadow:none;background:linear-gradient(100deg,#152b3ab8,rgba(8,18,30,.66) 75%,rgba(8,18,30,.3))} /* LOOP: goal rows hug their text and let the fight show through */
     .bu-st-dialog,.bu-st-end {
       display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;
       border-left:3px solid var(--st-faction,var(--c));
@@ -104694,170 +104704,888 @@ function installRecruitCSS() {
       }, 'Army raised at ' + place(id) + '.'), () => citySheet(id));
   }
 
-  function citySheet(id, restore) {
-    const c = C(), city = c.cities[id];
-    if (!city) return;
-    const mine = city.owner === c.me, n = G.Camp.node(id) || {};
-    const seen = mine || c.seen[id] === c.turn || viewCall('isVisible', [id]) === true;
-    const intel = seen ? city : viewCall('intel', [id]);
-    const again = r => citySheet(id, r);
-    const here = seen ? G.Camp.armyAt(c, id) : [];
-    const ownHere = here.filter(a => a.owner === c.me);
-    const cy = cycleConfig('city', G.Camp.cities(c, c.me), id,
-      next => citySheet(next));
+  function installCityCSS() {
+  if (document.getElementById('cw-settlement-css')) return;
 
-    show(city.name, () => {
-      let h = '';
-      if (seen && G.CampCity) h += '<div id="cw-city3d"></div>';
-      if (seen) h += yieldLine(c, city, n);
-      h += intel ? tag(fname(intel.owner), intel.owner) : tag('Unknown owner', 'neutral');
-      h += tag(n.capital ? 'Capital' : 'Size ' + (intel ? intel.size : n.size || 1),
-        intel ? intel.owner : 'neutral');
-      h += tag(n.major ? 'Major city' : 'Minor city', intel ? intel.owner : 'neutral');
-      if (intel) h += tag(intel.role ? cap(intel.role) : 'No role', intel.owner);
-      if (G.CampPowers && G.CampPowers.cityFlags && intel) {
-        const fl = G.CampPowers.cityFlags(city) || [];
-        if (fl.length) h += small(fl.join(' · '));
-      }
-      if (G.Chronicle && G.Chronicle.cityText) {
-        const lore = G.Chronicle.cityText(id);
-        if (lore) h += small(lore);
+  const style = document.createElement('style');
+  style.id = 'cw-settlement-css';
+  style.textContent = `
+    .cw-settlement {
+      --cs-cyan: #70e4ff;
+      --cs-text: #eaf3ff;
+      --cs-muted: #a4b9d1;
+      --cs-line: rgba(148, 190, 233, .14);
+      --cs-owner: #8298b4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 2px 0 8px;
+      box-sizing: border-box;
+      color: var(--cs-text);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .cw-settlement *,
+    .cw-settlement *::before,
+    .cw-settlement *::after {
+      box-sizing: border-box;
+    }
+
+    .cw-settlement :where(
+      .cs-band, .cs-band *,
+      .cs-body, .cs-body *
+    ) {
+      min-width: 0;
+    }
+
+    .cw-settlement :where(
+      .cs-band, .cs-body
+    ) :where(small, .cw-small, .cw-tag) {
+      font-size: max(12px, .875em);
+      line-height: 1.45;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-settlement .cs-band small,
+    .cw-settlement .cs-body small,
+    .cw-settlement .cs-band .cw-small,
+    .cw-settlement .cs-body .cw-small,
+    .cw-settlement .cs-band .cw-tag,
+    .cw-settlement .cs-body .cw-tag {
+      font-size: 12px;
+    }
+
+    .cw-settlement .cs-hero,
+    .cw-settlement .cs-section {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      border: 1px solid var(--cs-line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(28, 48, 73, .82), rgba(11, 24, 42, .94));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .045),
+        0 5px 16px rgba(0, 7, 18, .16);
+    }
+
+    .cw-settlement .cs-hero {
+      overflow: hidden;
+      border-radius: 20px;
+      border-color: rgba(151, 190, 229, .22);
+      border-color: color-mix(in srgb, var(--cs-owner) 36%, #263c55);
+      background: #0c192c;
+    }
+
+    .cw-settlement .cs-hero #cw-city3d {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .cw-settlement #cw-city3d canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    .cw-settlement .cs-band {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-top: 2px solid var(--cs-owner);
+      background:
+        linear-gradient(115deg, rgba(32, 54, 80, .96), rgba(12, 26, 45, .98));
+    }
+
+    .cw-settlement .cs-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(110deg, var(--cs-owner), transparent 82%);
+      opacity: .14;
+    }
+
+    .cw-settlement .cs-identity,
+    .cw-settlement .cs-tags,
+    .cw-settlement .cs-size,
+    .cw-settlement .cs-owner {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .cw-settlement .cs-identity {
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cw-settlement .cs-owner {
+      flex: 1 1 120px;
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: .01em;
+    }
+
+    .cw-settlement .cs-owner::before {
+      content: "";
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cs-owner);
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, .055),
+        0 0 10px var(--cs-owner);
+    }
+
+    .cw-settlement .cs-owner > * {
+      max-width: calc(100% - 14px);
+    }
+
+    .cw-settlement .cs-size {
+      flex: 0 1 auto;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .cw-settlement .cs-tags {
+      gap: 6px;
+    }
+
+    .cw-settlement .cs-tags > *,
+    .cw-settlement .cs-size > *,
+    .cw-settlement .cs-owner > * {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-settlement .cs-pips {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .cw-settlement .cs-pip {
+      display: block;
+      width: 5px;
+      height: 12px;
+      border: 1px solid rgba(187, 211, 240, .17);
+      border-radius: 2px;
+      background: rgba(147, 177, 210, .12);
+      transform: skewX(-10deg);
+    }
+
+    .cw-settlement .cs-pip.is-filled {
+      border-color: rgba(255, 255, 255, .22);
+      background: var(--cs-owner);
+      background: color-mix(in srgb, var(--cs-owner) 76%, white);
+    }
+
+    .cw-settlement .cs-stats {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(100px, .58fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .cw-settlement .cs-stat {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      min-height: 70px;
+      padding: 10px 11px;
+      border: 1px solid rgba(161, 197, 235, .13);
+      border-radius: 13px;
+      background: rgba(3, 13, 27, .48);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
+    }
+
+    .cw-settlement .cs-stat-label {
+      color: var(--cs-muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: .015em;
+    }
+
+    .cw-settlement .cs-stat-value {
+      color: var(--cs-cyan);
+      font-size: 23px;
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+
+    .cw-settlement .cs-yield {
+      max-width: 100%;
+      color: #e3f7ff;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-settlement .cs-yield > * {
+      max-width: 100%;
+      margin: 0;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .cw-settlement .cs-yield :where(span, small, b, strong) {
+      max-width: 100%;
+      font-size: 12px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-settlement .cs-details,
+    .cw-settlement .cs-intel {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 9px;
+      border-top: 1px solid var(--cs-line);
+      color: var(--cs-muted);
+    }
+
+    .cw-settlement .cs-details > *,
+    .cw-settlement .cs-intel > * {
+      margin: 0;
+    }
+
+    .cw-settlement .cs-section {
+      padding: 13px;
+    }
+
+    .cw-settlement .cs-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 11px;
+      padding: 0 0 11px;
+      border-bottom: 1px solid var(--cs-line);
+      color: #eef6ff;
+      font-size: 16px;
+      font-weight: 720;
+      line-height: 1.25;
+      letter-spacing: -.015em;
+    }
+
+    .cw-settlement .cs-heading::after {
+      content: "";
+      flex: 0 0 18px;
+      height: 2px;
+      margin-left: auto;
+      border-radius: 2px;
+      background: var(--cs-accent, var(--cs-cyan));
+      opacity: .55;
+    }
+
+    .cw-settlement .cs-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(114, 216, 255, .16);
+      border-radius: 9px;
+      color: var(--cs-accent, var(--cs-cyan));
+      background: rgba(75, 181, 232, .09);
+      background: color-mix(in srgb, var(--cs-accent, var(--cs-cyan)) 10%, transparent);
+    }
+
+    .cw-settlement .cs-icon svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+
+    .cw-settlement .cs-defence {
+      --cs-accent: #78ddff;
+    }
+
+    .cw-settlement .cs-buildings {
+      --cs-accent: #f0c58a;
+    }
+
+    .cw-settlement .cs-region {
+      --cs-accent: #83dcc1;
+    }
+
+    .cw-settlement .cs-actions {
+      --cs-accent: #a9baff;
+    }
+
+    .cw-settlement .cs-body,
+    .cw-settlement .cs-slots,
+    .cw-settlement .cs-order,
+    .cw-settlement .cs-action-group,
+    .cw-settlement .cs-geography,
+    .cw-settlement .cs-subsection {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .cw-settlement .cs-body > *,
+    .cw-settlement .cs-slots > *,
+    .cw-settlement .cs-order > *,
+    .cw-settlement .cs-action-group > *,
+    .cw-settlement .cs-geography > *,
+    .cw-settlement .cs-subsection > * {
+      max-width: 100%;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .cw-settlement .cs-body :where(p, small, .cw-small) {
+      line-height: 1.5;
+    }
+
+    .cw-settlement .cs-body :where(p) {
+      font-size: 13px;
+      color: #b8cce1;
+    }
+
+    .cw-settlement .cs-body :where(b, strong) {
+      color: #eaf3ff;
+    }
+
+    .cw-settlement .cs-body button {
+      max-width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        border-color .15s ease,
+        background-color .15s ease,
+        transform .12s ease;
+    }
+
+    .cw-settlement .cs-body button:active:not(:disabled) {
+      transform: scale(.985);
+    }
+
+    .cw-settlement .cs-body button:focus-visible {
+      outline: 2px solid var(--cs-cyan);
+      outline-offset: 2px;
+    }
+
+    .cw-settlement .cw-city-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      margin: 0;
+    }
+
+    .cw-settlement .cw-city-actions > button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 62px;
+      margin: 0;
+      padding: 10px 7px;
+      font-size: 14px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .cw-settlement .cw-city-actions > button small,
+    .cw-settlement .cw-city-actions > button .cw-small {
+      display: block;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .cw-settlement .cs-walls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+      padding: 10px 11px;
+      border: 1px solid rgba(147, 191, 226, .11);
+      border-radius: 12px;
+      background: rgba(3, 14, 28, .32);
+    }
+
+    .cw-settlement .cs-walls > * {
+      margin: 0;
+    }
+
+    .cw-settlement .cs-walls > :first-child {
+      color: #c3d7eb;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cw-settlement .cs-subsection,
+    .cw-settlement .cs-action-group:not(:first-child) {
+      margin-top: 3px;
+      padding-top: 11px;
+      border-top: 1px solid var(--cs-line);
+    }
+
+    .cw-settlement .cs-building-limit {
+      color: var(--cs-muted);
+      line-height: 1.45;
+    }
+
+    .cw-settlement .cs-building-limit > *,
+    .cw-settlement .cs-queue > * {
+      margin: 0;
+    }
+
+    .cw-settlement .cs-queue {
+      position: relative;
+      padding-left: 9px;
+      border-left: 2px solid #e8ba72;
+      border-radius: 2px;
+    }
+
+    .cw-settlement .cs-slots {
+      gap: 7px;
+    }
+
+    .cw-settlement .cs-slots > *,
+    .cw-settlement .cs-queue > * {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    .cw-settlement .cs-slots > :first-child {
+      background-color: rgba(108, 157, 208, .07);
+    }
+
+    .cw-settlement .cs-geography {
+      gap: 6px;
+    }
+
+    .cw-settlement .cs-role .cw-on {
+      border-color: rgba(102, 222, 255, .52);
+      color: #b6f2ff;
+      background-color: rgba(48, 171, 215, .16);
+      box-shadow: inset 0 0 0 1px rgba(94, 217, 255, .07);
+    }
+
+    .cw-settlement .cs-order {
+      gap: 6px;
+    }
+
+    .cw-settlement .cs-order > button {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 12px;
+    }
+
+    .cw-settlement .cs-body :where(.cw-row, .cw-option, .cw-grid, .cw-card) {
+      max-width: 100%;
+    }
+
+    .cw-settlement .cs-body :where(.cw-row, .cw-option) {
+      gap: 8px;
+    }
+
+    .cw-settlement .cs-body :where(.cw-row, .cw-option) > * {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .cw-settlement .cs-body :where(.cw-row, .cw-option) > button {
+      flex-shrink: 1;
+    }
+
+    @media (max-width: 370px) {
+      .cw-settlement {
+        gap: 10px;
       }
 
-      if (!seen) {
-        h += p(c.seen[id] ? 'Last seen on turn ' + c.seen[id] + '.' :
-          'Send a scout to see inside.');
-      } else {
-        const strength = Math.round(G.Camp.strength(c, city.garrison, city.owner));
-        h += '<div class="cw-city-actions"><button type="button" data-act="' +
-          bind(() => garrisonSheet(id)) + '">Garrison · ' + city.garrison.length +
-          small('Strength ' + strength + ' ›') + '</button>';
-        if (mine) {
-          if (!ownHere.length) h += button('Raise army', () => raiseArmy(id), 'main');
-          else h += button('Recruit', () => {
-            if (ownHere.length === 1) return recruitSheet(ownHere[0].id);
-            show('Choose an army', () => ownHere.map(a =>
-              option(armyName(a), squadCount(a.squads.length),
-                () => recruitSheet(a.id), '', 'Recruit')).join(''),
-            [['Back', again]], false, { places: [id] });
-          }, 'main');
-        } else if (ownHere.length) {
-          h += button('Army', () => armySheet(ownHere[0].id));
-        } else {
-          h += button('View guard', () => garrisonSheet(id));
-        }
-        h += '</div>';
-        // Comeback play for a small empire: shown only when it could apply.
-        if (!mine && G.Camp.revoltOption && G.Camp.cities(c, c.me).length <= 5) {
-          const rv = G.Camp.revoltOption(c, city);
-          if (!/Not here|Only when/.test(rv.why || '')) {
-            h += button('Raise a revolt · ' + rv.cost.influence + ' influence, ' + rv.cost.credits + ' credits', () =>
-              perform({ k: 'revolt', city: id }, again, city.name + ' rose up and joined you.'), 'main', rv.why);
-            h += small(rv.why ? rv.why : 'The city rises up and joins you with a small guard. Once every 6 turns while you hold 5 cities or fewer.');
-          }
-        }
-        h += small('Walls ' + city.walls + ' · City strength ' + pct(city.hp) + '%') +
-          meter(city.hp);
-      }
-      h += regionLine(c, n, id);
-      h += small([cap(n.terrain)].concat((n.deposit || []).map(cap)).join(' · '));
-
-      if (seen && here.length) {
-        h += head('Armies');
-        here.forEach(a => {
-          h += row(button(armyName(a) + ' · ' + squadCount(a.squads.length),
-            () => armySheet(a.id)) +
-            (a.owner === c.me ? button('Move', () => selectArmy(a.id)) : ''));
-        });
+      .cw-settlement .cs-section,
+      .cw-settlement .cs-band {
+        padding: 11px;
       }
 
-      if (mine) {
-        h += head('City role') + p(city.role ?
-          'Changing role costs 40 influence and clears role buildings.' :
-          'Choose a role before building.');
-        h += grid(roles.map(r => button(cap(r), () => {
-          if (r === city.role) return;
-          const choose = () => perform({ k: 'role', city: id, role: r }, again,
-            city.name + ' is now a ' + r + '.');
-          if (city.role) {
-            confirmOrder('Change to ' + cap(r) + '?',
-              'Spend 40 influence and clear current role buildings. ' + roleText[r],
-              'Change', choose, again);
-          } else confirmOrder('Choose ' + cap(r) + '?', roleText[r], 'Choose', choose, again);
-        }, city.role === r ? 'cw-on' : '')).join(''));
-        if (city.role) h += small(roleText[city.role]);
-        h += head('Buildings') + small(n.major ?
-          'Major city · Buildings up to level 3.' : 'Minor city · Buildings up to level 2.');
-        if (city.queue) {
-          const rush = G.Camp.rushOption ? G.Camp.rushOption(c, city) : null;
-          h += card('<b>' + esc(building(city.queue.b).name || cap(city.queue.b)) +
-            '</b>' + small(turns(city.queue.left) + ' left') +
-            (rush ? button('Finish now · ' + rush.cost.credits + ' credits', () =>
-              perform({ k: 'rush', city: id }, again, 'Finished in ' + city.name + '.'), '', rush.why) : ''));
-        }
-        city.slots.forEach((raw, i) => {
-          if (i === 0) {
-            h += card('<b>HQ</b>' + small('Level ' + city.size));
-            return;
-          }
-          const b = raw && typeof raw === 'object' ? raw.b || raw.id : raw;
-          const data = building(b), stopped = city.sabotage && city.sabotage[b];
-          const opts = G.Camp.buildable(c, id, i);
-          const next = b && opts.find(o => o.b === b);
-          const levels = city.levels || city.level || {};
-          const level = (raw && (raw.level || raw.lvl)) || levels[b] || levels[i] ||
-            (next ? Math.max(1, next.level - 1) : null);
-          const title = b ? (data.name || cap(b)) +
-            (level ? ' · Level ' + level : '') : 'Empty slot ' + i;
-          h += option(title, stopped ? 'Stopped for ' + turns(stopped) : data.text || '',
-            () => buildSheet(id, i), !city.role ? 'Pick a role first.' : '',
-            b ? 'Upgrade' : 'Build');
-        });
-        if (city.role === 'market') {
-          h += row(button('Open trade route', () => routesSheet(id)));
-        }
-        if (city.role === 'lab') {
-          h += row(button('Train spy · 40 influence', () =>
-            perform({ k: 'trainSpy', city: id }, again,
-              'Spy training ordered at ' + city.name + '.'))) +
-            small('Needs a Spy Den. Takes 2 turns.');
-        }
+      .cw-settlement .cs-stats {
+        grid-template-columns: minmax(0, 1fr) minmax(92px, .65fr);
+        gap: 6px;
       }
 
-      const spies = values(c.spies).filter(s => s.owner === c.me && s.at === id);
-      if (spies.length) {
-        h += head('Your spies');
-        spies.forEach(s => {
-          h += option('Spy · Skill ' + s.skill,
-            s.busy ? cap(s.busy.op) + ' · ' + turns(s.busy.left) : 'Ready',
-            () => spySheet(s.id, id), s.busy ? 'Busy' : '', 'Orders');
-        });
+      .cw-settlement .cs-stat {
+        padding: 9px 8px;
       }
-      if (!mine) {
-        h += head('Send an army');
-        G.Camp.armies(c, c.me).forEach(a => {
-          h += row(button(armyName(a) + ' · ' + place(a.at), () => planMove(a.id, id)));
-        });
-      }
-      return h;
-    }, [['Map', () => { closeSheet(); focus(id); }]], restore,
-    { places: [id], tall: true, cycle: cy });
 
-    const box3d = el('cw-city3d');
-    if (box3d && G.CampCity) {
-      try {
-        cityMounted = true;
-        G.CampCity.mount(box3d, c, id, {
-          onPlot: slot => {
-            if (mine && slot > 0 && box3d.isConnected) buildSheet(id, slot);
-          }
-        });
-      } catch (e) {
-        destroyCity();
-        box3d.remove();
+      .cw-settlement .cs-identity {
+        gap: 6px;
+      }
+
+      .cw-settlement .cw-city-actions {
+        gap: 6px;
+      }
+
+      .cw-settlement .cw-city-actions > button {
+        font-size: 13px;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cw-settlement .cs-body button {
+        transition: none;
+      }
+
+      .cw-settlement .cs-body button:active:not(:disabled) {
+        transform: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function citySection(type, title, content) {
+  return '<section class="cs-section cs-' + esc(type) + '">' +
+    '<h3 class="cs-heading">' +
+      '<span class="cs-icon" aria-hidden="true">' +
+        citySectionIcon(type) +
+      '</span>' +
+      '<span>' + esc(title) + '</span>' +
+    '</h3>' +
+    '<div class="cs-body">' + content + '</div>' +
+  '</section>';
+}
+
+function citySectionIcon(type) {
+  const paths = {
+    defence:
+      '<path d="M12 3 4 6v5c0 5.2 3.4 8.2 8 10 4.6-1.8 8-4.8 8-10V6Z"/>' +
+      '<path d="M12 7v10M8 11h8"/>',
+
+    buildings:
+      '<path d="M3 21h18M5 21V9l7-5v17M12 10h7v11"/>' +
+      '<path d="M8.5 11v1M8.5 15v1M15.5 13h.5M15.5 17h.5"/>',
+
+    region:
+      '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/>' +
+      '<path d="M9 3v15M15 6v15"/>',
+
+    actions:
+      '<circle cx="12" cy="12" r="7"/>' +
+      '<circle cx="12" cy="12" r="2"/>' +
+      '<path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
+  };
+
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" ' +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true" focusable="false">' +
+    (paths[type] || paths.actions) +
+    '</svg>';
+}
+
+function citySizePips(size) {
+  const filled = Math.max(1, Math.min(5, Math.floor(Number(size) || 1)));
+  let h = '<span class="cs-pips" role="img" aria-label="Size ' +
+    filled + ' of 5">';
+
+  for (let i = 0; i < 5; i++) {
+    h += '<span class="cs-pip' +
+      (i < filled ? ' is-filled' : '') +
+      '" aria-hidden="true"></span>';
   }
+
+  return h + '</span>';
+}
+
+  function citySheet(id, restore) {
+  const c = C(), city = c.cities[id];
+  if (!city) return;
+  installCityCSS();
+
+  const mine = city.owner === c.me, n = G.Camp.node(id) || {};
+  const seen = mine || c.seen[id] === c.turn || viewCall('isVisible', [id]) === true;
+  const intel = seen ? city : viewCall('intel', [id]);
+  const again = r => citySheet(id, r);
+  const here = seen ? G.Camp.armyAt(c, id) : [];
+  const ownHere = here.filter(a => a.owner === c.me);
+  const cy = cycleConfig('city', G.Camp.cities(c, c.me), id,
+    next => citySheet(next));
+
+  show(city.name, () => {
+    let h = '';
+    let defence = '', buildings = '', region = '', actions = '';
+    let details = '';
+    const owner = intel ? intel.owner : 'neutral';
+    const ownerColour = intel ? colour(intel.owner) : '#8298b4';
+    const size = intel ? intel.size : n.size || 1;
+
+    h += '<div class="cw-settlement" style="--cs-owner:' +
+      esc(ownerColour || '#8298b4') + '">';
+
+    h += '<div class="cs-hero">';
+
+    if (seen && G.CampCity) h += '<div id="cw-city3d"></div>';
+
+    h += '<div class="cs-band">';
+    h += '<div class="cs-identity">';
+    h += '<div class="cs-owner">' +
+      (intel ? tag(fname(intel.owner), intel.owner) : tag('Unknown owner', 'neutral')) +
+      '</div>';
+    h += '<div class="cs-size">' +
+      tag(n.capital ? 'Capital' : 'Size ' + (intel ? intel.size : n.size || 1),
+        owner) +
+      citySizePips(size) + '</div>';
+    h += '</div>';
+
+    h += '<div class="cs-tags">';
+    h += tag(n.major ? 'Major city' : 'Minor city', owner);
+    if (intel) h += tag(intel.role ? cap(intel.role) : 'No role', intel.owner);
+    h += '</div>';
+
+    if (seen) {
+      h += '<div class="cs-stats">';
+      h += '<div class="cs-stat cs-income">' +
+        '<div class="cs-stat-label">Income per turn</div>' +
+        '<div class="cs-yield">' + yieldLine(c, city, n) + '</div>' +
+        '</div>';
+      h += '<div class="cs-stat cs-integrity">' +
+        '<div class="cs-stat-label">City strength</div>' +
+        '<div class="cs-stat-value">' + pct(city.hp) + '%</div>' +
+        '</div>';
+      h += '</div>';
+    }
+
+    if (G.CampPowers && G.CampPowers.cityFlags && intel) {
+      const fl = G.CampPowers.cityFlags(city) || [];
+      if (fl.length) details += small(fl.join(' · '));
+    }
+    if (G.Chronicle && G.Chronicle.cityText) {
+      const lore = G.Chronicle.cityText(id);
+      if (lore) details += small(lore);
+    }
+
+    if (details) h += '<div class="cs-details">' + details + '</div>';
+
+    if (!seen) {
+      h += '<div class="cs-intel">' +
+        p(c.seen[id] ? 'Last seen on turn ' + c.seen[id] + '.' :
+          'Send a scout to see inside.') +
+        '</div>';
+    }
+
+    h += '</div></div>';
+
+    if (seen) {
+      const strength = Math.round(G.Camp.strength(c, city.garrison, city.owner));
+      defence += '<div class="cw-city-actions"><button type="button" data-act="' +
+        bind(() => garrisonSheet(id)) + '">Garrison · ' + city.garrison.length +
+        small('Strength ' + strength + ' ›') + '</button>';
+      if (mine) {
+        if (!ownHere.length) defence += button('Raise army', () => raiseArmy(id), 'main');
+        else defence += button('Recruit', () => {
+          if (ownHere.length === 1) return recruitSheet(ownHere[0].id);
+          show('Choose an army', () => ownHere.map(a =>
+            option(armyName(a), squadCount(a.squads.length),
+              () => recruitSheet(a.id), '', 'Recruit')).join(''),
+          [['Back', again]], false, { places: [id] });
+        }, 'main');
+      } else if (ownHere.length) {
+        defence += button('Army', () => armySheet(ownHere[0].id));
+      } else {
+        defence += button('View guard', () => garrisonSheet(id));
+      }
+      defence += '</div>';
+
+      // Comeback play for a small empire: shown only when it could apply.
+      if (!mine && G.Camp.revoltOption && G.Camp.cities(c, c.me).length <= 5) {
+        const rv = G.Camp.revoltOption(c, city);
+        if (!/Not here|Only when/.test(rv.why || '')) {
+          actions += '<div class="cs-order">';
+          actions += button('Raise a revolt · ' + rv.cost.influence + ' influence, ' + rv.cost.credits + ' credits', () =>
+            perform({ k: 'revolt', city: id }, again, city.name + ' rose up and joined you.'), 'main', rv.why);
+          actions += small(rv.why ? rv.why : 'The city rises up and joins you with a small guard. Once every 6 turns while you hold 5 cities or fewer.');
+          actions += '</div>';
+        }
+      }
+
+      defence += '<div class="cs-walls">' +
+        small('Walls ' + city.walls + ' · City strength ' + pct(city.hp) + '%') +
+        meter(city.hp) + '</div>';
+    }
+
+    region += '<div class="cs-geography">';
+    region += regionLine(c, n, id);
+    region += small([cap(n.terrain)].concat((n.deposit || []).map(cap)).join(' · '));
+    region += '</div>';
+
+    if (seen && here.length) {
+      defence += '<div class="cs-subsection">';
+      defence += head('Armies');
+      here.forEach(a => {
+        defence += row(button(armyName(a) + ' · ' + squadCount(a.squads.length),
+          () => armySheet(a.id)) +
+          (a.owner === c.me ? button('Move', () => selectArmy(a.id)) : ''));
+      });
+      defence += '</div>';
+    }
+
+    if (mine) {
+      region += '<div class="cs-subsection cs-role">';
+      region += head('City role') + p(city.role ?
+        'Changing role costs 40 influence and clears role buildings.' :
+        'Choose a role before building.');
+      region += grid(roles.map(r => button(cap(r), () => {
+        if (r === city.role) return;
+        const choose = () => perform({ k: 'role', city: id, role: r }, again,
+          city.name + ' is now a ' + r + '.');
+        if (city.role) {
+          confirmOrder('Change to ' + cap(r) + '?',
+            'Spend 40 influence and clear current role buildings. ' + roleText[r],
+            'Change', choose, again);
+        } else confirmOrder('Choose ' + cap(r) + '?', roleText[r], 'Choose', choose, again);
+      }, city.role === r ? 'cw-on' : '')).join(''));
+      if (city.role) region += small(roleText[city.role]);
+      region += '</div>';
+
+      buildings += '<div class="cs-building-limit">' + small(n.major ?
+        'Major city · Buildings up to level 3.' : 'Minor city · Buildings up to level 2.') +
+        '</div>';
+
+      if (city.queue) {
+        const rush = G.Camp.rushOption ? G.Camp.rushOption(c, city) : null;
+        buildings += '<div class="cs-queue">' +
+          card('<b>' + esc(building(city.queue.b).name || cap(city.queue.b)) +
+            '</b>' + small(turns(city.queue.left) + ' left')) +
+          '</div>';
+
+        if (rush) {
+          actions += '<div class="cs-order">' +
+            button('Finish now · ' + rush.cost.credits + ' credits', () =>
+              perform({ k: 'rush', city: id }, again, 'Finished in ' + city.name + '.'), '', rush.why) +
+            '</div>';
+        }
+      }
+
+      buildings += '<div class="cs-slots">';
+      city.slots.forEach((raw, i) => {
+        if (i === 0) {
+          buildings += card('<b>HQ</b>' + small('Level ' + city.size));
+          return;
+        }
+        const b = raw && typeof raw === 'object' ? raw.b || raw.id : raw;
+        const data = building(b), stopped = city.sabotage && city.sabotage[b];
+        const opts = G.Camp.buildable(c, id, i);
+        const next = b && opts.find(o => o.b === b);
+        const levels = city.levels || city.level || {};
+        const level = (raw && (raw.level || raw.lvl)) || levels[b] || levels[i] ||
+          (next ? Math.max(1, next.level - 1) : null);
+        const title = b ? (data.name || cap(b)) +
+          (level ? ' · Level ' + level : '') : 'Empty slot ' + i;
+        buildings += option(title, stopped ? 'Stopped for ' + turns(stopped) : data.text || '',
+          () => buildSheet(id, i), !city.role ? 'Pick a role first.' : '',
+          b ? 'Upgrade' : 'Build');
+      });
+      buildings += '</div>';
+
+      if (city.role === 'market') {
+        actions += row(button('Open trade route', () => routesSheet(id)));
+      }
+      if (city.role === 'lab') {
+        actions += '<div class="cs-order">';
+        actions += row(button('Train spy · 40 influence', () =>
+          perform({ k: 'trainSpy', city: id }, again,
+            'Spy training ordered at ' + city.name + '.'))) +
+          small('Needs a Spy Den. Takes 2 turns.');
+        actions += '</div>';
+      }
+    }
+
+    const spies = values(c.spies).filter(s => s.owner === c.me && s.at === id);
+    if (spies.length) {
+      actions += '<div class="cs-action-group">';
+      actions += head('Your spies');
+      spies.forEach(s => {
+        actions += option('Spy · Skill ' + s.skill,
+          s.busy ? cap(s.busy.op) + ' · ' + turns(s.busy.left) : 'Ready',
+          () => spySheet(s.id, id), s.busy ? 'Busy' : '', 'Orders');
+      });
+      actions += '</div>';
+    }
+    if (!mine) {
+      actions += '<div class="cs-action-group">';
+      actions += head('Send an army');
+      G.Camp.armies(c, c.me).forEach(a => {
+        actions += row(button(armyName(a) + ' · ' + place(a.at), () => planMove(a.id, id)));
+      });
+      actions += '</div>';
+    }
+
+    if (defence) h += citySection('defence', 'Defence', defence);
+    if (buildings) h += citySection('buildings', 'Buildings', buildings);
+    if (region) h += citySection('region', 'Region & role', region);
+    if (actions) h += citySection('actions', 'Actions', actions);
+
+    h += '</div>';
+    return h;
+  }, [['Map', () => { closeSheet(); focus(id); }]], restore,
+  { places: [id], tall: true, cycle: cy });
+
+  const box3d = el('cw-city3d');
+  if (box3d && G.CampCity) {
+    try {
+      cityMounted = true;
+      G.CampCity.mount(box3d, c, id, {
+        onPlot: slot => {
+          if (mine && slot > 0 && box3d.isConnected) buildSheet(id, slot);
+        }
+      });
+    } catch (e) {
+      destroyCity();
+      box3d.remove();
+    }
+  }
+}
 
   function trainingRules(b) {
     const rules = [];
@@ -124714,7 +125442,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 47';
+  var VERSION = 'War map test 48';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
