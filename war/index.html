@@ -90578,6 +90578,32 @@ const R8_CSS = `
     return true;
   }
 
+  // Progress while the player is away (real clock, 78-away.js): one tick per 30 minutes, at most 24.
+  // Each tick pays a quarter of one turn's income; every 2 ticks move each build and the research one turn on.
+  // Rivals never move, so nothing can be lost while away. Playing turns is always much faster.
+  function away(c, ticks) {
+    const n = integer(ticks, 0, 0, 24), f = c && c.me;
+    if (!n || !f || !c.res[f] || c.over || !alive(c, f)) return null;
+    const inc = income(c, f), got = {}, built = [], steps = Math.floor(n / 2);
+    RES.forEach(k => { got[k] = Math.max(0, Math.floor(Math.max(0, num(inc[k], 0)) * .25 * n)); });
+    grant(c, got);
+    if (steps) cities(c, f).forEach(x => {
+      if (!x.queue || underSiege(c, x) || busyCity(c, x.id)) return;
+      const name = (building(x.queue.b) || {}).name || x.queue.b;
+      x.queue.left = num(x.queue.left, 1) - steps;
+      if (x.queue.left <= 0) { completeBuild(c, x); built.push(name + ' in ' + x.name); }
+    });
+    const t = c.tech[f];
+    let tech = 0;
+    if (steps && t && t.doing) {
+      const rules = obj(data().techRules);
+      tech = Math.round(Math.max(4, Math.max(0, grossIncome(c, f).chips) * num(rules.chipShare, .5)) * steps);
+      t.progress += tech;
+      t.elapsed += steps;
+    }
+    return { ticks: n, got: got, built: built, tech: tech };
+  }
+
   // Peaceful change of owner (faction powers: infest, buy, convert...). Buildings keep their levels.
   function transfer(c, id, f, how) {
     const x = own(c.cities, id) ? c.cities[id] : null;
@@ -90614,7 +90640,7 @@ const R8_CSS = `
     income: income, upkeep: upkeep, score: score, leader: leader,
     strength: strength, forecast: forecast, odds: odds,
     makeBattle: makeBattle, auto: auto,
-    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, revoltOption: revoltOption, revoltTargets: revoltTargets, crisisSharePct: crisisSharePct, buildable: buildable, techOpen: techOpen, cap: cap,
+    recruitable: recruitable, drillOption: drillOption, rushOption: rushOption, away: away, revoltOption: revoltOption, revoltTargets: revoltTargets, crisisSharePct: crisisSharePct, buildable: buildable, techOpen: techOpen, cap: cap,
     act: act, endTurn: endTurn, after: after, applyBattle: applyBattle,
     send: send, next: next, checklist: checklist,
     victory: victory, victoryProgress: victoryProgress
@@ -105346,9 +105372,14 @@ function citySizePips(size) {
   return h + '</span>';
 }
 
-  function citySheet(id, restore) {
+  function citySheet(id, restore, forceSheet) {
   const c = C(), city = c.cities[id];
   if (!city) return;
+  // Your own cities open the full-screen city screen; Details there opens this sheet.
+  if (!forceSheet && city.owner === c.me && G.CityScreen && G.CityScreen.open) {
+    closeSheet();
+    return G.CityScreen.open(id);
+  }
   installCityCSS();
 
   const mine = city.owner === c.me, n = G.Camp.node(id) || {};
@@ -105358,7 +105389,7 @@ function citySizePips(size) {
   const here = seen ? G.Camp.armyAt(c, id) : [];
   const ownHere = here.filter(a => a.owner === c.me);
   const cy = cycleConfig('city', G.Camp.cities(c, c.me), id,
-    next => citySheet(next));
+    next => citySheet(next, false, true));
 
   show(city.name, () => {
     let h = '';
@@ -105756,6 +105787,10 @@ function citySizePips(size) {
   function buildSheet(id, slot) {
     const c = C(), city = c.cities[id];
     if (!city) return closeSheet();
+    if (G.CityScreen && G.CityScreen.open && city.owner === c.me) {
+      closeSheet();
+      return G.CityScreen.open(id, slot);
+    }
     if (!city.role) {
       citySheet(id);
       return toast('Choose a city role before building.');
@@ -114101,7 +114136,8 @@ function advanceTurn() {
 
   const api = {
     open, close, render, armySheet, citySheet,
-    kit: { show, p, small, head, card, row, grid, tag, meter, button, option, toast, save, closeSheet, refresh, C, esc, colour, menu: () => menu() },
+    kit: { show, p, small, head, card, row, grid, tag, meter, button, option, toast, save, closeSheet, refresh, C, esc, colour, menu: () => menu(),
+      perform, confirmOrder, building, price, turns, place, fname, cap, yieldLine, recruitSheet, garrisonSheet, raiseArmy, citySheet, armySheet, focus },
     get active() { return active; }
   };
   G.CampUI = api;
@@ -126448,7 +126484,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 50';
+  var VERSION = 'War map test 51';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -139316,6 +139352,2739 @@ function cmdIcon(type) {
 
   G.Scenes = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+// src/77-city-screen.js
+(function (G) {
+  'use strict';
+
+  const ROLES = {
+    factory: {
+      icon: '⚙',
+      name: 'Factory',
+      text: 'Train squads and make power.',
+      colour: '#42e8ff'
+    },
+    fortress: {
+      icon: '⛨',
+      name: 'Fortress',
+      text: 'Hold the walls and grow the guard.',
+      colour: '#ff9672'
+    },
+    market: {
+      icon: '⬡',
+      name: 'Market',
+      text: 'Earn credits and send convoys.',
+      colour: '#ffc95a'
+    },
+    lab: {
+      icon: '⚛',
+      name: 'Lab',
+      text: 'Make chips, train spies and learn faster.',
+      colour: '#b48cff'
+    }
+  };
+
+  const RESOURCES = [
+    ['credits', '⬡', '#ffc95a'],
+    ['power', '⚡', '#42e8ff'],
+    ['chips', '▦', '#4ef0a0'],
+    ['influence', '★', '#b48cff']
+  ];
+
+  const ICONS = {
+    back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+    prev: '<path d="m15 5-7 7 7 7"/>',
+    next: '<path d="m9 5 7 7-7 7"/>',
+    upgrade: '<path d="m5 13 7-7 7 7M5 19l7-7 7 7"/>',
+    shield: '<path d="M12 3 3.5 6v5c0 5 3.5 8 8.5 10 5-2 8.5-5 8.5-10V6L12 3Z"/><path d="M12 7v10M8 11h8"/>',
+    recruit: '<circle cx="9" cy="7" r="3.5"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M19 7v8m-4-4h8"/>',
+    details: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    capital: '<path d="m3 6 5 5 4-8 4 8 5-5-2 12H5L3 6ZM6 21h12"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    build: '<path d="m14 4 6 6M3 20l9-9m-6-4 5-4 5 5-4 5-6-6Zm7 7 7 7 2-2-7-7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    change: '<path d="M4 8h16l-4-4m4 12H4l4 4"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>'
+  };
+
+  let root = null;
+  let cityId = null;
+  let selected = 0;
+  let choosingRole = false;
+  let previousOverflow = '';
+  let previousFocus = null;
+  let observer = null;
+  let mountedId = null;
+  let frame = 0;
+  let flashTimer = 0;
+  let shakeTimer = 0;
+  let pendingFlash = null;
+  let session = 0;
+  let rendering = false;
+
+  const iconCache = new Map();
+
+  function kit() {
+    return G.CampUI && G.CampUI.kit;
+  }
+
+  function campaign() {
+    const k = kit();
+    return k && typeof k.C === 'function' ? k.C() : null;
+  }
+
+  function esc(value) {
+    const s = String(value == null ? '' : value);
+    const k = kit();
+    if (k && typeof k.esc === 'function') {
+      return String(k.esc(s))
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    return s.replace(/[&<>"']/g, function (ch) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch];
+    });
+  }
+
+  function number(value, fallback) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : (fallback == null ? 0 : fallback);
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function format(value) {
+    return Math.round(number(value)).toLocaleString('en-US');
+  }
+
+  function compact(value) {
+    const n = number(value);
+    const a = Math.abs(n);
+    if (a < 10000) return format(n);
+    const scale = a >= 1000000000 ? 1000000000 :
+      a >= 1000000 ? 1000000 : 1000;
+    const suffix = scale === 1000000000 ? 'B' :
+      scale === 1000000 ? 'M' : 'K';
+    return (n / scale).toFixed(a / scale < 100 ? 1 : 0)
+      .replace(/\.0$/, '') + suffix;
+  }
+
+  function svg(name, size) {
+    return '<svg class="ncs-svg" width="' + (size || 20) +
+      '" height="' + (size || 20) +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+      ' stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"' +
+      ' aria-hidden="true" focusable="false">' +
+      (ICONS[name] || ICONS.details) + '</svg>';
+  }
+
+  function safeCall(fn, fallback) {
+    try {
+      const result = fn();
+      return result == null ? fallback : result;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function getCity(c, id) {
+    return c && c.cities ? c.cities[id] || null : null;
+  }
+
+  function getNode(id) {
+    return safeCall(function () {
+      return G.Camp.node(id);
+    }, {});
+  }
+
+  function citySlots(city) {
+    const slots = Array.isArray(city && city.slots)
+      ? city.slots.slice() : [];
+    slots[0] = 'hq';
+    return slots;
+  }
+
+  function buildingId(value) {
+    if (value && typeof value === 'object') return value.id || '';
+    return value == null ? '' : String(value);
+  }
+
+  function building(value) {
+    const id = buildingId(value);
+    const data = G.CAMP && G.CAMP.buildings;
+    if (id && data && Object.prototype.hasOwnProperty.call(data, id)) {
+      return data[id] || {};
+    }
+    if (value && typeof value === 'object') return value;
+    return safeCall(function () {
+      return kit().building(id);
+    }, {});
+  }
+
+  function buildingName(value) {
+    const id = buildingId(value);
+    const b = building(value);
+    if (b.name) return String(b.name);
+    if (id === 'hq') return 'Headquarters';
+    if (!id) return 'Unknown building';
+    return id.replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, function (s) { return s.toUpperCase(); });
+  }
+
+  function levelOf(city, id) {
+    if (id === 'hq') return clamp(number(city.size, 1), 1, 4);
+    return Math.max(1, number(city.levels && city.levels[id], 1));
+  }
+
+  function maxLevel(id, node) {
+    if (id === 'hq') return 4;
+    return clamp(number(building(id).max, 3), 1, node.major ? 3 : 2);
+  }
+
+  function optionsFor(c, id, slot) {
+    if (slot < 1) return [];
+    const result = safeCall(function () {
+      return G.Camp.buildable(c, id, slot);
+    }, []);
+    // Only this city's role (other roles' buildings just add noise).
+    return Array.isArray(result) ? result.filter(o => o && o.why !== 'Change the city role first.') : [];
+  }
+
+  function ownCities(c) {
+    const list = safeCall(function () {
+      return G.Camp.cities(c, c.me);
+    }, []);
+    if (!Array.isArray(list)) return [];
+    return list.map(function (entry) {
+      return entry && typeof entry === 'object' ? entry.id : entry;
+    }).filter(function (id) {
+      const city = getCity(c, id);
+      return city && city.owner === c.me;
+    });
+  }
+
+  function ownArmies(c, id) {
+    const armies = safeCall(function () {
+      return G.Camp.armyAt(c, id);
+    }, []);
+    return Array.isArray(armies) ? armies.filter(function (a) {
+      return a && a.owner === c.me;
+    }) : [];
+  }
+
+  function squadCount(army) {
+    if (!army) return 0;
+    if (Array.isArray(army.squads)) return army.squads.length;
+    if (Array.isArray(army.units)) return army.units.length;
+    return Math.max(0, number(army.squads));
+  }
+
+  function reducedMotion() {
+    return !!(G.matchMedia &&
+      G.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function hasModal() {
+    return !!document.querySelector('.modal');
+  }
+
+  function icon(id, level, className) {
+    id = buildingId(id);
+    const key = id + ':' + level;
+    let url = iconCache.get(key);
+
+    if (url === undefined) {
+      url = safeCall(function () {
+        return G.CampCity.icon(id, level, 96);
+      }, '');
+      if (typeof url !== 'string' || !/^data:image\/png[;,]/i.test(url)) {
+        url = '';
+      }
+      if (iconCache.size > 160) iconCache.clear();
+      if (url) iconCache.set(key, url);
+    }
+
+    return '<span class="ncs-icon ' + (className || '') + '">' +
+      (url
+        ? '<img src="' + esc(url) +
+          '" alt="" draggable="false" decoding="async">'
+        : '<span class="ncs-icon-fallback">' +
+          svg(id === 'hq' ? 'capital' : 'build', 30) + '</span>') +
+      '</span>';
+  }
+
+  function pips(level, max, extra) {
+    let html = '<span class="ncs-pips ' + (extra || '') +
+      '" aria-label="Level ' + number(level) + ' of ' + number(max) + '">';
+    for (let i = 0; i < max; i++) {
+      html += '<i' + (i < level ? ' class="ncs-lit"' : '') + '></i>';
+    }
+    return html + '</span>';
+  }
+
+  function costHTML(cost, c) {
+    const res = c.res && c.res[c.me] || {};
+    const chips = RESOURCES.map(function (entry) {
+      const key = entry[0];
+      const amount = number(cost && cost[key]);
+      if (amount <= 0) return '';
+      const low = res[key] != null && number(res[key]) < amount;
+      return '<span class="ncs-cost' + (low ? ' ncs-short' : '') +
+        '" style="--res:' + entry[2] + '" title="' +
+        esc(format(amount) + ' ' + key) + '">' +
+        '<span aria-hidden="true">' + entry[1] + '</span>' +
+        format(amount) + '<span class="ncs-sr"> ' + key + '</span></span>';
+    }).join('');
+
+    return '<div class="ncs-costs">' +
+      (chips || '<span class="ncs-free">Free</span>') + '</div>';
+  }
+
+  function turnsHTML(c, value) {
+    const n = c.test ? 0 : Math.max(0, number(value));
+    const label = n === 0 ? 'Now' : n + (n === 1 ? ' turn' : ' turns');
+    return '<span class="ncs-time' + (!n ? ' ncs-now' : '') + '">' +
+      svg(n ? 'clock' : 'check', 14) + esc(label) + '</span>';
+  }
+
+  function installCSS() {
+    if (document.getElementById('ncs-css')) return;
+
+    const style = document.createElement('style');
+    style.id = 'ncs-css';
+    style.textContent = `
+.ncs {
+  --cyan:#3ce7ff;
+  --gold:#ffc95a;
+  --mint:#4ef0a0;
+  --text:#edf6ff;
+  --muted:#a3b8d2;
+  --line:rgba(160,206,255,.15);
+  --faction:#3ce7ff;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  position:fixed;
+  inset:0;
+  z-index:40;
+  width:100%;
+  height:100%;
+  height:100dvh;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) clamp(400px,55%,540px);
+  overflow:hidden;
+  isolation:isolate;
+  color:var(--text);
+  background:#07101f;
+  font:500 14px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+  color-scheme:dark;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior:none;
+}
+.ncs,.ncs *,.ncs *::before,.ncs *::after {
+  box-sizing:border-box;
+}
+.ncs * {
+  min-width:0;
+}
+.ncs button {
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  font:inherit;
+  line-height:1.2;
+  color:inherit;
+  background:none;
+  text-align:center;
+  text-transform:none;
+  letter-spacing:normal;
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform .12s ease,border-color .16s ease,filter .16s ease;
+}
+.ncs button:active:not(:disabled) {
+  transform:scale(.965);
+  filter:brightness(1.2);
+}
+.ncs button:disabled {
+  cursor:default;
+}
+.ncs button:focus-visible,.ncs [tabindex]:focus-visible {
+  outline:2px solid #fff;
+  outline-offset:-3px;
+}
+.ncs .ncs-svg {
+  flex:none;
+  display:block;
+  pointer-events:none;
+}
+.ncs .ncs-sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+.ncs .ncs-art {
+  position:relative;
+  overflow:hidden;
+  min-height:0;
+  background:
+    radial-gradient(ellipse at 50% 58%,#224967 0%,#10273e 47%,#07101f 90%);
+}
+.ncs .ncs-scene {
+  position:absolute;
+  inset:112px 0 34px 0;
+  overflow:hidden;
+}
+.ncs .ncs-scene canvas {
+  display:block;
+  max-width:100%;
+}
+.ncs .ncs-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    linear-gradient(0deg,rgba(5,13,26,.76),transparent 14%),
+    radial-gradient(ellipse at center,transparent 58%,rgba(3,10,23,.18));
+  pointer-events:none;
+}
+.ncs .ncs-header {
+  position:absolute;
+  z-index:3;
+  top:0;
+  right:0;
+  left:0;
+  padding:calc(10px + var(--safe-t)) calc(12px + var(--safe-r))
+    33px calc(12px + var(--safe-l));
+  background:linear-gradient(180deg,
+    rgba(4,11,23,.97) 0%,rgba(5,14,29,.91) 48%,
+    rgba(5,15,29,.65) 74%,transparent 100%);
+  pointer-events:none;
+}
+.ncs .ncs-header button {
+  pointer-events:auto;
+}
+.ncs .ncs-head-row {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.ncs .ncs-round {
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  border:1px solid rgba(188,222,255,.28);
+  border-radius:50%;
+  color:#e7f8ff;
+  background:linear-gradient(145deg,rgba(39,66,100,.9),rgba(8,19,37,.9));
+  box-shadow:inset 0 1px 0 #ffffff17,0 4px 12px #0005;
+}
+.ncs .ncs-title-wrap {
+  flex:1 1 auto;
+  border-left:3px solid var(--faction);
+  padding-left:9px;
+}
+.ncs .ncs-title {
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font:850 clamp(21px,6vw,29px)/1.12 system-ui,sans-serif;
+  letter-spacing:-.7px;
+  color:#fff;
+  text-shadow:0 2px 6px #0009;
+}
+.ncs .ncs-size {
+  margin-top:5px;
+  display:flex;
+  gap:7px;
+  align-items:center;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:700;
+  color:#c1d5e9;
+}
+.ncs .ncs-pips {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  height:5px;
+  flex:none;
+}
+.ncs .ncs-pips i {
+  display:block;
+  width:10px;
+  height:4px;
+  border-radius:1px;
+  background:#31435d;
+  transform:skewX(-15deg);
+}
+.ncs .ncs-pips .ncs-lit {
+  background:var(--cyan);
+  box-shadow:0 0 6px #3ce7ff55;
+}
+.ncs .ncs-size .ncs-pips i {
+  width:13px;
+  height:5px;
+}
+.ncs .ncs-wallet {
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,auto));
+  gap:5px 10px;
+  font-size:12px;
+  font-weight:800;
+}
+.ncs .ncs-balance {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+  color:#f4f8ff;
+}
+.ncs .ncs-balance b {
+  font-size:14px;
+  line-height:1;
+  color:var(--res);
+}
+.ncs .ncs-meta {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:9px;
+}
+.ncs .ncs-tags {
+  flex:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px;
+}
+.ncs .ncs-tag {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 7px;
+  border:1px solid #b7d7ff21;
+  border-radius:6px;
+  background:#1b3049b8;
+  color:#d5e6f9;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.ncs .ncs-tag-gold {
+  color:var(--gold);
+  border-color:#ffc95a55;
+  background:#61431861;
+}
+.ncs .ncs-tag-role {
+  color:var(--role,var(--cyan));
+}
+.ncs .ncs-cycle {
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:1px;
+  color:#c0d5ed;
+  font-size:12px;
+  font-weight:750;
+}
+.ncs .ncs-cycle button {
+  width:34px;
+  height:36px;
+  color:#e2f6ff;
+  border-radius:10px;
+  background:#1c365980;
+  border:1px solid #acdbff22;
+}
+.ncs .ncs-cycle span {
+  padding:0 5px;
+}
+.ncs .ncs-strip {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:7px;
+  padding:7px 2px;
+  border-top:1px solid #bce3ff25;
+  border-bottom:1px solid #bce3ff15;
+  color:#dcecff;
+  font-size:12px;
+  font-weight:650;
+  text-shadow:0 1px 3px #000;
+}
+.ncs .ncs-income {
+  flex:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px 6px;
+}
+.ncs .ncs-income * {
+  font-size:12px;
+}
+.ncs .ncs-per-turn {
+  color:var(--muted);
+  font-weight:600;
+}
+.ncs .ncs-health {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex:none;
+  white-space:nowrap;
+  color:var(--mint);
+}
+.ncs .ncs-health strong {
+  font-size:16px;
+  font-weight:850;
+}
+.ncs .ncs-health.ncs-hurt {
+  color:var(--gold);
+}
+.ncs .ncs-health.ncs-critical {
+  color:#ff897f;
+}
+.ncs .ncs-art-hint {
+  position:absolute;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  max-width:94%;
+  padding:6px 12px;
+  color:#d8f6ff;
+  border-radius:18px;
+  background:#071426cd;
+  border:1px solid #88ddff35;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:650;
+  pointer-events:none;
+  box-shadow:0 4px 12px #0004;
+}
+.ncs .ncs-art-hint .ncs-svg {
+  color:var(--cyan);
+}
+.ncs .ncs-tray {
+  position:relative;
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  margin-top:-18px;
+  overflow:hidden;
+  border-radius:22px 22px 0 0;
+  border-top:1px solid #a9d8ff47;
+  background:linear-gradient(165deg,#172e4a 0%,#10233d 26%,#0b192e 65%,#07101f 100%);
+  box-shadow:0 -10px 34px #02091388,inset 0 1px 0 #ffffff0d;
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
+}
+.ncs .ncs-tray::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:22%;
+  right:22%;
+  height:1px;
+  z-index:2;
+  background:linear-gradient(90deg,transparent,#3ce7ff9a,transparent);
+  pointer-events:none;
+}
+.ncs .ncs-scroll {
+  min-height:0;
+  flex:1 1 auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  padding:10px 0 12px;
+}
+.ncs .ncs-scroll::-webkit-scrollbar,
+.ncs .ncs-horizontal::-webkit-scrollbar {
+  display:none;
+}
+.ncs .ncs-section-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:21px;
+  margin:0 14px 6px;
+}
+.ncs .ncs-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:#a9c5e1;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+}
+.ncs .ncs-eyebrow::before {
+  content:"";
+  display:block;
+  width:3px;
+  height:12px;
+  border-radius:2px;
+  background:var(--cyan);
+  box-shadow:0 0 8px #3ce7ff55;
+}
+.ncs .ncs-count {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:650;
+}
+.ncs .ncs-horizontal {
+  display:flex;
+  align-items:stretch;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+  scroll-padding-inline:12px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.ncs .ncs-slots {
+  gap:7px;
+  padding:4px 12px 10px;
+}
+.ncs .ncs-slot {
+  flex:0 0 76px;
+  height:82px;
+  flex-direction:column;
+  gap:3px;
+  padding:3px 3px 7px;
+  border-radius:13px;
+  border:1px solid #accfff30;
+  background:
+    radial-gradient(ellipse at 50% 32%,#31537770,transparent 73%),
+    linear-gradient(155deg,#1d3858,#0c1a30);
+  box-shadow:inset 0 1px 0 #ffffff0b,0 3px 7px #02081744;
+  scroll-snap-align:start;
+}
+.ncs .ncs-slot.ncs-selected {
+  border-color:var(--cyan);
+  box-shadow:inset 0 0 0 1px #3ce7ff77,inset 0 0 18px #3ce7ff1a,
+    0 0 11px #3ce7ff38;
+  background:linear-gradient(155deg,#1d516c,#102440);
+}
+.ncs .ncs-slot.ncs-empty {
+  border-style:dashed;
+  background:linear-gradient(155deg,#18334e9c,#0c1c319c);
+}
+.ncs .ncs-slot.ncs-empty.ncs-selected {
+  border-style:solid;
+  background:linear-gradient(155deg,#17455f,#0d2540);
+}
+.ncs .ncs-icon {
+  display:flex;
+  flex:none;
+  justify-content:center;
+  align-items:center;
+  width:44px;
+  height:44px;
+  pointer-events:none;
+}
+.ncs .ncs-icon img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 3px 3px #02091470);
+}
+.ncs .ncs-icon-fallback {
+  display:grid;
+  place-items:center;
+  width:85%;
+  height:85%;
+  border-radius:10px;
+  color:#a2e8ff;
+  background:#21486799;
+}
+.ncs .ncs-slot-label {
+  display:block;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:750;
+  line-height:15px;
+}
+.ncs .ncs-plus {
+  display:grid;
+  place-items:center;
+  height:42px;
+  width:42px;
+  color:var(--cyan);
+  border-radius:50%;
+  background:#3ce7ff0c;
+  border:1px dashed #3ce7ff59;
+}
+.ncs .ncs-empty .ncs-slot-label {
+  color:#b6d2e8;
+}
+.ncs .ncs-up-badge {
+  position:absolute;
+  top:4px;
+  right:4px;
+  display:grid;
+  place-items:center;
+  width:21px;
+  height:21px;
+  border-radius:7px;
+  background:linear-gradient(150deg,#ffdb82,#ffb538);
+  color:#3e2906;
+  box-shadow:0 2px 7px #0008,0 0 9px #ffc95a44;
+}
+.ncs .ncs-ring {
+  position:absolute;
+  top:3px;
+  right:3px;
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  border-radius:50%;
+  background:conic-gradient(var(--cyan) var(--progress),#344d69 0);
+  box-shadow:0 2px 6px #0007;
+}
+.ncs .ncs-ring b {
+  display:grid;
+  place-items:center;
+  width:21px;
+  height:21px;
+  border-radius:50%;
+  background:#0b1c31;
+  font-size:12px;
+  color:#fff;
+}
+.ncs .ncs-slot-time {
+  color:var(--cyan);
+  font-size:12px;
+  font-weight:800;
+  line-height:13px;
+}
+.ncs .ncs-queued .ncs-icon {
+  height:36px;
+}
+.ncs .ncs-queue {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 12px 9px;
+  padding:8px 9px;
+  border:1px solid #3ce7ff35;
+  border-radius:13px;
+  background:linear-gradient(110deg,#133954,#102640);
+  box-shadow:inset 0 1px 0 #ffffff0c,0 4px 10px #02081433;
+}
+.ncs .ncs-queue-main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  text-align:left;
+}
+.ncs .ncs-queue-name {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:800;
+  color:#e8faff;
+}
+.ncs .ncs-queue-left {
+  font-size:12px;
+  color:#adcee6;
+}
+.ncs .ncs-progress {
+  display:block;
+  height:5px;
+  overflow:hidden;
+  border-radius:5px;
+  background:#061426;
+}
+.ncs .ncs-progress i {
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#158abd,#3ce7ff);
+  border-radius:inherit;
+  box-shadow:0 0 7px #3ce7ff70;
+}
+.ncs .ncs-rush {
+  flex:0 1 48%;
+  min-height:45px;
+  padding:7px 9px;
+  gap:4px;
+  flex-wrap:wrap;
+  border:1px solid #ffce6b85;
+  border-radius:10px;
+  background:linear-gradient(155deg,#755223,#3d2c19);
+  color:#ffdb8d;
+  font-size:12px;
+  font-weight:800;
+}
+.ncs .ncs-rush:disabled {
+  color:#b5bdd0;
+  border-color:#9bbbd42b;
+  background:#0c1b2e;
+}
+.ncs .ncs-rush-reason {
+  display:block;
+  width:100%;
+  font-size:12px;
+  font-weight:550;
+  color:#e2b9ae;
+}
+.ncs .ncs-panel {
+  padding-top:2px;
+}
+.ncs .ncs-panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 14px 7px;
+}
+.ncs .ncs-panel-title {
+  margin:0;
+  font-size:17px;
+  font-weight:850;
+  line-height:1.2;
+  letter-spacing:-.25px;
+  color:#f4f9ff;
+}
+.ncs .ncs-panel-sub {
+  font-size:12px;
+  font-weight:650;
+  color:#a4bed9;
+}
+.ncs .ncs-choices {
+  gap:10px;
+  padding:2px 12px 7px;
+  scroll-snap-type:x mandatory;
+}
+.ncs .ncs-choice {
+  display:flex;
+  flex:0 0 min(82%,310px);
+  flex-direction:column;
+  gap:7px;
+  padding:10px;
+  border:1px solid #a8d6ff2b;
+  border-radius:15px;
+  background:linear-gradient(145deg,#1b3453,#10223b 75%);
+  box-shadow:inset 0 1px 0 #ffffff0a,0 4px 11px #02091855;
+  scroll-snap-align:start;
+}
+.ncs .ncs-choice:only-child {
+  flex-basis:100%;
+}
+.ncs .ncs-choice.ncs-disabled {
+  background:linear-gradient(145deg,#162b44,#0e1c31);
+}
+.ncs .ncs-disabled .ncs-choice-top,
+.ncs .ncs-disabled .ncs-costs {
+  opacity:.64;
+}
+.ncs .ncs-choice-top,.ncs .ncs-building-top {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.ncs .ncs-choice-copy,.ncs .ncs-building-copy {
+  flex:1;
+}
+.ncs .ncs-choice-name {
+  display:block;
+  overflow-wrap:anywhere;
+  color:#f1f8ff;
+  font-size:16px;
+  font-weight:850;
+  line-height:1.2;
+}
+.ncs .ncs-effect {
+  margin:4px 0 0;
+  color:#b4cbe2;
+  font-size:13px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.ncs .ncs-choice .ncs-effect {
+  font-size:12px;
+}
+.ncs .ncs-price-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:5px 7px;
+  margin-top:auto;
+}
+.ncs .ncs-costs {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px;
+}
+.ncs .ncs-cost {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 6px;
+  border:1px solid #a9ccff18;
+  border-radius:6px;
+  background:#071426a6;
+  color:#eff6ff;
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.ncs .ncs-cost>span:first-child {
+  color:var(--res);
+  font-size:14px;
+  line-height:1;
+}
+.ncs .ncs-cost.ncs-short {
+  color:#ffad9d;
+  border-color:#ff8a7540;
+}
+.ncs .ncs-time,.ncs .ncs-free {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:#bcd3ec;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.ncs .ncs-now,.ncs .ncs-free {
+  color:var(--mint);
+}
+.ncs .ncs-primary {
+  width:100%;
+  min-height:44px;
+  gap:7px;
+  padding:9px 12px;
+  border:1px solid #94f5ff;
+  border-radius:10px;
+  background:linear-gradient(180deg,#61eeff,#28cbe9);
+  color:#042237;
+  font-size:15px;
+  font-weight:850;
+  box-shadow:inset 0 1px 0 #ffffff70,0 3px 12px #00bbeb26;
+}
+.ncs .ncs-gold-button {
+  border-color:#ffe8a6;
+  background:linear-gradient(180deg,#ffda7c,#efac36);
+  color:#362407;
+  box-shadow:inset 0 1px 0 #fff6cf80,0 3px 12px #ffb63820;
+}
+.ncs .ncs-reason {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  padding:8px 10px;
+  border:1px solid #abcbeb1e;
+  border-radius:10px;
+  background:#0816289c;
+  color:#aabed2;
+  font-size:12px;
+  font-weight:650;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.ncs .ncs-building {
+  margin:1px 12px 0;
+  padding:10px 12px;
+  border:1px solid #a9d5ff27;
+  border-radius:15px;
+  background:linear-gradient(145deg,#182f4c,#0e1e35);
+  box-shadow:inset 0 1px 0 #ffffff0b,0 4px 12px #02081733;
+}
+.ncs .ncs-large-icon {
+  width:64px;
+  height:64px;
+  border-radius:12px;
+  background:radial-gradient(ellipse,#3ce7ff17,transparent 72%);
+}
+.ncs .ncs-building-title {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px 9px;
+}
+.ncs .ncs-building-title strong {
+  font-size:18px;
+  line-height:1.2;
+  font-weight:850;
+  overflow-wrap:anywhere;
+}
+.ncs .ncs-level {
+  padding:3px 6px;
+  border-radius:5px;
+  background:#3ce7ff13;
+  color:#72eaff;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.ncs .ncs-upgrade {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+}
+.ncs .ncs-upgrade-info {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.ncs .ncs-upgrade-info>div:first-child {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  color:var(--gold);
+  font-size:13px;
+  font-weight:800;
+}
+.ncs .ncs-upgrade .ncs-primary,
+.ncs .ncs-upgrade .ncs-reason {
+  width:auto;
+  flex:0 1 43%;
+  min-height:48px;
+}
+.ncs .ncs-max {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin-top:10px;
+  padding:10px;
+  border-radius:9px;
+  background:#4ef0a00d;
+  color:#74e9ba;
+  font-size:14px;
+  font-weight:800;
+}
+.ncs .ncs-stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin-top:9px;
+}
+.ncs .ncs-stat {
+  padding:7px 5px;
+  border-radius:9px;
+  background:#071528a6;
+  border:1px solid #9ccfff18;
+  text-align:center;
+}
+.ncs .ncs-stat strong {
+  display:block;
+  font-size:20px;
+  font-weight:850;
+  line-height:1.15;
+  color:#e8f9ff;
+}
+.ncs .ncs-stat span {
+  display:block;
+  margin-top:2px;
+  font-size:12px;
+  color:#a9c1db;
+}
+.ncs .ncs-limit {
+  margin:9px 0 0;
+  color:#b8cfe6;
+  font-size:12px;
+  text-align:center;
+}
+.ncs .ncs-change {
+  width:100%;
+  min-height:42px;
+  margin-top:8px;
+  padding:7px;
+  gap:6px;
+  border:1px solid #b48cff42;
+  border-radius:9px;
+  background:#b48cff0c;
+  color:#cfb4ff;
+  font-size:12px;
+  font-weight:700;
+}
+.ncs .ncs-role-intro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:1px 14px 9px;
+}
+.ncs .ncs-role-intro p {
+  margin:3px 0 0;
+  color:#a9c4dd;
+  font-size:12px;
+}
+.ncs .ncs-role-cancel {
+  flex:none;
+  min-height:40px;
+  gap:5px;
+  padding:6px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:#c9dcee;
+  font-size:12px;
+  background:#1b324c;
+}
+.ncs .ncs-roles {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  padding:2px 12px 6px;
+}
+.ncs .ncs-role {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:5px;
+  min-height:116px;
+  padding:10px;
+  overflow:hidden;
+  border-radius:14px;
+  border:1px solid #a1ccff35;
+  background:linear-gradient(150deg,#1c3857,#10213b);
+  box-shadow:inset 0 1px 0 #ffffff0e,0 4px 10px #02081740;
+  text-align:left;
+}
+.ncs .ncs-role::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:12px;
+  right:12px;
+  height:2px;
+  border-radius:4px;
+  background:var(--role);
+  box-shadow:0 0 12px var(--role);
+  opacity:.8;
+}
+.ncs .ncs-role-top {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.ncs .ncs-role-icon {
+  display:grid;
+  place-items:center;
+  width:29px;
+  height:29px;
+  flex:none;
+  border-radius:8px;
+  background:#071627aa;
+  color:var(--role);
+  font-size:22px;
+  line-height:1;
+}
+.ncs .ncs-role-name {
+  color:var(--role);
+  font-size:16px;
+  font-weight:850;
+}
+.ncs .ncs-role-text {
+  font-size:12px;
+  font-weight:650;
+  line-height:1.3;
+  color:#e4effb;
+}
+.ncs .ncs-unlocks {
+  margin-top:auto;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.3;
+  color:#a6bfd8;
+  overflow-wrap:anywhere;
+}
+.ncs .ncs-role:disabled {
+  opacity:.55;
+}
+.ncs .ncs-role:disabled::after {
+  content:"Current role";
+  display:block;
+  color:var(--role);
+  font-size:12px;
+  font-weight:750;
+}
+.ncs .ncs-empty-message {
+  margin:0 12px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  color:var(--muted);
+  text-align:center;
+  font-size:13px;
+}
+.ncs .ncs-actions {
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  padding:9px 10px calc(9px + var(--safe-b));
+  border-top:1px solid #a9d5ff29;
+  background:linear-gradient(180deg,#10213a,#081425);
+  box-shadow:0 -5px 16px #02091633;
+}
+.ncs .ncs-actions.ncs-four {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.ncs .ncs-action {
+  min-height:57px;
+  flex-direction:column;
+  gap:5px;
+  padding:6px 2px;
+  border:1px solid #a5d6ff2b;
+  border-radius:12px;
+  background:linear-gradient(160deg,#203b5c,#132641);
+  box-shadow:inset 0 1px 0 #ffffff0c,0 3px 7px #02081844;
+  font-size:12px;
+  font-weight:800;
+  color:#e5f1ff;
+  white-space:nowrap;
+}
+.ncs .ncs-action .ncs-svg {
+  color:#8ddfff;
+}
+.ncs .ncs-action-recruit {
+  border-color:#3ce7ff66;
+  background:linear-gradient(155deg,#1b4c66,#14304a);
+  color:#c8f8ff;
+}
+.ncs .ncs-action-recruit .ncs-svg {
+  color:var(--cyan);
+}
+.ncs .ncs-action-capital {
+  border-color:#ffc95a70;
+  background:linear-gradient(155deg,#61461f,#342817);
+  color:#ffdc91;
+}
+.ncs .ncs-action-capital .ncs-svg {
+  color:var(--gold);
+}
+.ncs .ncs-flash {
+  animation:ncs-flash .65s ease-out both;
+}
+.ncs .ncs-attention .ncs-role {
+  animation:ncs-attention .52s ease-out both;
+}
+.ncs .ncs-attention .ncs-role:nth-child(2),
+.ncs .ncs-attention .ncs-role:nth-child(3) {
+  animation-delay:.04s;
+}
+@keyframes ncs-flash {
+  0% { transform:scale(.94); filter:brightness(1); }
+  28% {
+    transform:scale(1.045);
+    filter:brightness(1.65);
+    box-shadow:0 0 22px #3ce7ffab,inset 0 0 18px #e6ffff66;
+  }
+  100% { transform:scale(1); filter:brightness(1); }
+}
+@keyframes ncs-attention {
+  0%,100% { transform:translateX(0); }
+  18%,52% { transform:translateX(-3px); border-color:var(--role); }
+  35%,68% { transform:translateX(3px); border-color:var(--role); }
+  80% { box-shadow:0 0 13px #3ce7ff44; }
+}
+@media (min-width:420px) and (orientation:portrait) {
+  .ncs .ncs-slot { flex-basis:80px; height:84px; }
+  .ncs .ncs-slots { gap:8px; }
+}
+@media (max-width:370px) and (orientation:portrait) {
+  .ncs .ncs-header { padding-left:9px; padding-right:9px; }
+  .ncs .ncs-head-row { gap:6px; }
+  .ncs .ncs-wallet { gap:4px 6px; }
+  .ncs .ncs-title { font-size:20px; }
+  .ncs .ncs-size .ncs-pips i { width:9px; }
+  .ncs .ncs-cycle span { display:none; }
+  .ncs .ncs-tag { padding:4px 5px; }
+  .ncs .ncs-actions { gap:4px; padding-left:6px; padding-right:6px; }
+  .ncs .ncs-action { white-space:normal; }
+  .ncs .ncs-role { padding:9px; }
+  .ncs .ncs-health-label { display:none; }
+}
+@media (max-height:780px) and (orientation:portrait) {
+  .ncs { grid-template-rows:minmax(0,1fr) 48%; }
+  .ncs .ncs-scroll { padding-top:8px; }
+  .ncs .ncs-section-head { margin-bottom:3px; }
+  .ncs .ncs-slot { height:76px; flex-basis:73px; }
+  .ncs .ncs-slot .ncs-icon { height:40px; }
+  .ncs .ncs-actions { padding-top:7px; padding-bottom:calc(7px + var(--safe-b)); }
+  .ncs .ncs-action { min-height:52px; }
+  .ncs .ncs-art-hint { display:none; }
+}
+@media (orientation:landscape) {
+  .ncs {
+    grid-template-columns:minmax(0,58fr) minmax(0,42fr);
+    grid-template-rows:minmax(0,1fr);
+  }
+  .ncs .ncs-art {
+    grid-column:1;
+    grid-row:1;
+  }
+  .ncs .ncs-header {
+    padding-top:calc(8px + var(--safe-t));
+    padding-right:12px;
+    padding-bottom:24px;
+  }
+  .ncs .ncs-title { font-size:23px; }
+  .ncs .ncs-meta { margin-top:5px; }
+  .ncs .ncs-strip { margin-top:4px; padding:5px 2px; }
+  .ncs .ncs-art-hint { bottom:calc(10px + var(--safe-b)); }
+  .ncs .ncs-tray {
+    grid-column:2;
+    grid-row:1;
+    margin:0;
+    border-radius:22px 0 0 22px;
+    border-top:0;
+    border-left:1px solid #a9d8ff47;
+    padding-left:0;
+    padding-top:var(--safe-t);
+    box-shadow:-10px 0 32px #02091377,inset 1px 0 0 #ffffff0d;
+  }
+  .ncs .ncs-tray::before {
+    left:0;
+    right:auto;
+    top:20%;
+    bottom:20%;
+    width:1px;
+    height:auto;
+    background:linear-gradient(180deg,transparent,#3ce7ff9a,transparent);
+  }
+  .ncs .ncs-scroll { padding-top:9px; }
+  .ncs .ncs-slot { flex-basis:73px; height:78px; }
+  .ncs .ncs-slots { gap:6px; padding-bottom:9px; }
+  .ncs .ncs-section-head { margin-bottom:3px; }
+  .ncs .ncs-choice { flex-basis:86%; }
+  .ncs .ncs-actions {
+    gap:5px;
+    padding:7px 8px calc(7px + var(--safe-b));
+  }
+  .ncs .ncs-action {
+    min-height:52px;
+    gap:3px;
+    white-space:normal;
+    padding:5px 2px;
+  }
+  .ncs .ncs-role { min-height:112px; padding:9px; }
+}
+@media (orientation:landscape) and (max-width:740px) {
+  .ncs .ncs-wallet { gap:4px 5px; }
+  .ncs .ncs-head-row { gap:6px; }
+  .ncs .ncs-title { font-size:20px; }
+  .ncs .ncs-size .ncs-pips i { width:8px; }
+  .ncs .ncs-health-label,.ncs .ncs-cycle span { display:none; }
+  .ncs .ncs-role { padding:8px; }
+  .ncs .ncs-role-top { gap:4px; }
+  .ncs .ncs-role-name { font-size:14px; }
+  .ncs .ncs-actions { gap:3px; padding-left:5px; padding-right:5px; }
+  .ncs .ncs-action { font-size:12px; }
+  .ncs .ncs-choice { flex-basis:94%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ncs *,.ncs *::before,.ncs *::after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  .ncs .ncs-flash {
+    border-color:#fff;
+    box-shadow:0 0 14px #3ce7ff88;
+  }
+  .ncs .ncs-attention .ncs-role {
+    border-color:var(--role);
+    box-shadow:inset 0 0 0 1px var(--role);
+  }
+}
+`;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function renderHeader(c, city, node) {
+    const k = kit();
+    const ids = ownCities(c);
+    const index = ids.findIndex(function (id) {
+      return String(id) === String(cityId);
+    });
+    const role = ROLES[city.role];
+    const hp = Math.round(clamp(number(city.hp, 1), 0, 1) * 100);
+    const res = c.res && c.res[c.me] || {};
+    const wallet = RESOURCES.map(function (entry) {
+      const key = entry[0];
+      return '<span class="ncs-balance" style="--res:' + entry[2] +
+        '" title="' + esc(format(res[key]) + ' ' + key) + '">' +
+        '<b aria-hidden="true">' + entry[1] + '</b>' +
+        '<span class="ncs-sr">' + key + ' </span>' +
+        compact(res[key]) + '</span>';
+    }).join('');
+
+    const income = safeCall(function () {
+      return k.yieldLine(c, city, node);
+    }, '');
+
+    const name = city.name || safeCall(function () {
+      return k.place(cityId);
+    }, 'City');
+
+    return '<div class="ncs-head-row">' +
+      '<button type="button" class="ncs-round" data-ncs="back"' +
+      ' aria-label="Back to map">' + svg('back', 23) + '</button>' +
+      '<div class="ncs-title-wrap">' +
+        '<h1 class="ncs-title" title="' + esc(name) + '">' + esc(name) + '</h1>' +
+        '<div class="ncs-size">Size ' + esc(number(city.size, 1)) +
+          pips(number(city.size, 1), 4) + '</div>' +
+      '</div>' +
+      '<div class="ncs-wallet" aria-label="Your resources">' + wallet + '</div>' +
+    '</div>' +
+    '<div class="ncs-meta">' +
+      '<div class="ncs-tags">' +
+        (node.capital ? '<span class="ncs-tag ncs-tag-gold">' +
+          svg('capital', 14) + 'Capital</span>' : '') +
+        '<span class="ncs-tag">' + (node.major ? 'Major' : 'Minor') +
+          ' city</span>' +
+        (role ? '<span class="ncs-tag ncs-tag-role" style="--role:' +
+          role.colour + '">' + role.icon + ' ' + esc(role.name) + '</span>' :
+          '<span class="ncs-tag ncs-tag-role">Choose role</span>') +
+      '</div>' +
+      (ids.length > 1 ?
+        '<div class="ncs-cycle">' +
+          '<button type="button" data-ncs="prev" aria-label="Previous city">' +
+            svg('prev', 19) + '</button>' +
+          '<span>' + (index < 0 ? 1 : index + 1) + '/' + ids.length + '</span>' +
+          '<button type="button" data-ncs="next" aria-label="Next city">' +
+            svg('next', 19) + '</button>' +
+        '</div>' : '') +
+    '</div>' +
+    '<div class="ncs-strip">' +
+      '<div class="ncs-income"><span class="ncs-per-turn">Per turn</span>' +
+        income + '</div>' +
+      '<div class="ncs-health' +
+        (hp < 35 ? ' ncs-critical' : hp < 75 ? ' ncs-hurt' : '') + '">' +
+        svg('shield', 17) + '<span class="ncs-health-label">Strength</span>' +
+        '<strong>' + hp + '%</strong>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function queueInfo(city) {
+    const q = city.queue;
+    if (!q) return null;
+    const id = buildingId(q.b);
+    const slot = number(q.slot, -1);
+    const slots = citySlots(city);
+    const current = buildingId(slots[slot]);
+    const level = current === id ? levelOf(city, id) + 1 : 1;
+    const b = building(q.b);
+    const left = Math.max(0, number(q.left));
+    const durations = Array.isArray(b.turns) ? b.turns : [];
+    const total = Math.max(1, left, number(durations[level - 1], left));
+    const progress = clamp(Math.round((1 - left / total) * 100), 0, 100);
+    return {
+      id: id,
+      name: buildingName(q.b),
+      slot: slot,
+      level: level,
+      left: left,
+      progress: progress
+    };
+  }
+
+  function renderQueue(c, city, q) {
+    if (!q) return '';
+    const rush = safeCall(function () {
+      return G.Camp.rushOption(c, city);
+    }, { why: 'Finish unavailable', cost: {} });
+    const why = rush.why ? String(rush.why) : '';
+    const credits = number(rush.cost && rush.cost.credits);
+    const left = q.left + (q.left === 1 ? ' turn left' : ' turns left');
+
+    return '<div class="ncs-queue">' +
+      '<button type="button" class="ncs-queue-main" data-ncs="slot"' +
+        ' data-slot="' + q.slot + '" aria-label="' + esc(q.name + ', ' + left) + '">' +
+        '<span class="ncs-queue-name">' + esc(q.name) + '</span>' +
+        '<span class="ncs-queue-left">' + esc(left) + '</span>' +
+        '<span class="ncs-progress" role="progressbar" aria-valuemin="0"' +
+          ' aria-valuemax="100" aria-valuenow="' + q.progress + '">' +
+          '<i style="width:' + q.progress + '%"></i>' +
+        '</span>' +
+      '</button>' +
+      '<button type="button" class="ncs-rush" data-ncs="rush"' +
+        (why ? ' disabled' : '') + '>' +
+        '<span>Finish now · ' + format(credits) + ' credits</span>' +
+        (why ? '<span class="ncs-rush-reason">' + esc(why) + '</span>' : '') +
+      '</button>' +
+    '</div>';
+  }
+
+  function renderSlots(c, city, node, slots, q, optionMap) {
+    const occupied = slots.filter(Boolean).length;
+    const tiles = slots.map(function (value, slot) {
+      const id = buildingId(value);
+      const queued = !!q && q.slot === slot;
+      const activeId = id || (queued ? q.id : '');
+      const empty = !id && !queued;
+      const level = id ? levelOf(city, id) : 0;
+      const max = maxLevel(id, node);
+      const name = slot === 0 ? 'HQ' :
+        activeId ? buildingName(activeId) : 'Open plot';
+      const opts = optionMap[slot] || [];
+      const affordable = !!id && slot > 0 && !queued &&
+        opts.some(function (o) { return !o.why; });
+      const selectedClass = selected === slot ? ' ncs-selected' : '';
+      const label = empty ? 'Empty plot ' + slot :
+        name + (level ? ', level ' + level : '') +
+        (queued ? ', ' + q.left + ' turns left' : '') +
+        (affordable ? ', upgrade available' : '');
+
+      return '<button type="button" class="ncs-slot' + selectedClass +
+        (empty ? ' ncs-empty' : '') + (queued ? ' ncs-queued' : '') +
+        '" data-ncs="slot" data-slot="' + slot +
+        '" aria-pressed="' + (selected === slot) +
+        '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+        (empty
+          ? '<span class="ncs-plus">' + svg('plus', 27) + '</span>'
+          : icon(activeId, level || (queued ? q.level : 1))) +
+        '<span class="ncs-slot-label">' + esc(name) + '</span>' +
+        (queued
+          ? '<span class="ncs-ring" style="--progress:' + q.progress +
+            '%"><b>' + q.left + '</b></span>' +
+            '<span class="ncs-slot-time">' + q.left +
+            (q.left === 1 ? ' turn' : ' turns') + '</span>'
+          : id ? pips(level, max) :
+            '<span class="ncs-pips" aria-hidden="true"><i></i><i></i><i></i></span>') +
+        (affordable ? '<span class="ncs-up-badge">' +
+          svg('upgrade', 17) + '</span>' : '') +
+      '</button>';
+    }).join('');
+
+    return '<div class="ncs-section-head">' +
+        '<span class="ncs-eyebrow">City buildings</span>' +
+        '<span class="ncs-count">' + occupied + ' / ' + slots.length +
+          ' plots used</span>' +
+      '</div>' +
+      '<div class="ncs-horizontal ncs-slots" aria-label="City plots">' +
+        tiles + '</div>';
+  }
+
+  function roleUnlocks(role) {
+    const groups = G.CAMP && G.CAMP.buildingsByRole;
+    const ids = groups && Array.isArray(groups[role]) ? groups[role] : [];
+    return ids.map(buildingName).join(' · ');
+  }
+
+  function renderRoles(city) {
+    const changing = !!city.role;
+    return '<div class="ncs-role-intro">' +
+      '<div><h2 class="ncs-panel-title">' +
+        (changing ? 'Change city role' : 'Choose your city role') + '</h2>' +
+        '<p>' + (changing
+          ? 'Costs 40 influence and clears role buildings.'
+          : 'Pick a specialization to unlock construction.') + '</p>' +
+      '</div>' +
+      (changing ? '<button type="button" class="ncs-role-cancel"' +
+        ' data-ncs="cancel-role">' + svg('close', 15) + 'Cancel</button>' : '') +
+    '</div>' +
+    '<div class="ncs-roles">' +
+    Object.keys(ROLES).map(function (id) {
+      const role = ROLES[id];
+      const unlocks = roleUnlocks(id);
+      return '<button type="button" class="ncs-role" style="--role:' +
+        role.colour + '" data-ncs="role" data-role="' + id + '"' +
+        (city.role === id ? ' disabled' : '') + '>' +
+        '<span class="ncs-role-top">' +
+          '<span class="ncs-role-icon" aria-hidden="true">' + role.icon + '</span>' +
+          '<span class="ncs-role-name">' + esc(role.name) + '</span>' +
+        '</span>' +
+        '<span class="ncs-role-text">' + esc(role.text) + '</span>' +
+        (unlocks ? '<span class="ncs-unlocks">' + esc(unlocks) + '</span>' : '') +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  function buildControl(o, slot, upgrade) {
+    const id = buildingId(o.b);
+    if (o.why || !id) {
+      return '<div class="ncs-reason" aria-disabled="true">' +
+        esc(o.why || 'Building unavailable') + '</div>';
+    }
+    return '<button type="button" class="ncs-primary' +
+      (upgrade ? ' ncs-gold-button' : '') + '" data-ncs="build"' +
+      ' data-slot="' + slot + '" data-building="' + esc(id) + '">' +
+      svg(upgrade ? 'upgrade' : 'build', 18) +
+      (upgrade ? 'Upgrade' : 'Build') + '</button>';
+  }
+
+  function renderChoices(c, slot, options) {
+    const heading = '<div class="ncs-panel-head">' +
+      '<h2 class="ncs-panel-title">Build on plot ' + slot + '</h2>' +
+      '<span class="ncs-panel-sub">' + options.length +
+      (options.length === 1 ? ' option' : ' options') + '</span></div>';
+
+    if (!options.length) {
+      return heading +
+        '<div class="ncs-empty-message">No buildings available for this plot.</div>';
+    }
+
+    return heading + '<div class="ncs-horizontal ncs-choices"' +
+      ' aria-label="Building choices">' +
+      options.map(function (o) {
+        const id = buildingId(o.b);
+        const b = building(o.b);
+        return '<article class="ncs-choice' + (o.why ? ' ncs-disabled' : '') + '">' +
+          '<div class="ncs-choice-top">' +
+            icon(id, Math.max(1, number(o.level, 1))) +
+            '<div class="ncs-choice-copy">' +
+              '<strong class="ncs-choice-name">' + esc(buildingName(o.b)) + '</strong>' +
+              (b.text ? '<p class="ncs-effect">' + esc(b.text) + '</p>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="ncs-price-row">' +
+            costHTML(o.cost, c) + turnsHTML(c, o.turns) +
+          '</div>' +
+          buildControl(o, slot, false) +
+        '</article>';
+      }).join('') + '</div>';
+  }
+
+  function renderHQ(c, city, node) {
+    const garrison = Array.isArray(city.garrison) ? city.garrison : [];
+    const strength = safeCall(function () {
+      return G.Camp.strength(c, garrison, city.owner);
+    }, 0);
+    const b = building('hq');
+    const size = levelOf(city, 'hq');
+
+    return '<div class="ncs-building">' +
+      '<div class="ncs-building-top">' +
+        icon('hq', size, 'ncs-large-icon') +
+        '<div class="ncs-building-copy">' +
+          '<div class="ncs-building-title"><strong>Headquarters</strong>' +
+            '<span class="ncs-level">Level ' + size + '/4</span></div>' +
+          '<p class="ncs-effect">' +
+            esc(b.text || 'The city command center. Its level follows city size.') +
+          '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ncs-stats">' +
+        '<div class="ncs-stat"><strong>' + format(city.walls) +
+          '</strong><span>Walls</span></div>' +
+        '<div class="ncs-stat"><strong>' + format(garrison.length) +
+          '</strong><span>Garrison</span></div>' +
+        '<div class="ncs-stat"><strong>' + format(strength) +
+          '</strong><span>Guard strength</span></div>' +
+      '</div>' +
+      '<p class="ncs-limit">' + (node.major ? 'Major' : 'Minor') +
+        ' city · Buildings up to level ' + (node.major ? 3 : 2) + '</p>' +
+      '<button type="button" class="ncs-change" data-ncs="change-role">' +
+        svg('change', 17) +
+        '<span>Change role · 40 influence, clears role buildings</span>' +
+      '</button>' +
+    '</div>';
+  }
+
+  function renderBuilt(c, city, node, slot, id, options, q) {
+    const b = building(id);
+    const level = levelOf(city, id);
+    const max = maxLevel(id, node);
+    const o = options[0];
+    const queued = q && q.slot === slot;
+    let upgrade = '';
+
+    if (queued) {
+      upgrade = '<div class="ncs-max">' + svg('clock', 17) +
+        'Upgrading to level ' + q.level + ' · ' + q.left +
+        (q.left === 1 ? ' turn left' : ' turns left') + '</div>';
+    } else if (o) {
+      upgrade = '<div class="ncs-upgrade">' +
+        '<div class="ncs-upgrade-info">' +
+          '<div><span>Level ' + esc(number(o.level, level + 1)) + '</span>' +
+          turnsHTML(c, o.turns) + '</div>' +
+          costHTML(o.cost, c) +
+        '</div>' +
+        buildControl(o, slot, true) +
+      '</div>';
+    } else {
+      upgrade = '<div class="ncs-max">' + svg('check', 18) + 'Top level</div>';
+    }
+
+    return '<div class="ncs-building">' +
+      '<div class="ncs-building-top">' +
+        icon(id, level, 'ncs-large-icon') +
+        '<div class="ncs-building-copy">' +
+          '<div class="ncs-building-title"><strong>' +
+            esc(buildingName(id)) + '</strong>' +
+            '<span class="ncs-level">Level ' + level + '/' + max + '</span>' +
+          '</div>' +
+          (b.text ? '<p class="ncs-effect">' + esc(b.text) + '</p>' : '') +
+        '</div>' +
+      '</div>' + upgrade + '</div>';
+  }
+
+  function renderPanel(c, city, node, slots, q, optionMap) {
+    if (!city.role || choosingRole) return renderRoles(city);
+    if (selected === 0) return renderHQ(c, city, node);
+
+    const id = buildingId(slots[selected]);
+    const options = optionMap[selected] || [];
+
+    if (id) return renderBuilt(c, city, node, selected, id, options, q);
+
+    if (q && q.slot === selected) {
+      const b = building(q.id);
+      return '<div class="ncs-building">' +
+        '<div class="ncs-building-top">' +
+          icon(q.id, q.level, 'ncs-large-icon') +
+          '<div class="ncs-building-copy">' +
+            '<div class="ncs-building-title"><strong>' + esc(q.name) +
+              '</strong><span class="ncs-level">Level ' + q.level + '</span></div>' +
+            (b.text ? '<p class="ncs-effect">' + esc(b.text) + '</p>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="ncs-max">' + svg('build', 17) +
+          'Under construction · ' + q.left +
+          (q.left === 1 ? ' turn left' : ' turns left') + '</div>' +
+      '</div>';
+    }
+
+    return renderChoices(c, selected, options);
+  }
+
+  function actionButton(action, glyph, label, extra) {
+    return '<button type="button" class="ncs-action ' + (extra || '') +
+      '" data-ncs="' + action + '">' + svg(glyph, 21) +
+      '<span>' + esc(label) + '</span></button>';
+  }
+
+  function renderActions(c, node) {
+    const armies = ownArmies(c, cityId);
+    return actionButton('recruit', 'recruit',
+      armies.length ? 'Recruit' : 'Raise army', 'ncs-action-recruit') +
+      actionButton('garrison', 'shield', 'Garrison') +
+      actionButton('details', 'details', 'Details') +
+      (node.capital
+        ? actionButton('capital', 'capital', 'Capital base', 'ncs-action-capital')
+        : '');
+  }
+
+  function initialSlot(c, city) {
+    const slots = citySlots(city);
+    const queueSlot = city.queue && number(city.queue.slot, -1);
+    if (city.queue && queueSlot >= 0 && queueSlot < slots.length) {
+      return queueSlot;
+    }
+
+    const empty = slots.findIndex(function (value, index) {
+      return index > 0 && !value;
+    });
+    if (empty > 0) return empty;
+
+    for (let i = 1; i < slots.length; i++) {
+      if (optionsFor(c, cityId, i).some(function (o) { return !o.why; })) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  function scrollHorizontal(container, item, smooth) {
+    if (!container || !item) return;
+    const outer = container.getBoundingClientRect();
+    const inner = item.getBoundingClientRect();
+    let delta = 0;
+    if (inner.left < outer.left + 10) {
+      delta = inner.left - outer.left - 10;
+    } else if (inner.right > outer.right - 10) {
+      delta = inner.right - outer.right + 10;
+    }
+    if (!delta) return;
+    const left = clamp(container.scrollLeft + delta, 0,
+      Math.max(0, container.scrollWidth - container.clientWidth));
+    if (smooth && !reducedMotion() && container.scrollTo) {
+      container.scrollTo({ left: left, behavior: 'smooth' });
+    } else {
+      container.scrollLeft = left;
+    }
+  }
+
+  function revealSelection(smooth) {
+    if (!root) return;
+    const row = root.querySelector('.ncs-slots');
+    const item = row && row.querySelector('.ncs-selected');
+    scrollHorizontal(row, item, smooth);
+  }
+
+  function revealPanel(preferSlots) {
+    if (!root) return;
+    const scroll = root.querySelector('.ncs-scroll');
+    const panel = root.querySelector('.ncs-panel');
+    if (!scroll || !panel) return;
+
+    const outer = scroll.getBoundingClientRect();
+    const inner = panel.getBoundingClientRect();
+    let top = scroll.scrollTop;
+
+    if (preferSlots && panel.offsetHeight < scroll.clientHeight - 80) {
+      top = 0;
+      const needed = inner.bottom - outer.bottom + 5;
+      if (needed > 0) top = Math.max(0, scroll.scrollTop + needed);
+    } else if (inner.bottom > outer.bottom || inner.top < outer.top) {
+      top += inner.top - outer.top - 8;
+    } else {
+      return;
+    }
+
+    top = clamp(top, 0, Math.max(0, scroll.scrollHeight - scroll.clientHeight));
+    if (!reducedMotion() && scroll.scrollTo) {
+      scroll.scrollTo({ top: top, behavior: 'smooth' });
+    } else {
+      scroll.scrollTop = top;
+    }
+  }
+
+  function highlightRoles() {
+    if (!root) return;
+    const roles = root.querySelector('.ncs-roles');
+    if (!roles) return;
+    clearTimeout(shakeTimer);
+    roles.classList.remove('ncs-attention');
+    void roles.offsetWidth;
+    roles.classList.add('ncs-attention');
+    shakeTimer = G.setTimeout(function () {
+      roles.classList.remove('ncs-attention');
+    }, 720);
+    revealPanel(false);
+  }
+
+  function flashSelected() {
+    if (!root || pendingFlash == null || hasModal()) return;
+    const tile = root.querySelector('.ncs-slot[data-slot="' + pendingFlash + '"]');
+    if (!tile) {
+      pendingFlash = null;
+      return;
+    }
+    pendingFlash = null;
+    clearTimeout(flashTimer);
+    tile.classList.remove('ncs-flash');
+    void tile.offsetWidth;
+    tile.classList.add('ncs-flash');
+    flashTimer = G.setTimeout(function () {
+      tile.classList.remove('ncs-flash');
+    }, 750);
+  }
+
+  function mountOrUpdate(c) {
+    if (!root || hasModal()) return;
+    const renderer = G.CampCity;
+    const scene = root.querySelector('.ncs-scene');
+    if (!renderer || !scene) return;
+
+    const canvas = root.querySelector('.camp-city-canvas');
+    const id = cityId;
+    const activeSession = session;
+
+    if (!canvas || mountedId !== id) {
+      if (canvas && typeof renderer.destroy === 'function') {
+        safeCall(function () { renderer.destroy(); }, null);
+      }
+      scene.replaceChildren();
+      mountedId = null;
+
+      if (typeof renderer.mount === 'function') {
+        try {
+          renderer.mount(scene, c, id, {
+            onPlot: function (slot) {
+              if (!root || activeSession !== session || cityId !== id || hasModal()) {
+                return;
+              }
+              selectSlot(slot, true);
+            }
+          });
+          mountedId = id;
+        } catch (_) {
+          mountedId = null;
+          scene.replaceChildren();
+        }
+      }
+      return;
+    }
+
+    if (typeof renderer.update === 'function') {
+      try {
+        renderer.update(c, id);
+      } catch (_) {
+        safeCall(function () { renderer.destroy(); }, null);
+        scene.replaceChildren();
+        mountedId = null;
+        if (typeof renderer.mount === 'function') {
+          safeCall(function () {
+            renderer.mount(scene, c, id, {
+              onPlot: function (slot) {
+                if (root && activeSession === session && cityId === id && !hasModal()) {
+                  selectSlot(slot, true);
+                }
+              }
+            });
+            mountedId = id;
+          }, null);
+        }
+      }
+    }
+  }
+
+  function render(settings) {
+    if (!root || rendering) return;
+    const c = campaign();
+    const city = getCity(c, cityId);
+    if (!c || !city || city.owner !== c.me) {
+      close();
+      return;
+    }
+
+    const config = settings || {};
+    rendering = true;
+    try {
+      const node = getNode(cityId);
+      const slots = citySlots(city);
+      const q = queueInfo(city);
+      selected = clamp(Math.trunc(number(selected)), 0, slots.length - 1);
+      const optionMap = {};
+
+      if (city.role) {
+        for (let slot = 1; slot < slots.length; slot++) {
+          if (slots[slot] || slot === selected) {
+            optionMap[slot] = optionsFor(c, cityId, slot);
+          }
+        }
+      }
+
+      const scroll = root.querySelector('.ncs-scroll');
+      const oldSlots = root.querySelector('.ncs-slots');
+      const oldChoices = root.querySelector('.ncs-choices');
+      const oldTop = config.reset ? 0 : scroll.scrollTop;
+      const oldLeft = config.reset ? 0 : oldSlots ? oldSlots.scrollLeft : 0;
+      const oldChoiceLeft = config.reset || config.selection
+        ? 0 : oldChoices ? oldChoices.scrollLeft : 0;
+
+      const faction = safeCall(function () {
+        return kit().colour(city.owner);
+      }, '#3ce7ff');
+      root.style.setProperty('--faction', String(faction || '#3ce7ff'));
+
+      const header = root.querySelector('.ncs-header');
+      header.innerHTML = renderHeader(c, city, node);
+      root.setAttribute('aria-label', String(city.name || 'City'));
+
+      const hint = root.querySelector('.ncs-art-hint');
+      hint.innerHTML = svg(city.role ? 'plus' : 'shield', 15) +
+        (city.role ? 'Tap a plot to manage it' : 'Choose a role to start building');
+
+      scroll.innerHTML =
+        renderQueue(c, city, q) +
+        renderSlots(c, city, node, slots, q, optionMap) +
+        '<div class="ncs-panel" aria-live="polite">' +
+          renderPanel(c, city, node, slots, q, optionMap) +
+        '</div>';
+
+      const actions = root.querySelector('.ncs-actions');
+      actions.classList.toggle('ncs-four', !!node.capital);
+      actions.innerHTML = renderActions(c, node);
+
+      const slotRow = scroll.querySelector('.ncs-slots');
+      const choiceRow = scroll.querySelector('.ncs-choices');
+      if (slotRow) slotRow.scrollLeft = oldLeft;
+      if (choiceRow) choiceRow.scrollLeft = oldChoiceLeft;
+      scroll.scrollTop = oldTop;
+
+      if (!config.selection || config.updateArt) mountOrUpdate(c);
+      else if (!root.querySelector('.camp-city-canvas')) mountOrUpdate(c);
+
+      revealSelection(!!config.selection);
+
+      if (config.reveal) revealPanel(true);
+      flashSelected();
+    } finally {
+      rendering = false;
+    }
+  }
+
+  function selectSlot(value, fromPlot) {
+    if (!root) return;
+    const c = campaign();
+    const city = getCity(c, cityId);
+    if (!city || city.owner !== c.me) return;
+
+    const slot = Number(value);
+    const slots = citySlots(city);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= slots.length) return;
+
+    selected = slot;
+    if (!city.role) {
+      render({ selection: true });
+      highlightRoles();
+      return;
+    }
+
+    choosingRole = false;
+    render({ selection: true, reveal: true });
+    if (fromPlot) revealSelection(true);
+  }
+
+  function refresh() {
+    if (!root) return;
+    render();
+  }
+
+  function scheduleRefresh() {
+    if (!root || frame) return;
+    const activeSession = session;
+    frame = G.requestAnimationFrame(function () {
+      frame = 0;
+      if (root && session === activeSession && !hasModal()) {
+        refresh();
+      }
+    });
+  }
+
+  function watchModals() {
+    if (observer) observer.disconnect();
+    if (!G.MutationObserver || !document.body) return;
+
+    let hadModal = hasModal();
+
+    observer = new G.MutationObserver(function (records) {
+      if (!root) return;
+      let removedModal = false;
+      let relevant = false;
+
+      for (let i = 0; i < records.length; i++) {
+        const record = records[i];
+        for (let j = 0; j < record.removedNodes.length; j++) {
+          const el = record.removedNodes[j];
+          if (el.nodeType === 1 &&
+              ((el.matches && el.matches('.modal')) ||
+               (el.querySelector && el.querySelector('.modal')))) {
+            removedModal = true;
+            relevant = true;
+          }
+        }
+        for (let j = 0; j < record.addedNodes.length; j++) {
+          const el = record.addedNodes[j];
+          if (el.nodeType === 1 &&
+              ((el.matches && el.matches('.modal')) ||
+               (el.querySelector && el.querySelector('.modal')))) {
+            relevant = true;
+          }
+        }
+      }
+
+      if (!relevant && !hadModal) return;
+
+      const visibleModal = hasModal();
+      if (!visibleModal && (hadModal || removedModal)) {
+        document.body.style.overflow = 'hidden';
+        scheduleRefresh();
+      }
+      hadModal = visibleModal;
+    });
+
+    observer.observe(document.body, { childList: true });
+  }
+
+  function perform(action, message, flashSlot, afterSuccess) {
+    const k = kit();
+    if (!root || !k || typeof k.perform !== 'function') return false;
+
+    const activeSession = session;
+    const id = cityId;
+    const again = function () {
+      if (root && session === activeSession && cityId === id) {
+        CityScreen.refresh();
+      }
+    };
+
+    const success = k.perform(action, again, message);
+    if (!success || !root || session !== activeSession || cityId !== id) {
+      return false;
+    }
+
+    if (typeof afterSuccess === 'function') afterSuccess();
+    if (!root || session !== activeSession || cityId !== id) return true;
+
+    if (flashSlot != null) {
+      selected = flashSlot;
+      pendingFlash = flashSlot;
+    } else {
+      pendingFlash = selected;
+    }
+
+    render({ updateArt: true });
+    return true;
+  }
+
+  function confirmRole(roleId) {
+    const k = kit();
+    const c = campaign();
+    const city = getCity(c, cityId);
+    const role = ROLES[roleId];
+
+    if (!root || !k || !city || !role || city.owner !== c.me ||
+        city.role === roleId || typeof k.confirmOrder !== 'function') return;
+
+    const id = cityId;
+    const activeSession = session;
+    const oldRole = city.role;
+    const changing = !!oldRole;
+    const unlocks = roleUnlocks(roleId);
+    const title = changing ? 'Change to ' + role.name + '?' :
+      'Choose ' + role.name + '?';
+    const text = role.text +
+      (unlocks ? ' Unlocks ' + unlocks + '.' : '') +
+      (changing
+        ? ' This costs 40 influence and clears existing role buildings.'
+        : ' Changing this role later costs 40 influence and clears role buildings.');
+
+    let settled = false;
+
+    function stillHere() {
+      return root && session === activeSession && cityId === id;
+    }
+
+    function back() {
+      if (settled || !stillHere()) return;
+      settled = true;
+      if (typeof k.closeSheet === 'function' && hasModal()) k.closeSheet();
+      scheduleRefresh();
+    }
+
+    function yes() {
+      if (settled || !stillHere()) return;
+      settled = true;
+      const current = campaign();
+      const latest = getCity(current, id);
+      if (!latest || latest.owner !== current.me || latest.role !== oldRole) {
+        if (typeof k.closeSheet === 'function' && hasModal()) k.closeSheet();
+        refresh();
+        return;
+      }
+
+      if (typeof k.closeSheet === 'function' && hasModal()) k.closeSheet();
+
+      perform(
+        { k: 'role', city: id, role: roleId },
+        role.name + ' role selected',
+        null,
+        function () {
+          choosingRole = false;
+          const state = campaign();
+          const updated = getCity(state, id);
+          if (updated) {
+            const slots = citySlots(updated);
+            if (selected < 1 || selected >= slots.length || slots[selected]) {
+              selected = initialSlot(state, updated);
+            }
+          }
+        }
+      );
+    }
+
+    k.confirmOrder(
+      esc(title),
+      esc(text),
+      changing ? 'Change role' : 'Choose ' + role.name,
+      yes,
+      back
+    );
+  }
+
+  function cycle(direction) {
+    const c = campaign();
+    if (!c) return;
+    const ids = ownCities(c);
+    if (ids.length < 2) return;
+
+    let index = ids.findIndex(function (id) {
+      return String(id) === String(cityId);
+    });
+    if (index < 0) index = 0;
+
+    const next = ids[(index + direction + ids.length) % ids.length];
+    if (next != null) open(next);
+  }
+
+  function onClick(event) {
+    if (!root || hasModal()) return;
+    const target = event.target;
+    const button = target && target.closest
+      ? target.closest('[data-ncs]') : null;
+    if (!button || !root.contains(button) || button.disabled) return;
+
+    const action = button.getAttribute('data-ncs');
+    const k = kit();
+    const c = campaign();
+    const city = getCity(c, cityId);
+
+    if (action === 'back') {
+      close();
+      return;
+    }
+
+    if (!k || !c || !city || city.owner !== c.me) {
+      close();
+      return;
+    }
+
+    switch (action) {
+      case 'prev':
+        cycle(-1);
+        break;
+
+      case 'next':
+        cycle(1);
+        break;
+
+      case 'slot':
+        selectSlot(button.getAttribute('data-slot'), false);
+        break;
+
+      case 'change-role':
+        choosingRole = true;
+        render({ selection: true });
+        revealPanel(false);
+        break;
+
+      case 'cancel-role':
+        choosingRole = false;
+        selected = 0;
+        render({ selection: true, reveal: true });
+        break;
+
+      case 'role':
+        confirmRole(button.getAttribute('data-role'));
+        break;
+
+      case 'build': {
+        const slot = Number(button.getAttribute('data-slot'));
+        const id = button.getAttribute('data-building');
+        const slots = citySlots(city);
+
+        if (!city.role) {
+          highlightRoles();
+          break;
+        }
+        if (!Number.isInteger(slot) || slot < 1 ||
+            slot >= slots.length || slot !== selected || !id) {
+          refresh();
+          break;
+        }
+
+        const option = optionsFor(c, cityId, slot).find(function (o) {
+          return buildingId(o.b) === id;
+        });
+        if (!option || option.why) {
+          if (option && option.why && typeof k.toast === 'function') {
+            k.toast(option.why);
+          }
+          refresh();
+          break;
+        }
+
+        const upgrade = !!slots[slot];
+        const instant = c.test || number(option.turns) === 0;
+        const name = buildingName(option.b);
+
+        perform(
+          { k: 'build', city: cityId, slot: slot, b: id },
+          instant
+            ? name + (upgrade ? ' upgraded' : ' built')
+            : name + (upgrade ? ' upgrade started' : ' construction started'),
+          slot
+        );
+        break;
+      }
+
+      case 'rush': {
+        const q = queueInfo(city);
+        if (!q) {
+          refresh();
+          break;
+        }
+
+        const rush = safeCall(function () {
+          return G.Camp.rushOption(c, city);
+        }, null);
+        if (!rush || rush.why) {
+          if (rush && rush.why && typeof k.toast === 'function') {
+            k.toast(rush.why);
+          }
+          refresh();
+          break;
+        }
+
+        perform(
+          { k: 'rush', city: cityId },
+          q.name + ' completed',
+          q.slot
+        );
+        break;
+      }
+
+      case 'recruit': {
+        const armies = ownArmies(c, cityId);
+        if (!armies.length) {
+          if (typeof k.raiseArmy === 'function') {
+            k.raiseArmy(cityId);
+            scheduleRefresh();
+          }
+          break;
+        }
+
+        const army = armies.reduce(function (best, candidate) {
+          return squadCount(candidate) < squadCount(best) ? candidate : best;
+        }, armies[0]);
+
+        if (typeof k.recruitSheet === 'function') k.recruitSheet(army.id);
+        break;
+      }
+
+      case 'garrison':
+        if (typeof k.garrisonSheet === 'function') k.garrisonSheet(cityId);
+        break;
+
+      case 'details':
+        if (typeof k.citySheet === 'function') k.citySheet(cityId, false, true);
+        break;
+
+      case 'capital':
+        if (getNode(cityId).capital && G.Capital &&
+            typeof G.Capital.open === 'function') {
+          G.Capital.open();
+          scheduleRefresh();
+        }
+        break;
+    }
+  }
+
+  function onKeydown(event) {
+    if (!root || event.key !== 'Escape' || event.defaultPrevented || hasModal()) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  }
+
+  function onVisibilityChange() {
+    if (root && !document.hidden && !hasModal()) scheduleRefresh();
+  }
+
+  function onResize() {
+    if (!root || hasModal()) return;
+    revealSelection(false);
+  }
+
+  function open(id, slot) {
+    const k = kit();
+    const c = campaign();
+    const city = getCity(c, id);
+    if (!k || !c || !city || !document.body) return;
+
+    if (city.owner !== c.me) {
+      if (root) close();
+      if (typeof k.citySheet === 'function') k.citySheet(id, false, true);
+      return;
+    }
+
+    installCSS();
+
+    if (root && cityId === id) {
+      if (Number.isInteger(slot) && slot >= 0 && slot < (city.slots || []).length) selected = slot;
+      refresh();
+      return;
+    }
+
+    if (!root) {
+      previousOverflow = document.body.style.overflow;
+      previousFocus = document.activeElement;
+      document.body.style.overflow = 'hidden';
+
+      root = document.createElement('section');
+      root.className = 'ncs';
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.setAttribute('tabindex', '-1');
+      root.innerHTML =
+        '<div class="ncs-art">' +
+          '<div class="ncs-scene"></div>' +
+          '<header class="ncs-header"></header>' +
+          '<div class="ncs-art-hint"></div>' +
+        '</div>' +
+        '<div class="ncs-tray">' +
+          '<div class="ncs-scroll"></div>' +
+          '<nav class="ncs-actions" aria-label="City actions"></nav>' +
+        '</div>';
+
+      document.body.appendChild(root);
+      root.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKeydown, true);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      G.addEventListener('resize', onResize, { passive: true });
+      G.addEventListener('pageshow', onVisibilityChange);
+      watchModals();
+    } else {
+      if (G.CampCity && typeof G.CampCity.destroy === 'function' &&
+          root.querySelector('.camp-city-canvas')) {
+        safeCall(function () { G.CampCity.destroy(); }, null);
+      }
+      const scene = root.querySelector('.ncs-scene');
+      if (scene) scene.replaceChildren();
+    }
+
+    session++;
+    if (frame) {
+      G.cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    clearTimeout(flashTimer);
+    clearTimeout(shakeTimer);
+    pendingFlash = null;
+    mountedId = null;
+    cityId = id;
+    choosingRole = false;
+    selected = Number.isInteger(slot) && slot >= 0 && slot < (city.slots || []).length ? slot : initialSlot(c, city);
+
+    render({ reset: true, updateArt: true });
+
+    if (root && !hasModal()) {
+      safeCall(function () {
+        root.focus({ preventScroll: true });
+      }, null);
+    }
+  }
+
+  function close() {
+    if (!root) return;
+
+    const oldRoot = root;
+    const k = kit();
+    const focus = previousFocus;
+
+    session++;
+    root = null;
+    cityId = null;
+    mountedId = null;
+    selected = 0;
+    choosingRole = false;
+    pendingFlash = null;
+    previousFocus = null;
+
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+
+    if (frame) {
+      G.cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    clearTimeout(flashTimer);
+    clearTimeout(shakeTimer);
+
+    oldRoot.removeEventListener('click', onClick);
+    document.removeEventListener('keydown', onKeydown, true);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    G.removeEventListener('resize', onResize);
+    G.removeEventListener('pageshow', onVisibilityChange);
+
+    if (G.CampCity && typeof G.CampCity.destroy === 'function') {
+      safeCall(function () { G.CampCity.destroy(); }, null);
+    }
+
+    oldRoot.remove();
+    document.body.style.overflow = previousOverflow;
+    previousOverflow = '';
+
+    if (k && typeof k.refresh === 'function') k.refresh();
+
+    if (focus && focus.isConnected && typeof focus.focus === 'function' &&
+        !hasModal() && !root) {
+      safeCall(function () { focus.focus({ preventScroll: true }); }, null);
+    }
+  }
+
+  function isOpen() {
+    return !!root;
+  }
+
+  const CityScreen = {
+    open: open,
+    close: close,
+    isOpen: isOpen,
+    refresh: refresh
+  };
+
+  G.CityScreen = CityScreen;
+})(window);
+// Away progress for the war map. While the game is closed (or left alone), every 30 minutes
+// your cities pay a quarter of a turn's income, and every hour each build and your research
+// move one turn on. Capped at 12 hours. Rivals never move while you are away.
+// Ending turns resets the clock, so this only pays for idle time; playing is always faster.
+(function (G) {
+  'use strict';
+  const TICK = 30 * 60 * 1000, MAX = 24;
+  let showing = false;
+
+  function camp() { return G.Core && G.Core.S && G.Core.S.camp; }
+  function state() {
+    const S = G.Core && G.Core.S;
+    if (!S) return null;
+    if (!S.away || typeof S.away !== 'object') S.away = {};
+    if (!Number.isFinite(S.away.at)) S.away.at = Date.now();
+    return S.away;
+  }
+  function stamp() {
+    const a = state();
+    if (a) a.at = Date.now();
+  }
+
+  function fmt(n) {
+    n = Math.round(n || 0);
+    return n >= 10000 ? Math.round(n / 1000) + 'k' : String(n);
+  }
+
+  function check() {
+    const c = camp(), a = state(), Camp = G.Camp;
+    if (!c || !a || !Camp || !Camp.away || c.over || !G.CampUI || !G.CampUI.active) return;
+    const now = Date.now();
+    if (now < a.at) { a.at = now; return; }
+    const ticks = Math.min(MAX, Math.floor((now - a.at) / TICK));
+    if (ticks < 1) return;
+    a.at = ticks >= MAX ? now : a.at + ticks * TICK;
+    let r = null;
+    try { r = Camp.away(c, ticks); } catch (e) { r = null; }
+    try { G.Core.save(); } catch (e) { /* storage full */ }
+    if (r) report(r);
+  }
+
+  function report(r) {
+    const K = G.CampUI && G.CampUI.kit;
+    if (!K || showing) return;
+    const hours = r.ticks / 2;
+    const glyph = { credits: ['⬡', '#ffc95a'], power: ['⚡', '#42e8ff'], chips: ['▦', '#4ef0a0'], influence: ['★', '#b48cff'] };
+    let h = '<div class="naw">' +
+      '<div class="naw-time">' + (hours >= 12 ? '12+ hours' : (hours % 1 ? hours.toFixed(1) : hours) + (hours === 1 ? ' hour' : ' hours')) + ' away</div>' +
+      '<div class="naw-res">' + Object.keys(glyph).map(k =>
+        '<div><b style="color:' + glyph[k][1] + '">' + glyph[k][0] + ' +' + fmt(r.got[k]) + '</b><span>' + k + '</span></div>').join('') + '</div>';
+    if (r.built.length) h += '<div class="naw-list"><b>Finished</b>' + r.built.slice(0, 6).map(t => '<span>' + K.esc(t) + '</span>').join('') + '</div>';
+    if (r.tech) h += '<div class="naw-list"><b>Research</b><span>+' + fmt(r.tech) + ' progress</span></div>';
+    h += '<p class="naw-tip">Your cities keep working while you are away (up to 12 hours). Ending turns is much faster.</p></div>';
+    install();
+    showing = true;
+    try {
+      K.show('While you were away', h, [['Collect', () => { showing = false; K.closeSheet(); K.refresh(); }, true]]);
+    } catch (e) { showing = false; }
+    setTimeout(() => { showing = false; }, 1500);
+  }
+
+  function install() {
+    if (document.getElementById('naw-css')) return;
+    const st = document.createElement('style');
+    st.id = 'naw-css';
+    st.textContent =
+      '.naw{display:grid;gap:12px}' +
+      '.naw-time{font-size:15px;color:#9fc3e8;letter-spacing:.06em;text-transform:uppercase;font-weight:700}' +
+      '.naw-res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}' +
+      '.naw-res div{background:linear-gradient(#152a47,#0c1a30);border:1px solid #2a4a72;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:inset 0 1px 0 #ffffff14}' +
+      '.naw-res b{display:block;font-size:17px}' +
+      '.naw-res span{font-size:12px;color:#8fb0d4}' +
+      '.naw-list{display:grid;gap:4px;background:#0d1b31;border-radius:12px;padding:10px 12px;border:1px solid #223d61}' +
+      '.naw-list b{color:#3ce7ff;font-size:13px;letter-spacing:.05em;text-transform:uppercase}' +
+      '.naw-list span{font-size:14px;color:#dbe9ff}' +
+      '.naw-tip{font-size:13px;color:#8fb0d4;margin:0}';
+    document.head.appendChild(st);
+  }
+
+  function hook() {
+    const Camp = G.Camp, UI = G.CampUI;
+    if (!Camp || !UI || hook.done) return;
+    hook.done = true;
+    const end = Camp.endTurn;
+    Camp.endTurn = function (c) {
+      const r = end.apply(this, arguments);
+      if (c && c === camp()) stamp();
+      return r;
+    };
+    const open = UI.open;
+    UI.open = function () {
+      const r = open.apply(this, arguments);
+      setTimeout(check, 900);
+      return r;
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { try { G.Core.save(); } catch (e) { /* ignore */ } }
+      else setTimeout(check, 400);
+    });
+    setInterval(check, 60 * 1000);
+  }
+
+  G.Away = { check, stamp, TICK, MAX };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+  setTimeout(hook, 0);
+})(window);
 // 90-boot.js: start order and the clock. Reuse as is.
 (function () {
   'use strict';
