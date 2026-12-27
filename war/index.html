@@ -103787,6 +103787,7 @@ function recruitClassIcon(cls) {
 function recruitTier(tier) {
   const roman = ['0', 'I', 'II', 'III', 'IV', 'V'];
   const n = Math.max(0, Math.min(5, Math.trunc(Number(tier) || 0)));
+  if (!n) return '';
 
   return '<span class="cw-rc-tier" aria-label="Tier ' + n +
     '" title="Tier ' + n + '">' + roman[n] + '</span>';
@@ -124713,7 +124714,7 @@ function advanceTurn() {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 46';
+  var VERSION = 'War map test 47';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
