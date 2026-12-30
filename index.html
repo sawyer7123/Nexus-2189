@@ -4492,7 +4492,7 @@ G.css(`
 .ins .nv{width:44px;height:44px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:rgba(5,8,20,.75);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
 .ins .ti{flex:1;text-align:center;text-shadow:0 2px 8px #000}.ins .ti b{display:block;font:700 20px/1.1 var(--ff);letter-spacing:.03em;text-transform:uppercase;color:#fff}.ins .ti span{font:700 12px var(--ff);color:var(--c);letter-spacing:.12em}
 .ins .ln{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font-size:13px;line-height:1.3;background:linear-gradient(transparent,rgba(5,6,15,.92));color:#dce6ff;pointer-events:none}
-.ins .tb{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px 0}
+.ins .tb{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:4px;padding:8px 8px 0}
 .ins .tb button{position:relative;min-height:44px;border:0;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--dim);font:700 13.5px var(--ff);letter-spacing:.04em}
 .ins .tb button.on{color:#fff;border-color:var(--c);background:linear-gradient(transparent,color-mix(in srgb,var(--c) 24%,transparent))}
 .ins .tb i{position:absolute;right:8px;top:7px;width:8px;height:8px;background:var(--mg);transform:rotate(45deg);box-shadow:0 0 8px var(--mg)}
@@ -4519,7 +4519,7 @@ function build() {
 }
 function open(uid, t) {
   const b = list().find(q => q.uid === uid); if (!b || b.lvl < 1) return false;
-  if (!root) build(); G.ui.closeSheet(); cur = uid; note = null; tab = t || (b.id === 'market' ? 'info' : 'jobs'); sig = ''; panT = pan = 0;
+  if (!root) build(); G.ui.closeSheet(); cur = uid; note = null; tab = t === 'laws' && b.id !== 'core' ? 'jobs' : t || (b.id === 'market' ? 'info' : 'jobs'); sig = ''; panT = pan = 0;
   root.classList.remove('on'); void root.offsetWidth; root.classList.add('on'); root.style.setProperty('--c', col(b)); G.base._pause(true); draw(true); if (!raf) raf = requestAnimationFrame(loop); return true;
 }
 function close() { if (!root || !cur) return; cur = null; K().unhost(); root.classList.remove('on'); cancelAnimationFrame(raf); raf = 0; G.base._pause(false); }
@@ -4529,6 +4529,7 @@ function click(e) {
   if ('x' in d) { G.sfx('tap'); close(); return; }
   if ('n' in d) { G.sfx('tap'); const l = list().filter(o => o.lvl > 0), i = l.findIndex(o => o.uid === cur); open(l[(i + 1) % l.length].uid, tab); return; }
   if (d.tab) { G.sfx('tap'); tab = d.tab; draw(true); root.querySelector('.bd').scrollTop = 0; return; }
+  if (d.law) { if (G.law.toggle(d.law)) draw(true); return; }
   if (d.job) { if (startJob(b, +d.job)) draw(true); return; }
   if (d.claim) { const r = claim(b, d.claim === '2'); if (r) { note = r; G.sfx(r.f < 1 ? 'bad' : 'reward'); G.ui.burstEl(root.querySelector('.ti'), r.f > 1 ? '#ffd84a' : col(b), r.f > 1 ? 60 : 26); draw(true); G.base.refresh(); } return; }
   if (d.mc) { if (buyMachine(b, +d.mc)) { G.ui.burstEl(q, col(b), 22); draw(true); } return; }
@@ -4549,6 +4550,7 @@ function body(b) {
     const c = b.crew && CREW[b.crew]; h += `<button class="it" data-tab="crew" ${c ? `style="--c:${c.c}"` : ''}>${c ? `<canvas class="av" data-av="${b.crew}"></canvas>` : '<div class="ic">+</div>'}<div class="x"><b class="t">${c ? c.n + ' runs this place' : 'Nobody works here'}</b><small>${c ? `+${Math.round(bonus(b) * 100)}% to ${B[b.id].prod ? 'output and jobs' : 'job pay'}` : 'Assign someone to earn more.'}</small></div><span style="color:var(--c);font-size:20px">›</span></button>`;
     return h;
   }
+  if (tab === 'laws') return G.law.html();
   if (tab === 'mach') return machines(b).map((m, i) => { const l = mc(b, i), L = l + 1, mx = l >= MMAX, lock = L > b.lvl, c = mCost(b, i);
     return `<div class="it"><div class="ic">${m.ic}</div><div class="x"><b class="t">${m.n}</b><small>${m.d}: <b style="color:#fff">${l ? m.v(l) : 'not installed'}</b>${mx ? '' : ` → <b style="color:var(--ok)">${m.v(L)}</b>`}</small>${pips(l, MMAX)}</div>${mx ? '<span class="tag">MAX</span>' : lock ? `<button class="btn off">Needs<small style="color:inherit;margin:0">building L${L}</small></button>` : `<button class="btn pri ${G.can(c) ? '' : 'off'}" data-mc="${i}">${l ? 'Upgrade' : 'Install'}<span>${G.costHtml(c)}</span></button>`}</div>`; }).join('') + '<div class="muted" style="font-size:12.5px;padding:0 2px">Machines install right away and need no builder.</div>';
   if (tab === 'crew') {
@@ -4568,14 +4570,14 @@ function foot(b) {
   const ok = u.afford && (u.builder || u.canQueue);
   return `<button class="btn pri u ${ok ? '' : 'off'}" data-up>${u.builder ? 'Upgrade' : u.canQueue ? 'Queue upgrade' : 'Builders busy ·'} to L${u.L}<small>${G.costHtml(u.cost)} · ${G.fmtTime(u.time)}</small></button>`;
 }
-function sigOf(b) { const u = K().upgradeInfo(b); return [cur, tab, b.lvl, b.until, b.q, u.afford, u.builder, b.crew, (b.mc || []).join(), jobState(b), b.job && b.job.i, owned().length, [0, 1, 2].map(i => G.can(mCost(b, i))).join(), G.can(hireCost()), !!note].join('|'); }
+function sigOf(b) { const u = K().upgradeInfo(b); return [cur, tab, b.lvl, b.until, b.q, u.afford, u.builder, b.crew, (b.mc || []).join(), jobState(b), b.job && b.job.i, owned().length, [0, 1, 2].map(i => G.can(mCost(b, i))).join(), G.can(hireCost()), !!note, tab === 'laws' ? G.law.sig() : ''].join('|'); }
 function draw(force) {
   const b = B_(); if (!b || b.lvl < 1) { close(); return; }
   const s = sigOf(b), run = jobState(b) === 'run'; if (!force && s === sig && !(run && tab === 'jobs') && !b.until) return;
   root.querySelector('.ft').innerHTML = foot(b); if (!force && s === sig && !(run && tab === 'jobs')) return;
   sig = s; root.querySelector('.ti b').textContent = B[b.id].name; root.querySelector('.ti span').textContent = 'LEVEL ' + b.lvl + ' / ' + B[b.id].max;
   root.querySelector('.ln').textContent = G.base.purpose(b.id);
-  root.querySelector('.tb').innerHTML = [['jobs', 'Jobs', jobState(b) !== 'run'], ['mach', 'Machines', 0], ['crew', 'Crew', !b.crew && owned().some(k => !where(k))], ['info', b.id === 'market' ? 'Trade' : 'Details', K().needsPath(b)]].map(q => `<button data-tab="${q[0]}" class="${tab === q[0] ? 'on' : ''}">${q[1]}${q[2] && tab !== q[0] ? '<i></i>' : ''}</button>`).join('');
+  root.querySelector('.tb').innerHTML = [['jobs', 'Jobs', jobState(b) !== 'run'], ['mach', 'Machines', 0], ['crew', 'Crew', !b.crew && owned().some(k => !where(k))], ['info', b.id === 'market' ? 'Trade' : 'Details', K().needsPath(b)]].concat(b.id === 'core' ? [['laws', 'Laws', G.law.can()]] : []).map(q => `<button data-tab="${q[0]}" class="${tab === q[0] ? 'on' : ''}">${q[1]}${q[2] && tab !== q[0] ? '<i></i>' : ''}</button>`).join('');
   const n = root.querySelector('.bd');
   if (tab === 'info') K().host(n, b); else { K().unhost(); const st = n.scrollTop; n.innerHTML = body(b); n.scrollTop = st; n.querySelectorAll('[data-av]').forEach(c => face(c, c.dataset.av)); }
 }
@@ -4720,6 +4722,7 @@ function report() {
   if (r.jobs) h += ln('var(--mg)', `${r.jobs} job${r.jobs > 1 ? 's' : ''} ready to claim`, 'Tap the buildings with a pink mark.');
   for (const a of r.army.slice(0, 5)) h += ln(a.win ? 'var(--ok)' : 'var(--bad)', a.t, a.x);
   if (r.lvl) h += ln('var(--vi)', `Commander level ${r.lvl}`, 'Your rank went up.');
+  if (h && G.riv && G.riv.pending()) h += ln('var(--gold)', `${G.esc(G.riv.callName())} tried to call you`, 'Answer on the World tab.');
   if (!h) return false; const full = ['cr', 'al', 'dt', 'xe'].filter(k => g[k] >= 1 && G.res(k) >= G.cap(k) * 0.999).map(k => D.res[k].name);
   if (full.length) h += `<div class="muted" style="font-size:12.5px;margin-top:8px">${full.join(' and ')} storage is full. Spend it, or upgrade the Data Vault.</div>`;
   G.sfx('reward'); G.ui.modal(`<div class="awr"><h2>While you were away</h2><div class="sb">${G.fmtTime(r.sec)} · nothing was lost</div>${h}</div>`, [{ label: 'Back to work', cls: 'gold', value: true }]); return true;
@@ -5169,6 +5172,7 @@ function recommend() {
   const fl = frontline(), list = attackable();
   let best = null;
   for (const a of list) {
+    if (G.riv && G.riv.truce(a.owner)) continue;
     const t = T[a.tid], d = diffCached(a.tid);
     let sc = [60, 35, -25, -90][d.i], reason = '', rv = 0;
     const y = tYield(a.tid, 1); let val = 0; for (const r in y) val += y[r] * (r === 'xe' ? 2 : r === 'dt' ? 1.4 : 1);
@@ -5252,6 +5256,7 @@ function boostedPlayer(bonus) {
 }
 function attack(tid, live) {
   if (busy() || !canAttack(tid)) return;
+  if (G.riv && G.riv.truce(ownerOf(tid))) { const f = ownerOf(tid); G.ui.confirm(`You have a truce with the ${D.factions[f].short}. Attacking breaks it, and every rival will trust you less.`, 'Break the truce').then(ok => { if (ok) { G.riv.breakTruce(f); attack(tid, live); } }); return; }
   G.ui.closeSheet();
   const t = T[tid], p = battleParams(tid), from = ownerOf(tid), fac = p.fac;
   const ttl = p.cap && !p.neutral ? 'Capital Siege: ' : t.d === 'rift' ? `Rift Depth ${DEPTH_NAME[t.depth]}: ` : 'Assault: ';
@@ -5272,7 +5277,8 @@ function conquer(tid, from, fac, lootK) {
   const t = T[tid], wasCap = t.type === 'capital' && from !== NEU && from !== ME;
   M.streak = (M.streak || 0) + 1; M.best = Math.max(M.best || 0, M.streak);
   const sb = Math.min(0.5, 0.1 * (M.streak - 1));
-  const loot = scaleLoot(lootFor(tid), lootK * (1 + sb)), sub = [];
+  const nem = G.riv ? G.riv.lootK(from) : 1, loot = scaleLoot(lootFor(tid), lootK * (1 + sb) * nem), sub = [];
+  if (nem > 1) sub.push('Nemesis: +25% loot');
   if (sb > 0) sub.push(`🔥 Streak ${M.streak}: +${Math.round(sb * 100)}% loot`);
   if (M.streak % 5 === 0) { loot.qc = (loot.qc || 0) + 3; sub.push('Streak bonus +3✪'); }
   M.own[tid] = ME; M.lv[tid] = lvStored(tid); M.wins = (M.wins || 0) + 1;
@@ -5396,7 +5402,8 @@ function borderTargets() {
   for (const t of TL) {
     if (M.own[t.id] !== ME || t.type === 'capital' || t.d === 'rift') continue;
     const atk = t.adj.map(ownerOf).filter(o => o !== ME && o !== NEU && M.ai[o] && !M.ai[o].out);
-    if (atk.length) out.push({ tid: t.id, fac: atk[Math.floor(rnd() * atk.length)], w: 1 / lvOf(t.id) });
+    const hot = G.riv ? atk.filter(f => !G.riv.truce(f)) : atk; if (!hot.length) continue;
+    if (atk.length) out.push({ tid: t.id, fac: hot[Math.floor(rnd() * hot.length)], w: 1 / lvOf(t.id) });
   }
   return out;
 }
@@ -5766,7 +5773,7 @@ function build() {
   });
   ovEl.addEventListener('click', e => {
     const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o;
-    if (o === 'army') G.war.armies(); else if (o === 'dlive') defend(true); else if (o === 'dauto') defend(false); else if (o === 'dally') defend(true, false, true);
+    if (o === 'army') G.war.armies(); else if (o === 'riv') G.riv.open(); else if (o === 'dlive') defend(true); else if (o === 'dauto') defend(false); else if (o === 'dally') defend(true, false, true);
     else if (o === 'dshow') { if (M.atk) { focus(M.atk.tid, 2.4); defSheet(); } }
     else if (o === 'surge') surgeSheet();
     else if (o === 'rec') { const r = recommend(); if (r) open(r.tid); }
@@ -6342,9 +6349,9 @@ function renderOverlay() {
     h += `<div class="mp-rec" data-o="rec"><i class="st">★</i><div class="t"><b><span>BEST TARGET</span>${G.esc(t.name)}</b><small><b style="display:inline;color:${d.color};font-size:11.5px">${d.label}</b> · ${G.esc(rec.reason)}</small></div>
       <div class="mp-pv">YOU vs THEM<b>${fmtN(d.mp)} <i>vs</i> <span style="color:${d.color}">${fmtN(d.ep)}</span></b></div></div>`;
   }
-  if (G.war) h += '<button class="mp-army" data-o="army"></button>';
+  if (G.war) h += '<div class="mp-two"><button class="mp-army" data-o="army"></button><button class="mp-army rv" data-o="riv"></button></div>';
   ovSig = ovSigNow();
-  ovEl.innerHTML = h; if (G.war) G.war.paint(true);
+  ovEl.innerHTML = h; if (G.war) G.war.paint(true); if (G.riv) G.riv.paint(true);
 }
 function ovSigNow() { const r = recommend(); return [!!M.atk, surgeOn(), r && r.tid, r && r.diff.label, r && r.reason, r && Math.round(r.diff.mp / 10)].join('|'); }
 function tickUI() {
@@ -6526,8 +6533,9 @@ function rivalSheet(f) {
     <div class="mp-kv"><span class="muted">Capital</span><b>${M.caps[f] ? '<span style="color:var(--ok)">Captured ✓</span>' : G.esc(F.home)}</b></div>
     <div style="font-size:12.5px">${counterTip(f)}</div></div>
     ${M.caps[f] ? '' : `<div class="card" style="margin-top:8px;font-size:12.5px">Siege ${G.esc(F.home)} (boss fight) to recruit <b style="color:${F.color}">${G.esc(Hh ? Hh.name : '')}</b> and the ${G.esc(F.short)} units.</div>`}
+    ${G.riv && G.riv.alive(f) ? `<button class="btn pri wide" data-talk style="margin-top:8px">Talk to ${G.esc(Hh ? Hh.name : 'them')}</button>` : ''}
     <div class="sect">Holdings</div><div class="row" style="flex-wrap:wrap;gap:5px">${list.map(t => `<button class="btn sm" data-t="${t.id}">${t.type === 'capital' ? '★ ' : ''}${G.esc(t.name)}</button>`).join('') || '<span class="muted">None</span>'}</div>`,
-  onMount: el => el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { G.ui.closeSheet(); sel = b.dataset.t; focus(b.dataset.t); setTimeout(() => openSheet(b.dataset.t), 450); }) });
+  onMount: el => { const k = el.querySelector('[data-talk]'); if (k) k.onclick = () => G.riv.talk(f); el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { G.ui.closeSheet(); sel = b.dataset.t; focus(b.dataset.t); setTimeout(() => openSheet(b.dataset.t), 450); }); } });
 }
 
 // ---- first-visit tour (3 steps)
@@ -6559,7 +6567,7 @@ function show() {
 }
 function hide() { visible = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (tourStep >= 0) { tourEl.style.display = 'none'; tourStep = -1; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else if (G.ui.cur === 'map' && M) show(); });
-G.ui.registerTab('map', { el: tabEl, show, hide, badge: () => { if (!M) return ''; if (M.atk || surgeOn()) return '!'; return ''; } });
+G.ui.registerTab('map', { el: tabEl, show, hide, badge: () => { if (!M) return ''; if (M.atk || surgeOn() || (G.riv && G.riv.pending())) return '!'; return ''; } });
 
 function open(tid) {
   if (G.ui.cur !== 'map') G.ui.tab('map'); else show();
@@ -6620,7 +6628,7 @@ const ST = [['Fast assault', 0.5, -0.12, 'Half the time, riskier'], ['Siege', 1,
 const BASE = [20, 50, 120, 240]; // minutes by difficulty
 const mins = (g, tid, st) => { const G1 = gen(g); return BASE[W().diffOf(tid).i] * ST[st][1] * (G1.tr.includes('siege') ? 0.8 : 1); };
 function odds(g, tid, st) { const q = gen(g), d = W().diffOf(tid); return G.clamp(0.62 + (d.ratio - 1) * 1.1 + (st === 0 && q.tr.includes('quick') ? 0 : ST[st][2]) + (q.tr.includes('grit') ? 0.06 : 0) + 0.015 * (q.l - 1) + 0.15 * (S().sg[tid] || 0), 0.08, 0.96); }
-const canGo = tid => { const t = W().T[tid]; return W().canAttack(tid) && !S().arm.some(a => a.tid === tid) && t.d !== 'rift' && !(t.type === 'capital' && W().neutral(tid) === false); };
+const canGo = tid => { const t = W().T[tid]; return W().canAttack(tid) && !(G.riv && G.riv.truce(W().ownerOf(tid))) && !S().arm.some(a => a.tid === tid) && t.d !== 'rift' && !(t.type === 'capital' && W().neutral(tid) === false); };
 const free = () => Object.keys(GEN).filter(g => GEN[g].core <= G.base.level('core') && !S().arm.some(a => a.g === g));
 function send(g, tid, st, stops) {
   if (!canGo(tid) || !free().includes(g)) return false; const m = mins(g, tid, st) * MIN;
@@ -6639,7 +6647,7 @@ function win(a, t, live) { // after the ground is taken: general grows, army mov
 }
 function resolve(a, t) {
   a.join = 0; const T = W().T, tid = a.tid, nm = T[tid].name, q = gen(a.g), who = GEN[a.g].n;
-  if (!W().canAttack(tid)) { if (!nextFor(a, t)) back(a); return null; } // someone else got there first
+  if (!W().canAttack(tid) || (G.riv && G.riv.truce(W().ownerOf(tid)))) { if (!nextFor(a, t)) back(a); return null; } // someone else got there first
   const p = odds(a.g, tid, a.st); a.dif = W().diffOf(tid).i; let e;
   if (Math.random() < p) {
     const r0 = Object.assign({}, G.S.res), from = W().ownerOf(tid), fac = W().ownerFac(tid); G.away.quiet(() => W().conquer(tid, from, fac, 0.8 * (q.tr.includes('loot') ? 1.25 : 1)));
@@ -6695,7 +6703,7 @@ function order(tid, g) {
 let bs = '';
 function paint(f) {
   const b = document.querySelector('.mp-army'); if (!b) return; const a = S().arm.slice().sort((x, y) => x.until - y.until)[0], n = free().length;
-  const h = a ? `⚔ ${S().arm.length} marching <small>next battle ${G.fmtTime((a.until - now()) / 1000)}</small>` : `⚔ Armies <small>${n} waiting for orders</small>`; if (h !== bs || f || !b.innerHTML) { bs = h; b.innerHTML = h; }
+  const h = a ? `⚔ ${S().arm.length} marching <small>${G.fmtTime((a.until - now()) / 1000)}</small>` : `⚔ Armies <small>${n} ready</small>`; if (h !== bs || f || !b.innerHTML) { bs = h; b.innerHTML = h; }
   if (shown) document.querySelectorAll('[data-gcd]').forEach(e => { const q = S().arm.find(z => z.g === e.dataset.gcd); if (q) e.textContent = G.fmtTime((q.until - now()) / 1000); });
 }
 // on the map: a ring that closes as the battle gets near
@@ -6705,6 +6713,221 @@ function drawMap(c, t, lw) {
     c.rotate(Math.sin(t * 5) * 0.14); c.fillStyle = 'rgba(6,8,20,.85)'; c.beginPath(); c.arc(0, 0, R * 0.8, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-s * R * 0.42, R * 0.42); c.lineTo(s * R * 0.42, -R * 0.42); c.moveTo(-s * R * 0.5, R * 0.12); c.lineTo(-s * R * 0.12, R * 0.5); c.stroke(); } c.restore(); }
 }
 G.war = { step, send, order, armies, canGo, odds, mins, free, paint, drawMap, active: () => S().arm.length, GEN, gen };
+})();
+// ===== 45-rivals.js : rival commanders - they remember what you did, call you, trade insults, sign truces and pacts (G.riv) =====
+// State G.S.riv {f:{fac:{m, w, l, tr, cd, h:[[at,text]]}}, call:{f,k,x}|null, next, last, pact:{by,on,n,need,until}|null}
+(() => {
+'use strict';
+const D = G.D, MIN = 60000, HR = 60 * MIN, now = () => G.now(), W = () => G.map._war, R = Math.random, pick = a => a[Math.floor(R() * a.length)];
+const TRUCE = 8 * HR, MAXT = 2;
+const S = () => { const r = G.S.riv = G.S.riv && typeof G.S.riv === 'object' ? G.S.riv : {}; r.f = r.f || {}; return r; };
+const BASE = { vanguard: 5, hive: -20, synth: -5, zaibatsu: 10, choir: 0, runners: 5 };
+const st = f => { const r = S(); const o = r.f[f] = r.f[f] || { m: BASE[f] || 0, w: 0, l: 0 }; o.h = Array.isArray(o.h) ? o.h : []; o.cd = o.cd || {}; return o; };
+const M = () => G.S.map, hero = f => D.heroes['h_' + f], nm = f => hero(f).name, col = f => D.factions[f].color;
+const facs = () => Object.keys(D.factions).filter(f => f !== G.S.faction);
+const lands = f => Object.values(M().own).filter(o => o === f).length;
+const mine = () => { let n = 0; for (const t in M().own) if (W().ownerFac(t) === G.S.faction && !W().neutral(t)) n++; return n; };
+const alive = f => !!M() && !M().caps[f] && !(M().ai[f] && M().ai[f].out) && lands(f) > 0;
+const truce = f => !!(G.S && G.S.riv && G.S.riv.f && G.S.riv.f[f] && G.S.riv.f[f].tr > now());
+const truces = () => facs().filter(truce);
+const mood = (f, d) => { const o = st(f); o.m = G.clamp(Math.round(o.m + d), -100, 100); G.dirty(); };
+const note = (f, t) => { const o = st(f); o.h.unshift([now(), t]); o.h.length = Math.min(o.h.length, 6); G.dirty(); };
+const feel = f => { if (M().caps[f]) return ['Serves you', 'var(--ok)']; if (!alive(f)) return ['Driven out', 'var(--dim)']; const m = st(f).m; return truce(f) ? ['Truce', 'var(--ok)'] : m <= -60 ? ['Wants you dead', 'var(--bad)'] : m <= -25 ? ['Hates you', '#ff8a5c'] : m < 15 ? ['Wary', 'var(--gold)'] : m < 50 ? ['Respects you', 'var(--cy)'] : ['Likes you', 'var(--ok)']; };
+const nemesis = () => { const l = facs().filter(f => alive(f) && !truce(f) && st(f).m <= -40).sort((a, b) => st(a).m - st(b).m); return l[0] || null; };
+const TRADE = { vanguard: 'al', hive: 'xe', synth: 'dt', zaibatsu: 'cr', choir: 'xe', runners: 'dt' };
+G.addModSource(() => { if (!G.S || !G.S.riv || !G.S.map) return null; const o = {}; for (const f of truces()) o['prod_' + TRADE[f]] = (o['prod_' + TRADE[f]] || 0) + 0.1; return o; });
+
+// ---------- voices. {t} place, {y} your name, {o} other rival
+const V = {
+  vanguard: {
+    hurt: ['You took {t}. I knew every soldier on that wall, {y}. I will be back for it.', '{t} is gone and I had to write the letters myself. Remember that.'],
+    won: ['{t} is under a flag that means something again. Fall back while I still let you.'],
+    boast: ['Vasquez here. I have held worse lines than yours with half the ammunition.', 'My scouts counted your patrols, {y}. You are thin on the ground.'],
+    truce: ['I am tired of burying people. Eight hours, no shooting. You have my word, and that still counts for something.'],
+    demand: ['My field hospitals are empty. Send credits and I look the other way. Refuse and I come and collect.'],
+    pact: ['We both want {o} off this street. You hit them from your side, I keep them busy on mine.'],
+    yes: ['Good. The guns stay cold on my side.'], no: ['Not after what you did. No deal.'], broke: ['You gave me your word. I will not make that mistake twice.'], thanks: ['That will save lives. I will not forget it.'] },
+  hive: {
+    hurt: ['{t} was warm. {t} was full of young. We taste your name now, {y}.', 'You burned the nest at {t}. The brood sings about you. It is not a kind song.'],
+    won: ['{t} is soft again. We are already growing in the walls.'],
+    boast: ['Little builder. Your towers look so crunchy from here.', 'We smell metal and fear. Mostly fear.'],
+    truce: ['The brood sleeps soon. Let it sleep. Eight hours. Then we are hungry again.'],
+    demand: ['Feed us and we eat somewhere else. Do not feed us and we eat here.'],
+    pact: ['{o} tastes wrong. Bite them with us. We share the bones.'],
+    yes: ['The teeth close. For now.'], no: ['You hurt us. We do not sleep beside you.'], broke: ['You bit first. Good. We like that better.'], thanks: ['Mmm. The brood remembers who feeds it.'] },
+  synth: {
+    hurt: ['Loss of {t} logged. I have simulated my revenge 41,000 times. You survive in none of them.', '{t} is offline. I have moved you up a list, {y}. It is a short list.'],
+    won: ['{t} has been corrected.'],
+    boast: ['I can see your city through 9,412 cameras. You should sleep more.', 'I predicted you would open this message. I also predicted your next mistake.'],
+    truce: ['Fighting you costs 3.2% more than it returns today. I propose eight hours without waste.'],
+    demand: ['Your accounts are poorly protected. Transfer a small amount and I will stop looking at them.'],
+    pact: ['{o} is an error in my model. Help me delete it. Payment is automatic.'],
+    yes: ['Accepted. Weapons set to standby.'], no: ['Declined. Your history makes the outcome obvious.'], broke: ['Betrayal had an 18% probability. Noted. Weighted. Never forgotten.'], thanks: ['Received. I have updated my opinion of you by a measurable amount.'] },
+  zaibatsu: {
+    hurt: ['{t} was a performing asset. You will find that I always recover my losses, {y}.', 'You took {t}. Legal wanted to sue. I prefer artillery.'],
+    won: ['{t} has been acquired. The former owner was not consulted.'],
+    boast: ['I had your city valued this morning. It was a short meeting.', 'Everyone has a price. Yours is lower than you think.'],
+    truce: ['War is bad for this quarter. Eight hours of peace, and our trucks may use your roads. Sign here.'],
+    demand: ['Consider it insurance. A modest fee, and nothing unfortunate happens to your borders.'],
+    pact: ['{o} is a hostile competitor. Remove them from two locations and I will pay well above market.'],
+    yes: ['Pleasure doing business.'], no: ['The board has voted. They laughed first.'], broke: ['Breach of contract. The penalty clause is me.'], thanks: ['Payment received. Your credit rating has improved.'] },
+  choir: {
+    hurt: ['You silenced {t}. There is a hole in the song now, and it is shaped like you.', 'We felt {t} go dark. We grieve in a key you cannot hear, {y}.'],
+    won: ['{t} sings with us again. Listen. You will hear yourself missing.'],
+    boast: ['You dream loudly. Last night it was about falling.', 'Every city ends as an echo. Yours has a lovely voice.'],
+    truce: ['There is a rest in every song. Let this one last eight hours.'],
+    demand: ['An offering quiets the void. Without one, we cannot promise what it hears.'],
+    pact: ['{o} sings off key. Quiet them with us, and we will teach you a verse.'],
+    yes: ['Then we hold the silence together.'], no: ['Your hands are still loud. No.'], broke: ['You broke the rest. The next note is yours, and it is a scream.'], thanks: ['Gentle. We did not expect gentle.'] },
+  runners: {
+    hurt: ['Yo, {t} was OUR block. I left a little something in your power grid. Sleep tight, {y}.', 'You took {t}? Bold. I just changed your ringtone and your blood type.'],
+    won: ['{t} is back on the map, baby. We already repainted it.'],
+    boast: ['Zero here. Your firewall password is your birthday. Fix that, it is embarrassing.', 'My crew has a betting pool on you. I took the under.'],
+    truce: ['Look, my people need sleep and new knees. Eight hours, nobody shoots nobody. Deal?'],
+    demand: ['So here is the thing. I have your camera feeds. A few credits and I lose the files.'],
+    pact: ['{o} jacked our shipment. Hit them twice and I cut you in. Easy money.'],
+    yes: ['Sweet. Guns down, music up.'], no: ['After the stunt you pulled? Nah.'], broke: ['Wow. Okay. That is how it is? That is how it is.'], thanks: ['Ha, you are all right. Tell nobody I said so.'] } };
+const say = (f, k, x) => pick(V[f][k]).replace(/\{t\}/g, x && x.t || 'that street').replace(/\{o\}/g, x && x.o ? 'the ' + D.factions[x.o].short : 'them').replace(/\{y\}/g, G.S.name || 'Commander');
+
+// ---------- odds and deals
+const pPeace = f => G.clamp(0.4 + st(f).m / 130 + (mine() - lands(f)) / 50, 0.05, 0.95), pTrib = f => G.clamp(0.2 + (mine() - lands(f)) / 24, 0.05, 0.9);
+const hour = r => Math.round(Math.max({ cr: 300, al: 240, dt: 100, xe: 50 }[r] * (1 + 0.2 * (G.S.lvl - 1)), G.base.prodPerHour(r)) / 10) * 10;
+const giftCost = () => ({ cr: hour('cr') }), demCost = () => ({ cr: Math.round(hour('cr') / 20) * 10 });
+function sign(f) { const o = st(f); if (truces().length >= MAXT) return false; o.tr = now() + TRUCE; o.said = 0; mood(f, 10); note(f, 'You signed a truce'); if (S().pact && S().pact.on === f) S().pact = null; G.modsChanged(); G.emit('truce', { fac: f }); return true; }
+function breakTruce(f) { const o = st(f); if (!truce(f)) return; o.tr = 0; o.said = 1; mood(f, -45); note(f, 'You broke your truce'); G.modsChanged(); for (const q of facs()) if (q !== f && alive(q)) mood(q, -6); G.ui.toast(`<b>${nm(f)}:</b> ${say(f, 'broke')}`, 'bad'); }
+const lootK = f => D.factions[f] && nemesis() === f ? 1.25 : 1;
+
+// ---------- calls
+function ring(f, k, x) { const r = S(); if (r.call || !alive(f)) return false; r.call = { f, k, x: x || {}, at: now() }; r.last = now(); r.next = now() + (18 + R() * 20) * MIN; G.dirty(); if (!document.hidden) { pill(); paint(true); G.sfx('tap'); } return true; }
+function random() { for (let n = 0; n < 6; n++) if (roll()) return true; return false; }
+function roll() {
+  const l = facs().filter(alive); if (!l.length) return false; const near = {}; for (const a of G.map.attackable()) near[a.owner] = 1;
+  const w = l.map(f => (near[f] ? 3 : 1) + Math.abs(st(f).m) / 30); let r = R() * w.reduce((a, b) => a + b, 0), f = l[0]; for (let i = 0; i < l.length; i++) { r -= w[i]; if (r <= 0) { f = l[i]; break; } }
+  const m = st(f).m, foes = l.filter(q => q !== f && !truce(q) && near[q]), o = [];
+  if (truce(f)) o.push('pact'); else { o.push('boast'); if (m < 10) o.push('demand'); if (m > -45 && truces().length < MAXT) o.push('truce', 'truce'); if (m > -30) o.push('pact'); }
+  let k = pick(o); if (k === 'pact' && (S().pact || !foes.length)) { if (truce(f)) return false; k = 'boast'; } return ring(f, k, k === 'pact' ? { o: pick(foes) } : {});
+}
+const ready = () => G.S && G.S.faction && M() && W() && G.S.lvl >= 3 && mine() >= 3;
+G.on('second', () => {
+  if (!G.S || !G.S.riv || !ready()) { if (G.S && G.S.faction && M()) S(); return; } const r = S(), t = now();
+  for (const f in r.f) if (r.f[f].tr && r.f[f].tr <= t && !r.f[f].said) { r.f[f].said = 1; note(f, 'The truce ran out'); G.modsChanged(); if (!busy()) G.ui.toast(`Your truce with ${nm(f)} is over`, 'info'); }
+  if (r.pact && (r.pact.until < t || !alive(r.pact.on))) { r.pact = null; G.dirty(); }
+  if (r.call && !alive(r.call.f)) r.call = null;
+  if (document.hidden || busy()) return; if (!r.next) r.next = t + 3 * MIN; if (!r.call && t > r.next && !random()) r.next = t + 10 * MIN; paint();
+});
+const busy = () => (G.battle && G.battle.active && G.battle.active()) || (G.raid && G.raid.active());
+G.on('conquer', e => {
+  if (!D.factions[e.from]) { return; } const f = e.from, r = S(), t = W().T[e.tid].name; st(f).w++; mood(f, e.capital ? -30 : -7); note(f, `You took ${t}`);
+  for (const q of facs()) if (q !== f && alive(q) && D.factions[q].beats === f) mood(q, 2);
+  if (r.pact && r.pact.by === f) r.pact = null;
+  if (r.pact && r.pact.on === f) { r.pact.n++; if (r.pact.n >= r.pact.need) { const by = r.pact.by, w = { qc: 5, [TRADE[by]]: hour(TRADE[by]) * 2 }; r.pact = null; mood(by, 20); note(by, 'You kept a pact'); setTimeout(() => { G.add(w, 'pact'); G.ui.reward(w, 'Pact complete', `${G.esc(nm(by))}: "${say(by, 'thanks')}"`); }, 900); } }
+  if (ready() && !truce(f) && R() < 0.45 && now() - (r.last || 0) > 4 * MIN) ring(f, 'hurt', { t });
+  paint(true);
+});
+G.on('territoryLost', e => { if (!D.factions[e.to]) return; const t = W().T[e.tid].name; st(e.to).l++; mood(e.to, 5); note(e.to, `They took ${t}`); ring(e.to, 'won', { t }); });
+G.on('offline', o => { if (o.sec > HR && ready() && !S().call) random(); });
+
+// ---------- UI
+G.css(`.rvc{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:radial-gradient(90% 55% at 50% 28%,color-mix(in srgb,var(--c) 34%,#070817),#05060f 75%);animation:rvin .3s}@keyframes rvin{from{opacity:0;transform:scaleY(.04)}60%{opacity:1;transform:scaleY(.04)}}
+.rvc:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)}
+.rvc .hd{padding:calc(14px + var(--sat)) 16px 0;display:flex;justify-content:space-between;font:700 12px var(--ff);letter-spacing:.14em;color:var(--c)}
+.rvc .hd i{display:inline-block;width:9px;height:9px;background:var(--c);transform:rotate(45deg);margin-right:8px;animation:rvb 1s infinite alternate}@keyframes rvb{to{opacity:.2}}
+.rvc .pf{flex:1;min-height:120px;display:grid;place-items:center;position:relative}.rvc .pf img{width:min(62vw,30vh);height:min(62vw,30vh);filter:drop-shadow(0 0 22px var(--c)) drop-shadow(3px 0 0 rgba(255,62,165,.45)) drop-shadow(-3px 0 0 rgba(62,240,255,.4));animation:rvf 4s infinite ease-in-out}@keyframes rvf{50%{transform:translateY(-6px)}93%{transform:none}94%{transform:translateX(7px) skewX(5deg)}96%{transform:translateX(-5px)}97%{transform:none}}
+.rvc .nm{text-align:center;padding:0 16px}.rvc .nm b{display:block;font:700 24px/1.1 var(--ff);color:#fff;text-shadow:0 0 16px var(--c)}.rvc .nm span{font:600 13px var(--ff);color:var(--c)}
+.rvc .tx{margin:12px 14px 10px;padding:13px 14px;min-height:92px;background:rgba(5,7,18,.82);border-left:3px solid var(--c);font-size:16px;line-height:1.42;color:#eef3ff}.rvc .tx small{display:block;color:var(--dim);font-size:12.5px;margin-top:7px}
+.rvc .rp{min-height:206px;padding:0 14px calc(14px + var(--sab));display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}.rvc .rp .btn{min-height:54px;flex-direction:column;gap:1px;line-height:1.2;font-size:15.5px}.rvc .rp .btn small{font-size:12.5px;font-weight:600;opacity:.9}
+.rvp{position:absolute;left:10px;right:10px;top:calc(62px + var(--sat));z-index:45;display:flex;align-items:center;gap:11px;padding:8px 12px 8px 8px;text-align:left;color:#fff;border:1px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,#0a0d20),#0a0d20 75%);box-shadow:0 6px 26px rgba(0,0,0,.6),0 0 20px color-mix(in srgb,var(--c) 45%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));animation:rvs .3s}@keyframes rvs{from{transform:translateY(-30px);opacity:0}}.rvp b{display:block;font:700 15.5px/1.2 var(--ff)}.rvp small{font-size:12.5px;color:#c4cfee}.rvp div{flex:1}
+.mp-army.rv{border-color:rgba(62,240,255,.55);background:linear-gradient(120deg,rgba(10,52,74,.94),rgba(10,14,40,.94))}.mp-army.rv small{color:#a9ecff}.mp-army.rv.on{border-color:#ffd84a;background:linear-gradient(120deg,rgba(110,74,8,.96),rgba(40,18,30,.96));animation:rvg 1s infinite alternate}@keyframes rvg{to{filter:brightness(1.4)}}
+.mp-two{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;pointer-events:none}
+.rvl .r{display:flex;gap:11px;align-items:center;width:100%;text-align:left;color:var(--ink);padding:10px 12px;margin-bottom:8px;border:0;border-left:3px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 17%,#0b1024),#0b1024 65%);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}.rvl .r .x{flex:1;min-width:0}.rvl .r b.t{display:block;font:700 15.5px/1.2 var(--ff)}.rvl .r small{display:block;font-size:12.5px;line-height:1.4;color:#a8b5d8}
+.rvm{position:relative;height:6px;margin-top:6px;background:linear-gradient(90deg,#ff4d6a,#ffd84a 50%,#5dffb0);opacity:.9}.rvm i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #000}
+.rvd .btn{min-height:56px;flex-direction:column;gap:1px;line-height:1.2}.rvd .btn small{font-size:12px;font-weight:600;opacity:.9}`);
+const face = (f, n) => G.art && G.art.heroImg ? G.art.heroImg('h_' + f, n) : '', pc = p => Math.round(p * 100) + '%', layer = () => document.getElementById('app');
+let box = null, pl = null, bs = '';
+function pill() {
+  const c = S().call; if (!c || busy() || box) return; if (pl) pl.remove(); const b = pl = document.createElement('button'); b.className = 'rvp'; b.style.setProperty('--c', col(c.f)); b.innerHTML = `${face(c.f, 46)}<div><b>${G.esc(nm(c.f))} is calling</b><small>Tap to answer</small></div>`;
+  b.onclick = () => { b.remove(); if (pl === b) pl = null; answer(); }; layer().appendChild(b); setTimeout(() => { b.remove(); if (pl === b) pl = null; }, 9000);
+}
+function answer() { const c = S().call; if (!c) { sheet(); return; } if (!alive(c.f)) { S().call = null; paint(true); return; } screen(c.f, say(c.f, c.k, c.x), replies(c), c); }
+function done(t, sub) { S().call = null; G.dirty(); paint(true); return [t, sub]; }
+function replies(c) {
+  const f = c.f, peace = () => { const p = pPeace(f); return { l: 'Offer a truce', s: truces().length >= MAXT ? 'You already have 2 truces' : `${pc(p)} chance they say yes`, off: truces().length >= MAXT, go: () => talkPeace(f, p) }; };
+  if (c.k === 'truce') return [{ l: 'Sign the truce', s: `8 hours of peace and +10% ${D.res[TRADE[f]].name}`, cls: 'gold', off: truces().length >= MAXT, go: () => { sign(f); return [say(f, 'yes'), `Truce signed. They will not attack you, and trade makes your buildings earn 10% more ${D.res[TRADE[f]].name} for 8 hours.`]; } }, { l: 'Refuse', s: 'They will take it badly', go: () => { mood(f, -10); note(f, 'You refused a truce'); return [say(f, 'boast'), 'Relations got worse.']; } }];
+  if (c.k === 'demand') { const q = demCost(); return [{ l: 'Pay them', s: G.costHtml(q) + ' · they will like you more', off: !G.can(q), go: () => { G.spend(q); mood(f, 18); note(f, 'You paid them off'); return [say(f, 'thanks'), 'Relations got better.']; } }, { l: 'Refuse', s: 'They will hate you for it. Hated rivals carry more loot.', cls: 'mg', go: () => { mood(f, -16); note(f, 'You refused to pay'); return [say(f, 'boast'), nemesis() === f ? 'They are your nemesis now: +25% loot from their land.' : 'Relations got worse.']; } }]; }
+  if (c.k === 'pact') return [{ l: 'Join them', s: `Take 2 ${D.factions[c.x.o].short} territories in 24 hours`, cls: 'gold', go: () => { S().pact = { by: f, on: c.x.o, n: 0, need: 2, until: now() + 24 * HR }; mood(f, 6); mood(c.x.o, -8); return [say(f, 'yes'), `Pact made. Take 2 territories from the ${D.factions[c.x.o].short} for 5 Quantum Cores and 2 hours of ${D.res[TRADE[f]].name}. Your generals count too.`]; } }, { l: 'Stay out of it', s: 'Nothing changes', go: () => [say(f, 'boast'), 'No hard feelings.'] }];
+  return [{ l: c.k === 'hurt' ? 'More is coming' : 'Come and try it', s: 'They will hate you more. Your troops love it: +15 XP', cls: 'mg', go: () => { mood(f, -10); note(f, 'You threatened them'); G.xp(15, 'taunt'); return [say(f, 'boast'), nemesis() === f ? 'They are your nemesis now: +25% loot from their land.' : 'Relations got worse.']; } }, { l: 'Keep it polite', s: 'Relations get a little better', go: () => { mood(f, 7); return [pick(['Hm. Manners. I did not expect that.', 'You are calmer than they told me.', 'Fine. We will see how long that lasts.']), 'Relations got a little better.']; } }, peace()];
+}
+function talkPeace(f, p) { if (R() < p && sign(f)) return [say(f, 'yes'), `Truce signed for 8 hours. Trade makes your buildings earn 10% more ${D.res[TRADE[f]].name}.`]; mood(f, 3); st(f).cd.peace = now() + HR; return [say(f, 'no'), 'They said no. You can ask again in an hour.']; }
+function screen(f, text, reps, call) {
+  G.ui.closeSheet(); if (pl) { pl.remove(); pl = null; } if (box) box.remove(); const F = D.factions[f], h = hero(f), o = st(f), b = box = document.createElement('div'); b.className = 'rvc'; b.style.setProperty('--c', F.color);
+  const mem = o.h[0] ? `They remember: "${G.esc(o.h[0][1])}", ${ago(o.h[0][0])}` : '';
+  b.innerHTML = `<div class="hd"><span><i></i>INCOMING CALL</span><span>${G.esc(F.short.toUpperCase())}</span></div><div class="pf">${face(f, 240)}</div><div class="nm"><b>${G.esc(h.name)}</b><span>${G.esc(h.title)} · ${feel(f)[0]}</span></div><div class="tx"><span></span><small>${mem}</small></div><div class="rp"></div>`;
+  const tx = b.querySelector('.tx span'), rp = b.querySelector('.rp'); let i = 0, iv = 0; const type = s => { clearInterval(iv); i = 0; tx.textContent = ''; iv = setInterval(() => { i += 2; tx.textContent = s.slice(0, i); if (i >= s.length || !b.isConnected) clearInterval(iv); }, 22); };
+  b.querySelector('.tx').onclick = () => { i = 1e4; };
+  const end = (l = 'End call') => { const e = document.createElement('button'); e.className = 'btn'; e.innerHTML = l; e.onclick = () => { G.sfx('tap'); shut(); }; return e; };
+  const shut = () => { clearInterval(iv); b.remove(); if (box === b) box = null; paint(true); };
+  for (const q of reps) { const e = document.createElement('button'); e.className = 'btn ' + (q.cls || '') + (q.off ? ' off' : ''); e.innerHTML = `${q.l}<small>${q.s}</small>`; e.onclick = () => { if (q.off) return; G.sfx('tap'); const r = q.go(); if (call) done(); type(r[0]); b.querySelector('.tx small').textContent = r[1]; b.querySelector('.nm span').textContent = `${h.title} · ${feel(f)[0]}`; rp.innerHTML = ''; rp.appendChild(end()); G.ui.refreshTop(); }; rp.appendChild(e); }
+  if (call) rp.appendChild(end('Call back later')); layer().appendChild(b); type(text);
+}
+const ago = t => { const s = (now() - t) / 1000; return s < 90 ? 'just now' : G.fmtTime(s).replace(/ \d+s$/, '') + ' ago'; };
+function sheet() {
+  const r = S(), nem = nemesis(), p = r.pact;
+  G.ui.sheet({ title: 'Rival commanders', html: `<div class="rvl">${p ? `<div class="card" style="margin-bottom:8px;border-color:${col(p.by)}"><b>Pact with ${G.esc(nm(p.by))}</b><div class="muted" style="font-size:13px">Take ${p.need} ${D.factions[p.on].short} territories · ${p.n}/${p.need} · ${G.fmtTime((p.until - now()) / 1000)} left</div></div>` : ''}${facs().map(f => { const o = st(f), q = feel(f); return `<button class="r" data-f="${f}" style="--c:${col(f)}">${face(f, 56)}<div class="x"><b class="t">${G.esc(nm(f))}${nem === f ? ' <span class="tag" style="color:var(--bad)">NEMESIS</span>' : ''}</b><small><b style="color:${q[1]}">${q[0]}</b>${truce(f) ? ` · ${G.fmtTime((o.tr - now()) / 1000)} left` : ''} · ${lands(f)} ${lands(f)===1?'territory':'territories'}${o.h[0] ? `<br>${G.esc(o.h[0][1])}, ${ago(o.h[0][0])}` : ''}</small>${alive(f) ? `<div class="rvm"><i style="left:${(o.m + 100) / 2}%"></i></div>` : ''}</div></button>`; }).join('')}<div class="muted" style="font-size:12.5px">They remember what you do. Your nemesis pays 25% more loot. A truce lasts 8 hours and brings in trade.</div></div>`,
+    onMount: n => n.querySelectorAll('[data-f]').forEach(b => b.onclick = () => talk(b.dataset.f)) });
+}
+function talk(f) {
+  if (!alive(f)) { G.ui.toast(M().caps[f] ? `${nm(f)} fights for you now` : 'They have left the city', 'info'); return; }
+  const o = st(f), q = feel(f), g = giftCost(), t = now(), cd = k => o.cd[k] > t ? `Again in ${G.fmtTime((o.cd[k] - t) / 1000)}` : '', tr = truce(f), r = TRADE[f], full = truces().length >= MAXT;
+  const B = (k, l, s, off, cls) => `<button class="btn wide ${cls || ''} ${off ? 'off' : ''}" data-k="${k}">${l}<small>${s}</small></button>`;
+  G.ui.sheet({ title: nm(f), html: `<div class="rvl"><div class="r" style="--c:${col(f)}">${face(f, 74)}<div class="x"><b class="t">${G.esc(hero(f).title)}</b><small>${G.esc(D.factions[f].name)} · ${lands(f)} ${lands(f)===1?'territory':'territories'}<br><b style="color:${q[1]}">${q[0]}</b></small><div class="rvm"><i style="left:${(o.m + 100) / 2}%"></i></div></div></div></div><div class="rvd col" style="gap:8px">
+    ${tr ? `<div class="card">Truce for ${G.fmtTime((o.tr - t) / 1000)}. They will not attack you, and your buildings earn 10% more ${D.res[r].name}. Attacking them breaks it.</div>` : B('peace', 'Ask for a truce', cd('peace') || (full ? 'You already have 2 truces' : `${pc(pPeace(f))} chance · 8 hours of peace, +10% ${D.res[r].name}`), cd('peace') || full, 'pri')}
+    ${B('gift', 'Send a gift', cd('gift') || G.costHtml(g) + ' · they will like you more', cd('gift') || !G.can(g))}${B('trib', 'Demand tribute', cd('trib') || `${pc(pTrib(f))} chance of ${G.fmt(hour(r))} ${D.res[r].name} · they will hate it`, cd('trib'))}${B('taunt', 'Insult them', cd('taunt') || 'They will hate you more. A nemesis pays 25% more loot.', cd('taunt') || tr, 'mg')}</div>
+    ${o.h.length ? `<div class="sect">What they remember</div>${o.h.map(h => `<div style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);font-size:13px"><span>${G.esc(h[1])}</span><span class="muted">${ago(h[0])}</span></div>`).join('')}` : ''}`,
+    onMount: n => n.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (b.classList.contains('off')) return; act(f, b.dataset.k); }) });
+}
+function act(f, k) {
+  const o = st(f), t = now(); let r; G.sfx('tap');
+  if (k === 'peace') r = talkPeace(f, pPeace(f));
+  else if (k === 'gift') { if (!G.spend(giftCost())) return; o.cd.gift = t + 2 * HR; mood(f, 16); note(f, 'You sent a gift'); r = [say(f, 'thanks'), 'Relations got better.']; }
+  else if (k === 'trib') { const p = pTrib(f), q = TRADE[f], n = hour(q); o.cd.trib = t + 6 * HR; if (R() < p) { G.add({ [q]: n }, 'tribute'); mood(f, -12); note(f, 'You made them pay'); r = [pick(['Take it. Count it. Remember this day, because I will.', 'Here. This is the last time.']), `They paid ${G.fmt(n)} ${D.res[q].name}.`]; } else { mood(f, -12); note(f, 'You demanded tribute'); r = [say(f, 'boast'), 'They refused. Take more land and they will listen.']; } }
+  else if (k === 'taunt') { o.cd.taunt = t + 30 * MIN; mood(f, -14); note(f, 'You insulted them'); r = [say(f, 'boast'), nemesis() === f ? 'They are your nemesis now: +25% loot from their land.' : 'Relations got worse.']; }
+  G.ui.refreshTop(); screen(f, r[0], [{ l: 'End call', s: r[1], go: () => ['', ''] }]); const e = box.querySelector('.rp .btn'); const b = box; e.onclick = () => { G.sfx('tap'); b.remove(); if (box === b) box = null; paint(true); }; box.querySelector('.hd span').innerHTML = '<i></i>CONNECTED';
+}
+function paint(f) { const b = document.querySelector('.mp-army.rv'); if (!b || !M()) return; const c = S().call, n = truces().length, h = c ? `☎ ${G.esc(nm(c.f).split(' ')[0] === 'The' ? nm(c.f) : nm(c.f).replace(/"[^"]*" /, ''))} <small>calling</small>` : `☎ Rivals${n ? ` <small>${n} truce${n > 1 ? 's' : ''}</small>` : ''}`; if (h !== bs || f || !b.innerHTML) { bs = h; b.innerHTML = h; b.classList.toggle('on', !!c); } }
+G.riv = { truce, breakTruce, lootK, nemesis, sheet, talk, answer, open: () => S().call ? answer() : sheet(), paint, ring, pending: () => !!(G.S && G.S.riv && G.S.riv.call), callName: () => nm(S().call.f), alive, st, sign, _random: random };
+})();
+// ===== 46-laws.js : city laws - pick up to three, each has a price (G.law). Shown in the Nexus Core room =====
+// State G.S.law {on:[ids], at:{id:ts}}
+(() => {
+'use strict';
+const now = () => G.now(), HOLD = 3600000, NEED = [2, 5, 9];
+const L = {
+  night: ['Night shifts', '☾', 'Everything builds 20% faster', 'Buildings make 8% fewer Credits', { buildTime: -0.2, prod_cr: -0.08 }],
+  market: ['Legal black market', '¤', 'Buildings make 20% more Credits', 'Buildings make 10% less Data', { prod_cr: 0.2, prod_dt: -0.1 }],
+  war: ['War economy', '⚙', 'Buildings make 25% more Alloy', 'Buildings make 10% fewer Credits', { prod_al: 0.25, prod_cr: -0.1 }],
+  open: ['Open networks', '⌘', 'Buildings make 25% more Data', 'Buildings make 10% less Alloy', { prod_dt: 0.25, prod_al: -0.1 }],
+  alien: ['Alien trade licence', '⊛', 'Buildings make 25% more Xenium', 'Units have 3% less health', { prod_xe: 0.25, unitHp: -0.03 }],
+  draft: ['The draft', '⚔', 'Units deal 8% more damage', 'Buildings make 10% less Alloy', { unitDmg: 0.08, prod_al: -0.1 }],
+  clinic: ['Free cyber clinics', '✚', 'Units have 8% more health', 'Buildings make 10% fewer Credits', { unitHp: 0.08, prod_cr: -0.1 }],
+  loot: ['Finders keepers', '▣', 'Battle loot up 25%', 'Commander XP down 10%', { lootMul: 0.25, xpMul: -0.1 }],
+  pride: ['Victory broadcasts', '★', 'Commander XP up 25%', 'Everything builds 10% slower', { xpMul: 0.25, buildTime: 0.1 }] };
+const S = () => { const s = G.S.law = G.S.law && Array.isArray(G.S.law.on) ? G.S.law : { on: [], at: {} }; s.at = s.at || {}; return s; };
+const slots = () => { const c = G.base.level('core'); return NEED.filter(n => c >= n).length; }, on = id => S().on.includes(id);
+const wait = id => Math.max(0, (S().at[id] || 0) + HOLD - now());
+G.addModSource(() => { if (!G.S || !G.S.law || !Array.isArray(G.S.law.on)) return null; const o = {}; for (const id of G.S.law.on) if (L[id]) for (const k in L[id][4]) o[k] = (o[k] || 0) + L[id][4][k]; return o; });
+G.on('init', () => { const s = S(); s.on = s.on.filter(i => L[i]).slice(0, 3); });
+function toggle(id) {
+  const s = S(); if (!L[id]) return false;
+  if (on(id)) { if (wait(id)) { G.ui.toast(`A new law stays for an hour. ${G.fmtTime(wait(id) / 1000)} left`, 'info'); return false; } G.base._k.accrueAll(); s.on = s.on.filter(q => q !== id); }
+  else { if (s.on.length >= slots()) { G.ui.toast(slots() ? 'All your law slots are used. Repeal one first.' : 'Your first law opens at Nexus Core level 2', 'info'); return false; } G.base._k.accrueAll(); s.on.push(id); s.at[id] = now(); G.sfx('up'); G.ui.toast(`New law: ${L[id][0]}`, 'ok'); }
+  G.dirty(); G.modsChanged(); G.ui.refreshTop(); return true;
+}
+function html() {
+  const n = slots(), nx = NEED[n];
+  return `<div class="big"><h3>${S().on.length} of ${n} law${n === 1 ? '' : 's'} in force</h3><small class="muted">${nx ? `Next slot at Core level ${nx}` : 'All slots open'}</small></div>` + Object.keys(L).sort((a, b) => on(b) - on(a)).map(id => { const q = L[id], a = on(id), full = !a && S().on.length >= n;
+    return `<div class="it" style="${a ? '--c:var(--gold)' : ''}"><div class="ic">${q[1]}</div><div class="x"><b class="t">${q[0]}</b><small><span style="color:var(--ok)">${q[2]}</span><br><span style="color:#ff9db0">${q[3]}</span></small></div><button class="btn ${a ? '' : full ? 'off' : 'pri'}" data-law="${id}">${a ? 'Repeal' : 'Pass'}${a && wait(id) ? `<small style="color:inherit;margin:0">in ${G.fmtTime(wait(id) / 1000)}</small>` : ''}</button></div>`; }).join('');
+}
+G.law = { toggle, html, slots, sig: () => S().on.join() + slots() + S().on.map(i => Math.ceil(wait(i) / 60000)).join(), can: () => S().on.length < slots(), LAWS: L };
 })();
 // ===== 50-army.js : Army tab — units, deck, heroes, tech tree + fusion, mastery, codex (owner: ARMY) =====
 // v2: 78-unit roster (7 roles incl. air & siege), per-unit Fabricator unlocks, unit mastery stars, codex/collection,
