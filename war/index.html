@@ -127772,7 +127772,7 @@ function goalRing(value, target, done) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 56';
+  var VERSION = 'War map test 57';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
@@ -127958,7 +127958,7 @@ function goalRing(value, target, done) {
       if (bt.lesson) return { cols: [battlePanel(bt)], foot: fightBar(bt) };
       var war = S.camp && !S.camp.over ? S.camp : null;
       var warFoot = war ? '<div class="go"><button data-act="fight">Ladder battle</button><button class="main" data-act="warmap">Continue war</button></div>' : null;
-      return { cols: [(S.step > 0 || Core.test ? warCard() : '') + battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: warFoot || fightBar(bt), cls: 'home' };
+      return { cols: [(S.step > 0 || Core.test ? warCard() : '') + (window.HomeBase ? HomeBase.card() : '') + battlePanel(bt), heroCard() + '<div class="pan"><div class="hd"><span style="color:' + F.color + '">Your ' + F.name + ' army</span>' + budget() + '</div>' + minis(army()) + '<div class="go"><button data-act="army">Change army</button><button data-act="faction">Change faction</button></div></div>'], foot: warFoot || fightBar(bt), cls: 'home' };
     },
     more: function () {
       var h = '', S = Core.S; for (var i = unlocked(); i >= 0; i--) { var b = Rules.battle(i); h += '<button data-act="pick:' + i + '"><span>' + UI.esc(b.name) + '</span><small style="color:' + FACTIONS[b.enemy].color + '">' + (i === S.step ? 'Next battle' : FACTIONS[b.enemy].name) + '</small></button>'; }
@@ -148099,6 +148099,42 @@ function cmdIcon(type) {
     isOpen,
     refresh
   };
+})(window);
+// Joins the war map with the original NEXUS base (same site, so both saves are on this phone).
+// Every raid you beat at your home base sends a supply drop here; every city you hold here raises income there.
+// Only reads the other game's save, never writes it. In the Claude link the base isn't there, so nothing shows.
+(function (G) {
+  'use strict';
+  const KEY = 'nx2189.v1', MAXDROP = 5, PER = { credits: 60, power: 25, chips: 10 };
+  const linked = /\/war\/?(index\.html)?$/.test(location.pathname) && /^https?:$/.test(location.protocol);
+  function base() {
+    if (!linked) return null;
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || !s.faction || !s.base) return null; const c = (s.base.buildings || []).find(b => b.id === 'core'); return { core: c ? c.lvl | 0 : 1, won: Math.max(0, (s.raid && s.raid.won) | 0) }; } catch (e) { return null; }
+  }
+  function drops() { // raids won since the last delivery
+    const b = base(), S = G.Core && G.Core.S; if (!b || !S) return 0;
+    const seen = S.homeBase && Number.isFinite(S.homeBase.won) ? S.homeBase.won : Math.max(0, b.won - 3);
+    return Math.min(MAXDROP, Math.max(0, b.won - seen));
+  }
+  function check() {
+    const S = G.Core && G.Core.S, c = S && S.camp, n = drops(); if (!n || !c || c.over || !c.res || !c.res[c.me] || !G.CampUI || !G.CampUI.active) return;
+    const K = G.CampUI.kit; if (!K || document.querySelector('.modal') || document.querySelector('.scn-root')) return;
+    const got = {}; Object.keys(PER).forEach(k => { got[k] = PER[k] * n; c.res[c.me][k] = (Number(c.res[c.me][k]) || 0) + got[k]; });
+    S.homeBase = { won: base().won }; try { G.Core.save(); } catch (e) { /* storage full */ }
+    K.show('Supplies from home', '<p style="font-size:15px;line-height:1.45;margin:0 0 10px">You beat ' + n + (n === 1 ? ' raid' : ' raids') + ' at your home base, so it sent the war effort:</p><p style="font-size:19px;font-weight:800;margin:0"><span style="color:#ffc95a">⬡ +' + got.credits + '</span> &nbsp; <span style="color:#42e8ff">⚡ +' + got.power + '</span> &nbsp; <span style="color:#4ef0a0">▦ +' + got.chips + '</span></p>', [['Collect', () => { K.closeSheet(); K.refresh(); }, true]]);
+  }
+  function card() { // home screen button back to the base
+    const b = base(); if (!b) return '';
+    return '<a href="../" style="display:flex;align-items:center;gap:12px;padding:13px 16px;margin:0 0 12px;border-radius:16px;border:1px solid #ffffff2b;background:#0b1730;color:#fff;text-decoration:none"><span style="flex:1"><b style="display:block;font-size:17px">Your home base</b><span style="font-size:13px;color:#b9c7e6">Core level ' + b.core + ' · ' + (drops() ? drops() + ' supply drops waiting on the war map' : 'beat raids there to send supplies here') + '</span></span><span style="font-size:24px">›</span></a>';
+  }
+  function hook() {
+    const UI = G.CampUI; if (!UI || !UI.open || hook.done) return; hook.done = true;
+    const open = UI.open; UI.open = function () { const r = open.apply(this, arguments); setTimeout(check, 2600); return r; };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 1800); });
+  }
+  G.HomeBase = { base, drops, check, card, linked };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+  setTimeout(hook, 0);
 })(window);
 // 90-boot.js: start order and the clock. Reuse as is.
 (function () {
