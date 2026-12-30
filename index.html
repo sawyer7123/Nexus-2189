@@ -4329,6 +4329,28 @@ function finish() {
 G.raid.open = openRaid; G.raid.start = start; G.raid.mount = mount;
 G.on('ready', () => { if (G.S && G.S.faction) mount(); }); G.on('tab', id => { if (id === 'base') { mount(); label(); } else if (sim) { sim.over = 'lose'; sim.quit = 1; finish(); } }); G.on('newgame', () => { G.S.raid = {}; });
 })();
+// ===== 34-link.js : joins the base with the war map (same site, both saves on this phone; owner: base) =====
+// Cities you hold on the war map raise all production here: +2% each, up to +30%. Only reads the war save, never writes it.
+(() => {
+const PER = 0.02, MAX = 0.3, linked = /^https?:$/.test(location.protocol) && (/github\.io$/.test(location.hostname) || location.hostname === 'localhost');
+let cities = 0, war = false;
+function read() {
+  let n = 0, w = false, last = -1; if (linked) for (const k of ['nx2189-war.v1', 'nx2189-war.v1-test']) { try { const s = JSON.parse(localStorage.getItem(k) || 'null'), c = s && s.camp; if (!c || !c.cities || c.over || (+s.last || 0) < last) continue; last = +s.last || 0; w = true; n = Object.keys(c.cities).filter(i => c.cities[i] && c.cities[i].owner === c.me).length; } catch (e) { } }
+  const ch = n !== cities; cities = n; war = w; if (ch && G.S) G.modsChanged(); label();
+}
+const bonus = () => Math.min(MAX, cities * PER);
+G.addModSource(() => cities ? { prod_cr: bonus(), prod_al: bonus(), prod_dt: bonus(), prod_xe: bonus() } : null);
+G.css(`#tab-base .wbtn{position:absolute;left:8px;bottom:66px;min-height:44px;padding:5px 13px 5px 10px;border-radius:14px;border:1px solid rgba(110,170,255,.6);background:linear-gradient(160deg,rgba(20,44,96,.94),rgba(9,16,42,.94));color:#e9f1ff;font:800 13px system-ui;display:flex;gap:8px;align-items:center;text-align:left;line-height:1.15;text-decoration:none}
+#tab-base .wbtn svg{width:21px;height:21px;flex:none}#tab-base .wbtn small{display:block;font-size:11px;font-weight:700;color:#a9c4ff}#tab-base.raid .wbtn,#tab-base.mv .wbtn{display:none!important}`);
+function label() { const b = document.querySelector('#tab-base .wbtn'); if (b) b.querySelector('span').innerHTML = `War map<small>${war ? `${cities} ${cities === 1 ? 'city' : 'cities'} · +${Math.round(bonus() * 100)}% income` : 'cities there boost your base'}</small>`; }
+function mount() {
+  const w = document.querySelector('#tab-base .bwrap'); if (!linked || !w || w.querySelector('.wbtn')) return;
+  const a = document.createElement('a'); a.className = 'wbtn'; a.href = 'war/'; a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span></span>'; a.addEventListener('click', () => G.save()); w.appendChild(a); label();
+}
+G.link = { read, bonus, cities: () => cities };
+G.on('ready', () => { read(); mount(); }); G.on('tab', id => { if (id === 'base') { read(); mount(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G.S) read(); }); window.addEventListener('pageshow', () => { if (G.S) read(); });
+})();
 // ===== 40-map.js : World tab v2 — New Meridian territory map, conquest, AI civilizations, Rift Zone, Rift Surge (owner: MAP) =====
 // v2: 84 territories (6 faction districts x 9, 5 outer regions x 4, Rift Zone x 10), territory types + levels, LOD zoom with tiled
 // pre-rendered layers, filters, legend, minimap, recommended target, district bonuses, control milestones, Rift depth,
