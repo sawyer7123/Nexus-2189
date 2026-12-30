@@ -120436,6 +120436,9 @@ function advanceTurn() {
   function pointerDown(e) {
     if (mode !== 'base' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
+    // A new touch with no other finger down: drop fingers whose 'up' never arrived,
+    // or every later tap would read as a pinch.
+    if (e.isPrimary) Object.keys(points).forEach(function (k) { delete points[k]; });
     points[e.pointerId] = localPoint(e);
     try {
       if (typeof canvas.setPointerCapture === 'function') {
@@ -120466,7 +120469,7 @@ function advanceTurn() {
     } else if (!gesture.pinch) {
       var dx = point.x - gesture.start.x;
       var dy = point.y - gesture.start.y;
-      if (Math.hypot(dx, dy) > 7) {
+      if (Math.hypot(dx, dy) > 12) {
         gesture.tap = false;
         cancelTap();
       }
@@ -120490,7 +120493,7 @@ function advanceTurn() {
     if (!points[e.pointerId]) return;
     var point = localPoint(e);
     var tap = gesture && gesture.tap && !gesture.pinch &&
-      distance(point, gesture.start) <= 9 && Date.now() - gesture.time < 650;
+      distance(point, gesture.start) <= 14 && Date.now() - gesture.time < 650;
 
     delete points[e.pointerId];
     resetGesture(false);
@@ -127678,7 +127681,7 @@ function goalRing(value, target, done) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 53';
+  var VERSION = 'War map test 54';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
