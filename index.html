@@ -2662,6 +2662,9 @@ function initDom() {
   let g = null, lastTap = null;
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener('pointerdown', e => {
+    // A new touch with no other finger down: forget fingers whose 'up' never arrived
+    // (tab switch or a popup mid-touch). Without this every later tap read as a pinch.
+    if (e.isPrimary) { ptrs.clear(); g = null; }
     try { cv.setPointerCapture(e.pointerId); } catch (er) { }
     const p = pos(e); ptrs.set(e.pointerId, p);
     camAnim = null; vel = null;
@@ -2676,7 +2679,7 @@ function initDom() {
     const p = pos(e); ptrs.set(e.pointerId, p);
     if (g.mode === 'pan' && ptrs.size === 1) {
       const dx = p[0] - g.p0[0], dy = p[1] - g.p0[1];
-      if (!g.moved && Math.hypot(dx, dy) > 9) { g.moved = true; g.p0 = p; g.c0 = [camX, camY]; return; }
+      if (!g.moved && Math.hypot(dx, dy) > 12) { g.moved = true; g.p0 = p; g.c0 = [camX, camY]; return; }
       if (g.moved) { camX = g.c0[0] - dx / sp; camY = g.c0[1] - dy / sp; clampCam(); g.hist.push([performance.now(), p[0], p[1]]); if (g.hist.length > 6) g.hist.shift(); }
     } else if (g.mode === 'pinch' && ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()];
@@ -2717,6 +2720,10 @@ function initDom() {
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
+  const forget = () => { ptrs.clear(); g = null; };
+  cv.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) { ptrs.delete(e.pointerId); if (!ptrs.size) g = null; } });
+  window.addEventListener('blur', forget);
+  document.addEventListener('visibilitychange', forget);
   cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); camAnim = null; setZoom(sp * (e.deltaY < 0 ? 1.12 : 1 / 1.12), p[0], p[1]); clearTimeout(settleT); settleT = setTimeout(settleZoom, 220); }, { passive: false });
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(wrap); else window.addEventListener('resize', resize);
 }
