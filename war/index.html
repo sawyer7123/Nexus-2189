@@ -55274,6 +55274,10 @@ M.def('zai_adjuster', { scale: 1.12, plan: () => flyer({ h: 10, tilt: .1, dive: 
   // A tap counts only if the finger went down on the same button, so the click that opens a pop-up can't also press something in it.
   document.addEventListener('pointerdown', function (e) { down = e.target.closest('[data-act]'); UI.press = !!down; }, true);
   ['pointerup', 'pointercancel'].forEach(function (k) { addEventListener(k, function () { UI.press = false; }, true); });
+  // A tap on a map or city canvas also sends a late click; it must not hit a window that tap just opened (it closed it again).
+  var downOn = null;
+  addEventListener('pointerdown', function (e) { downOn = e.target; }, true);
+  addEventListener('click', function (e) { if (e.isTrusted && e.detail && downOn && downOn.tagName === 'CANVAS' && e.target !== downOn) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || (e.detail && b.dataset.act !== (down && down.dataset.act))) return;
     var a = b.dataset.act, i = a.indexOf(':'), f = acts[i < 0 ? a : a.slice(0, i)]; if (f) f(i < 0 ? '' : a.slice(i + 1), b);
@@ -127772,7 +127776,7 @@ function goalRing(value, target, done) {
 // A page returns [column, column] for #stage (side by side when the phone is sideways) and what goes in #foot, which never scrolls away.
 (function () {
   'use strict';
-  var VERSION = 'War map test 57';
+  var VERSION = 'War map test 58';
   var st = document.createElement('style');
   st.textContent = `
 #top{padding-bottom:6px}#top h1{flex:1;min-width:0;white-space:nowrap;margin:0;font-size:20px;letter-spacing:.06em}#top h1 small{display:block;font-size:12px;letter-spacing:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}

@@ -970,6 +970,12 @@ G.ui.badges = () => {
   });
 };
 
+// Ghost clicks: a finger tap on the city also sends a late 'click'. If that tap opened a window, the click lands on
+// the window's dark backdrop and closes it again. A click whose finger went down on a canvas only counts on a canvas.
+let downOn = null;
+addEventListener('pointerdown', e => { downOn = e.target; }, true);
+addEventListener('click', e => { if (e.isTrusted && e.detail && downOn && downOn.tagName === 'CANVAS' && e.target !== downOn) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
 // ---------- UI: sheet ----------
 let sheetOnClose = null;
 G.ui.sheet = ({ title, html, onMount, onClose }) => {
@@ -2816,7 +2822,7 @@ function initDom() {
     try { cv.setPointerCapture(e.pointerId); } catch (er) { }
     const p = pos(e); ptrs.set(e.pointerId, p);
     camAnim = null; vel = null;
-    if (ptrs.size === 1) g = { mode: 'pan', p0: p, c0: [camX, camY], moved: false, hist: [[performance.now(), p[0], p[1]]] };
+    if (ptrs.size === 1) g = { mode: 'pan', p0: p, d0: p, c00: [camX, camY], t0: performance.now(), far: 0, c0: [camX, camY], moved: false, hist: [[performance.now(), p[0], p[1]]] };
     else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       g = { mode: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: sp, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c0: [camX, camY], moved: true };
@@ -2827,6 +2833,7 @@ function initDom() {
     const p = pos(e); ptrs.set(e.pointerId, p);
     if (g.mode === 'pan' && ptrs.size === 1) {
       const dx = p[0] - g.p0[0], dy = p[1] - g.p0[1];
+      if (g.d0) g.far = Math.max(g.far, Math.hypot(p[0] - g.d0[0], p[1] - g.d0[1]));
       if (!g.moved && Math.hypot(dx, dy) > 12) { g.moved = true; g.p0 = p; g.c0 = [camX, camY]; return; }
       if (g.moved) { camX = g.c0[0] - dx / sp; camY = g.c0[1] - dy / sp; clampCam(); g.hist.push([performance.now(), p[0], p[1]]); if (g.hist.length > 6) g.hist.shift(); }
     } else if (g.mode === 'pinch' && ptrs.size >= 2) {
@@ -2848,6 +2855,8 @@ function initDom() {
     }
     if (ptrs.size) return;
     const gg = g; g = null;
+    // a quick, slightly sloppy thumb press is still a tap, not a drag
+    if (gg.moved && gg.d0 && gg.far < 26 && performance.now() - gg.t0 < 320 && e.type === 'pointerup') { gg.moved = false; camX = gg.c00[0]; camY = gg.c00[1]; p[0] = gg.d0[0]; p[1] = gg.d0[1]; }
     if (gg.moved) {
       const h = gg.hist, a = h[0], b = h[h.length - 1], dt = (b[0] - a[0]) / 1000;
       if (dt > 0.01 && performance.now() - b[0] < 90) { vel = { x: -(b[1] - a[1]) / dt / sp, y: -(b[2] - a[2]) / dt / sp }; const m = Math.hypot(vel.x, vel.y); if (m > 40) { vel.x *= 40 / m; vel.y *= 40 / m; } if (m < 1) vel = null; }
@@ -3185,7 +3194,7 @@ function distLabels(c, t, cl) {
       if (m[0] < 40 || m[0] > W - 40) {
         // off-screen: compact edge chip pointing at the district
         const left = m[0] < 40, tx = d.name + ' · Core L' + d.unlock;
-        c.font = '900 10.5px system-ui'; const w = c.measureText(tx).width + 38, h = 24, x0 = left ? 4 : W - 4 - w, yy = G.clamp(y, 70, H - 70);
+        c.font = '900 10.5px system-ui'; const w = c.measureText(tx).width + 38, h = 24, x0 = left ? 4 : W - 4 - w, yy = G.clamp(y, 120, H - 136);
         rr(c, x0, yy - h / 2, w, h, 12); c.fillStyle = 'rgba(6,9,20,.82)'; c.fill(); c.strokeStyle = rgba(d.col, 0.5); c.lineWidth = 1; c.stroke();
         lock(left ? x0 + 25 : x0 + 13, yy + 1, 0.75);
         c.textAlign = 'left'; c.fillStyle = '#dfe8ff'; c.fillText(tx, left ? x0 + 33 : x0 + 22, yy + 0.5);
@@ -3195,7 +3204,7 @@ function distLabels(c, t, cl) {
       c.font = '900 12px system-ui'; const t1 = d.name, w1 = c.measureText(t1).width;
       c.font = '800 11px system-ui'; const t2 = 'Unlocks at Nexus Core L' + d.unlock, w2 = c.measureText(t2).width;
       const w = Math.max(w1, w2) + 42, h = 40;
-      m[0] = G.clamp(m[0], w / 2 + 6, W - w / 2 - 6);
+      m[0] = G.clamp(m[0], w / 2 + 6, W - w / 2 - 6); if (y > H - 135) continue; // the buttons sit there
       rr(c, m[0] - w / 2, y - h / 2, w, h, 12); c.fillStyle = 'rgba(6,9,20,.86)'; c.fill(); c.strokeStyle = rgba(d.col, 0.5); c.lineWidth = 1.2; c.stroke();
       const lx = m[0] - w / 2 + 17;
       lock(lx, y + 1, 1);
@@ -3341,7 +3350,7 @@ function tap(px, py) {
   for (const e of ents) {
     const b = e.b; if (b.until || !bubbleWorth(b)) continue;
     const g0 = ground(b.x, b.y), a = anchorsOf(b), bx = g0[0], by = g0[1] - a.h * k - 14;
-    if (Math.hypot(px - bx, py - by) < 24) { tapCollect(b); return true; }
+    if (Math.hypot(px - bx, py - by) < 24) { if (atCap(B[b.id].prod)) { G.sfx('tap'); openSheet(b.uid); } else tapCollect(b); return true; }
   }
   if (G.raid && G.raid.tap(px, py)) return true;
   const hitSprite = (b, x, y) => {
@@ -3359,8 +3368,8 @@ function tap(px, py) {
   if (hit) {
     const b = hit.b;
     G.sfx('tap');
-    if (!b.until && bubbleWorth(b) && tapCollect(b)) return true;
-    if (b.until && finishCost(b) === 0) { finishNow(b); return true; }
+    if (!b.until && bubbleWorth(b) && !atCap(B[b.id].prod)) tapCollect(b); // collects and still opens
+    if (b.until && finishCost(b) === 0) finishNow(b);
     sel = b.uid; tapPlot = null; openSheet(b.uid); return true;
   }
   for (const p of PLOTS) {
